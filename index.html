@@ -444,5 +444,163 @@
     initFilters();
     render();
   </script>
+  <!-- Firebase Login + Sync (v10.2) -->
+  <div id="fbSyncBar" style="max-width:1360px;margin:12px auto 0;padding:10px 16px;background:#fff;border:1px solid #d1d5db;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+    <div style="font-size:0.9rem;">
+      <strong>Firebase Sync:</strong>
+      <span id="fbSyncState">لاگ اِن کا انتظار</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <input type="email" id="fbEmail" placeholder="Admin Email" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:7px;" />
+      <input type="password" id="fbPass" placeholder="Password" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:7px;" />
+      <button type="button" id="fbLoginBtn" style="padding:6px 12px;border-radius:7px;border:none;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">لاگ اِن</button>
+      <button type="button" id="fbLogoutBtn" style="padding:6px 12px;border-radius:7px;border:1px solid #d1d5db;background:#f3f4f6;color:#111827;font-weight:600;cursor:pointer;display:none;">لاگ آؤٹ</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    (function () {
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCdmNH21TaV9T-uN1a3g3w-X4WT6nvX708",
+        authDomain: "khata-book-production.firebaseapp.com",
+        databaseURL: "https://khata-book-production-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "khata-book-production",
+        storageBucket: "khata-book-production.appspot.com",
+        messagingSenderId: "80295458298",
+        appId: "1:80295458298:web:d3f8914fdd490be276e043",
+        measurementId: "G-J17MBRWYD1"
+      };
+      const CLOUD_PATH = "khata_neudra_app_v1/ledger_state";
+      const ADMIN_UID = "vml6umtbqCT635hy3fBAdjan6pm1";
+
+      const stateEl = document.getElementById("fbSyncState");
+      const saveStateEl = document.getElementById("saveState");
+      const emailEl = document.getElementById("fbEmail");
+      const passEl = document.getElementById("fbPass");
+      const loginBtn = document.getElementById("fbLoginBtn");
+      const logoutBtn = document.getElementById("fbLogoutBtn");
+
+      function setStatus(msg) {
+        if (stateEl) stateEl.textContent = msg;
+        if (saveStateEl) saveStateEl.textContent = msg;
+      }
+
+      if (!window.firebase) {
+        setStatus("Firebase SDK لوڈ نہیں ہو سکا");
+        return;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+
+      const auth = firebase.auth();
+      const db = firebase.database();
+      let ref = null;
+      let applyingRemote = false;
+
+      function hasVouchers(ledgerObj) {
+        return !!(ledgerObj && Array.isArray(ledgerObj.vouchers) && ledgerObj.vouchers.length > 0);
+      }
+
+      function pushLedger() {
+        if (!ref || applyingRemote || typeof LEDGER === "undefined") return;
+        if (!hasVouchers(LEDGER)) {
+          setStatus("خالی ڈیٹا کلاؤڈ پر نہیں بھیجا گیا (محفوظ)");
+          return;
+        }
+        setStatus("کلاؤڈ پر سنک ہو رہا ہے...");
+        ref.set({
+          updatedAt: Date.now(),
+          updatedBy: auth.currentUser ? auth.currentUser.uid : "",
+          ledger: LEDGER
+        }).then(() => {
+          setStatus("آن لائن سنک فعال (khata_neudra_app_v1)");
+        }).catch((err) => {
+          setStatus("سنک ایرر: " + err.message);
+        });
+      }
+
+      const nativeSetItem = localStorage.setItem.bind(localStorage);
+      localStorage.setItem = function (k, v) {
+        nativeSetItem(k, v);
+        if (typeof STORAGE_KEY !== "undefined" && k === STORAGE_KEY && auth.currentUser) {
+          pushLedger();
+        }
+      };
+
+      loginBtn.addEventListener("click", function () {
+        const email = (emailEl.value || "").trim();
+        const pass = passEl.value || "";
+        if (!email || !pass) {
+          alert("براہ کرم ای میل اور پاس ورڈ درج کریں۔");
+          return;
+        }
+        loginBtn.disabled = true;
+        setStatus("لاگ اِن ہو رہا ہے...");
+        auth.signInWithEmailAndPassword(email, pass)
+          .catch((err) => {
+            alert("لاگ اِن ناکام: " + err.message);
+            setStatus("لاگ اِن ناکام");
+          })
+          .finally(() => {
+            loginBtn.disabled = false;
+          });
+      });
+
+      logoutBtn.addEventListener("click", function () {
+        if (ref) ref.off();
+        ref = null;
+        auth.signOut();
+      });
+
+      auth.onAuthStateChanged(function (user) {
+        if (ref) {
+          ref.off();
+          ref = null;
+        }
+        if (!user) {
+          loginBtn.style.display = "inline-block";
+          logoutBtn.style.display = "none";
+          setStatus("لاگ اِن درکار (صرف localStorage)");
+          return;
+        }
+
+        loginBtn.style.display = "none";
+        logoutBtn.style.display = "inline-block";
+        const roleLabel = user.uid === ADMIN_UID ? "ایڈمن" : "یوزر";
+        setStatus(roleLabel + " لاگ اِن — سنک جوڑا جا رہا ہے...");
+
+        ref = db.ref(CLOUD_PATH);
+        ref.on("value", function (snap) {
+          const data = snap.val();
+          if (data && hasVouchers(data.ledger)) {
+            const remoteStr = JSON.stringify(data.ledger);
+            const localStr = typeof LEDGER !== "undefined" ? JSON.stringify(LEDGER) : "";
+            if (remoteStr !== localStr) {
+              applyingRemote = true;
+              try {
+                LEDGER = data.ledger;
+                if (typeof STORAGE_KEY !== "undefined") {
+                  nativeSetItem(STORAGE_KEY, remoteStr);
+                }
+                if (typeof initFilters === "function") initFilters();
+                if (typeof render === "function") render();
+              } finally {
+                applyingRemote = false;
+              }
+            }
+            setStatus("آن لائن سنک فعال (" + roleLabel + ")");
+          } else if (typeof LEDGER !== "undefined" && hasVouchers(LEDGER)) {
+            pushLedger();
+          } else {
+            setStatus("لاگ اِن کامیاب — کلاؤڈ اور لوکل دونوں خالی ہیں");
+          }
+        }, function (err) {
+          setStatus("ریڈ/سنک اجازت کا مسئلہ: " + err.message);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
