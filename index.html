@@ -401,7 +401,7 @@
     function isWeddingExpense(v){
       if(v.mod !== "wedding" || v.type !== "OUT") return false;
       const txt = `${v.ev} ${v.ki} ${v.no} ${v.pa}`.toLowerCase();
-      const expRe = /jahez|dowry|mehman|catering|marquee|hall|shopping|شاپنگ|جہیز|مہمان|کھانا|ولیمہ|باراتی|برتن|سوٹ|زیور|ڈنر|ککر|کپڑا|جیولری|متفرق|سبزی|ہوٹل|برف|میریج|نان|مووی|ساؤنڈ|کرایانہ|کیٹرنگ|ملک|دودھ|ٹینٹ|کھانے|والیمہ|شادی\s*سعدیہ|شادی\s*نازیہ/;
+      const expRe = /jahez|dowry|mehman|catering|marquee|hall|shopping|شاپنگ|جہیز|مہمان|کھانا|ولیمہ|باراتی|برتن|سوٹ|زیور|ڈنر|ککر|کپڑا|جیولری|متفرق|سبزی|ہوٹل|برف|میریج|نان|مووی|ساؤنڈ|کرایانہ|کیٹرنگ|ملک|دودھ|ٹینٹ|کھانے|والیمہ|شادی\s*سعدیہ|شادی\s*نازیہ|مہندی\s*نازیہ|نکاح\s*نازیہ|مہندی\s*کا\s*سامان|میٹ|بوتل|منرل\s*واٹر|واٹر/;
       if(expRe.test(txt)) return true;
       if(/neudra|neundra|نیوندرا|سلامی/.test(txt)) return false;
       return false;
@@ -648,7 +648,7 @@
         const groups = {};
         base.forEach(v=>{
           const rawPa = (v.pa || "").trim();
-          if(repKind==="party_wedding" && (!rawPa || /^party$/i.test(rawPa) || rawPa==="نامعلوم فریق") && isWeddingExpense(v)) return;
+          if(repKind==="party_wedding" && (!rawPa || /^party$/i.test(rawPa) || rawPa==="نامعلوم فریق") && (isWeddingExpense(v) || v.type==="OUT")) return;
           const key = rawPa || "Unknown";
           if(!groups[key]) groups[key] = { name:key, code:v.pcode||"", meta:v.meta||"", rows:[] };
           if(!groups[key].code && v.pcode) groups[key].code = v.pcode;
