@@ -601,26 +601,156 @@
         });
       });
     })();
-   const headerBox = document.querySelector("header");
-    if (headerBox && !document.getElementById("btnFbLogin")) {
-      const b = document.createElement("button");
-      b.id = "btnFbLogin";
-      b.textContent = "کلاؤڈ لاگ اِن";
-      b.style.cssText = "margin-inline-start:8px;padding:6px 12px;border-radius:7px;border:none;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer;";
-     b.onclick = function () {
-        const users = {
-          abbas: "YOUR_ADMIN_EMAIL@example.com",
-          admin: "YOUR_ADMIN_EMAIL@example.com"
-        };
-        const rawUser = prompt("یوزر نیم (abbas / admin) یا ای میل:");
-        const pw = prompt("پاس ورڈ / پن:");
-        if (!rawUser || !pw || !window.firebase || !firebase.apps.length) return;
-        const key = rawUser.trim().toLowerCase();
-        const email = users[key] || rawUser.trim();
-        firebase.auth().signInWithEmailAndPassword(email, pw).catch(e => alert(e.message));
-      };
-      headerBox.appendChild(b);
+  (function () {
+  const ADMIN_EMAIL = "YOUR_ADMIN_EMAIL@example.com"; // اپنا اصلی ایڈمن ای میل
+  const USERS_KEY = "KHATA_LOCAL_USERS_V1";
+  const SESSION_KEY = "KHATA_LOCAL_SESSION_V1";
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+    catch (e) { return {}; }
+  }
+  function saveUsers(u) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(u));
+  }
+  function hashPin(pin) {
+    let h = 2166136261;
+    for (let i = 0; i < pin.length; i++) {
+      h ^= pin.charCodeAt(i);
+      h = Math.imul(h, 16777619);
     }
+    return (h >>> 0).toString(16);
+  }
+
+  // لاگ اِن / یوزر کریئٹ اوورلے
+  const gate = document.createElement("div");
+  gate.id = "khataAuthGate";
+  gate.style.cssText =
+    "position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+  gate.innerHTML = `
+    <div style="background:#fff;color:#111827;width:100%;max-width:390px;border-radius:12px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.35);font-family:inherit;">
+      <h2 style="margin:0 0 6px;font-size:1.2rem;color:#0f766e;">کھاتہ بک لاگ اِن</h2>
+      <p id="gateHint" style="margin:0 0 14px;font-size:0.86rem;color:#4b5563;">پہلے یوزر بنائیں یا موجودہ یوزر نیم اور پن درج کریں۔</p>
+
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button type="button" id="tabModeLogin" style="flex:1;padding:8px;border-radius:8px;border:1px solid #0f766e;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;">لاگ اِن</button>
+        <button type="button" id="tabModeCreate" style="flex:1;padding:8px;border-radius:8px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;font-weight:700;cursor:pointer;">نیا یوزر</button>
+      </div>
+
+      <label style="display:block;font-size:0.84rem;margin-bottom:4px;font-weight:600;">یوزر نیم (مثلاً abbas یا admin)</label>
+      <input id="authUser" type="text" placeholder="abbas" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;" />
+
+      <label style="display:block;font-size:0.84rem;margin-bottom:4px;font-weight:600;">پن کوڈ (4 تا 7 ہندسے)</label>
+      <input id="authPin" type="password" inputmode="numeric" maxlength="7" placeholder="1234" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;direction:ltr;text-align:left;" />
+
+      <div id="adminSyncWrap" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:0.8rem;color:#334155;margin-bottom:6px;font-weight:600;">کلاؤڈ سنک کے لیے ایڈمن پاس ورڈ (صرف پہلی بار / ضرورت پر)</div>
+        <input id="authFbPass" type="password" placeholder="Firebase Admin Password" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;direction:ltr;text-align:left;" />
+      </div>
+
+      <button type="button" id="authSubmit" style="width:100%;padding:10px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;">آگے بڑھیں</button>
+      <div id="authMsg" style="margin-top:10px;font-size:0.82rem;color:#b91c1c;min-height:18px;"></div>
+    </div>
+  `;
+  document.body.appendChild(gate);
+
+  let mode = "login";
+  const users = loadUsers();
+  if (Object.keys(users).length === 0) {
+    mode = "create";
+  }
+
+  const tabLogin = document.getElementById("tabModeLogin");
+  const tabCreate = document.getElementById("tabModeCreate");
+  const adminSyncWrap = document.getElementById("adminSyncWrap");
+  const authMsg = document.getElementById("authMsg");
+  const authSubmit = document.getElementById("authSubmit");
+
+  function syncModeUI() {
+    const isCreate = mode === "create";
+    tabLogin.style.background = isCreate ? "#f9fafb" : "#0f766e";
+    tabLogin.style.color = isCreate ? "#111827" : "#fff";
+    tabCreate.style.background = isCreate ? "#0f766e" : "#f9fafb";
+    tabCreate.style.color = isCreate ? "#fff" : "#111827";
+    authSubmit.textContent = isCreate ? "یوزر بنائیں اور کھولیں" : "لاگ اِن کریں";
+    adminSyncWrap.style.display = isCreate ? "block" : "none";
+    authMsg.textContent = "";
+  }
+  syncModeUI();
+
+  tabLogin.onclick = () => { mode = "login"; syncModeUI(); };
+  tabCreate.onclick = () => { mode = "create"; syncModeUI(); };
+
+  function tryCloudSync(fbPass) {
+    if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
+    const auth = firebase.auth();
+    if (auth.currentUser) return;
+    if (fbPass && ADMIN_EMAIL && !ADMIN_EMAIL.includes("YOUR_ADMIN_EMAIL")) {
+      auth.signInWithEmailAndPassword(ADMIN_EMAIL.trim(), fbPass).catch(() => {});
+    }
+  }
+
+  function unlockApp(username) {
+    sessionStorage.setItem(SESSION_KEY, username);
+    gate.style.display = "none";
+  }
+
+  authSubmit.onclick = () => {
+    const u = (document.getElementById("authUser").value || "").trim().toLowerCase();
+    const p = (document.getElementById("authPin").value || "").trim();
+    const fbPass = (document.getElementById("authFbPass").value || "").trim();
+
+    if (!u || u.length < 2) {
+      authMsg.textContent = "درست یوزر نیم لکھیں۔";
+      return;
+    }
+    if (!/^\d{4,7}$/.test(p)) {
+      authMsg.textContent = "پن صرف 4 سے 7 ہندسوں کا ہونا چاہیے۔";
+      return;
+    }
+
+    const currentUsers = loadUsers();
+    const pinHash = hashPin(p);
+
+    if (mode === "create") {
+      currentUsers[u] = { pinHash, createdAt: Date.now() };
+      saveUsers(currentUsers);
+      tryCloudSync(fbPass);
+      unlockApp(u);
+      return;
+    }
+
+    if (!currentUsers[u] || currentUsers[u].pinHash !== pinHash) {
+      authMsg.textContent = "یوزر نیم یا پن غلط ہے۔";
+      return;
+    }
+    tryCloudSync(fbPass);
+    unlockApp(u);
+  };
+
+  // ہیڈر میں لاگ آؤٹ / یوزر بدلنے کا بٹن
+  const headerBox = document.querySelector("header");
+  if (headerBox && !document.getElementById("btnLockApp")) {
+    const lockBtn = document.createElement("button");
+    lockBtn.id = "btnLockApp";
+    lockBtn.textContent = "لاک / یوزر بدلیں";
+    lockBtn.style.cssText =
+      "margin-inline-start:8px;padding:6px 12px;border-radius:7px;border:none;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer;";
+    lockBtn.onclick = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("authPin").value = "";
+      authMsg.textContent = "";
+      gate.style.display = "flex";
+    };
+    headerBox.appendChild(lockBtn);
+  }
+
+  // اگر اسی ٹیب میں پہلے سے لاگ اِن ہے تو فوراً کھول دیں
+  const activeUser = sessionStorage.getItem(SESSION_KEY);
+  if (activeUser && loadUsers()[activeUser]) {
+    gate.style.display = "none";
+  }
+})();
   </script>
 </body>
 </html>
