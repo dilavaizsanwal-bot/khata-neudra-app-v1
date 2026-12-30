@@ -232,6 +232,11 @@
             <div class="grid4" style="margin-bottom:10px;">
               <div><label>Project / Event (تقریب / کام)</label><input id="vEv" required /></div>
               <div><label>Party / Vendor (فریق / نام)</label><input id="vPa" required /></div>
+              <div><label>Father / Waldiyat (والدیت)</label><input id="vFather" placeholder="ولدیت" /></div>
+              <div><label>Phone (فون نمبر)</label><input id="vPhone" placeholder="03xx-xxxxxxx" /></div>
+            </div>
+            <div class="grid4" style="margin-bottom:10px;">
+              <div style="grid-column:span 2;"><label>Address (مکمل پتہ)</label><input id="vAddr" placeholder="گاؤں / چک / تحصیل / ضلع" /></div>
               <div><label>Kind / Item (اشیاء مثلاً نقد، نیوندرا، مہندی)</label><input id="vKi" value="نقد" /></div>
               <div><label>Remarks / Note (ریمارکس)</label><input id="vNo" /></div>
             </div>
@@ -484,11 +489,22 @@
         ev: String(d.ev || d.event || d.project || d.account || "General"),
         pa: String(d.pa || d.party || d.name || d.title || "نامعلوم فریق"),
         pcode: String(d.pcode || d.partyCode || d.accountCode || d.coa || ""),
-        meta: String(d.meta || d.address || d.phone || d.father || ""),
+        father: String(d.father || d.waldiyat || d.parentage || d.so || d.s_o || d.fatherName || ""),
+        address: String(d.address || d.addr || d.location || d.village || d.city || ""),
+        phone: String(d.phone || d.mobile || d.contact || d.cell || d.tel || ""),
+        meta: String(d.meta || ""),
         ki: String(d.ki || d.kind || d.item || d.ashiya || "نقد"),
         no: String(d.no || d.note || d.remarks || ""),
         st
       };
+    }
+    function buildMeta(v, ur){
+      const parts = [];
+      if(v.father) parts.push((ur?"ولدیت: ":"Father: ") + v.father);
+      if(v.address) parts.push((ur?"پتہ: ":"Address: ") + v.address);
+      if(v.phone) parts.push((ur?"فون: ":"Phone: ") + v.phone);
+      if(!parts.length && v.meta) parts.push(v.meta);
+      return parts.join("  |  ");
     }
 
     vouchers = Array.isArray(vouchers) ? vouchers.map(normalizeVoucher) : [];
@@ -527,7 +543,9 @@
       vouchers.unshift(normalizeVoucher({
         id:"V-"+Date.now().toString().slice(-6),
         mod:vMod.value,date:vDate.value,type:vType.value,amt:+vAmt.value||0,
-        ev:vEv.value.trim(),pa:vPa.value.trim(),ki:vKi.value.trim(),no:vNo.value.trim(),
+        ev:vEv.value.trim(),pa:vPa.value.trim(),
+        father:(vFather?.value||"").trim(),address:(vAddr?.value||"").trim(),phone:(vPhone?.value||"").trim(),
+        ki:vKi.value.trim(),no:vNo.value.trim(),
         st:sess.role==="admin"?"APPROVED":"PENDING_ADMIN"
       },0));
       setJ(K.v,vouchers); e.target.reset(); vDate.valueAsDate=new Date(); vKi.value="نقد"; render(); go("list");
@@ -650,8 +668,11 @@
           const rawPa = (v.pa || "").trim();
           if(repKind==="party_wedding" && (!rawPa || /^party$/i.test(rawPa) || rawPa==="نامعلوم فریق") && (isWeddingExpense(v) || v.type==="OUT")) return;
           const key = rawPa || "Unknown";
-          if(!groups[key]) groups[key] = { name:key, code:v.pcode||"", meta:v.meta||"", rows:[] };
+          if(!groups[key]) groups[key] = { name:key, code:v.pcode||"", father:v.father||"", address:v.address||"", phone:v.phone||"", meta:v.meta||"", rows:[] };
           if(!groups[key].code && v.pcode) groups[key].code = v.pcode;
+          if(!groups[key].father && v.father) groups[key].father = v.father;
+          if(!groups[key].address && v.address) groups[key].address = v.address;
+          if(!groups[key].phone && v.phone) groups[key].phone = v.phone;
           if(!groups[key].meta && v.meta) groups[key].meta = v.meta;
           groups[key].rows.push(v);
         });
@@ -667,7 +688,7 @@
             <div class="pcard">
               <div class="pcard-head">
                 <div class="pcard-title">${g.code ? `<span class="num">${g.code}</span> ` : ""}${g.name}</div>
-                <div class="pcard-meta">${g.meta}</div>
+                <div class="pcard-meta">${buildMeta(g, ur)}</div>
               </div>
               <table class="ptbl">
                 <thead>
