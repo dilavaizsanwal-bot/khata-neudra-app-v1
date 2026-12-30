@@ -79,10 +79,16 @@
       .bnav button{background:none;border:none;color:#cbd5e1;font-weight:700;cursor:pointer}
       .bnav button.active{color:#fbbf24}
     }
+    @page{size:A4 portrait;margin:10mm}
     @media print{
-      body *{visibility:hidden}#printArea,#printArea *{visibility:visible}
-      #printArea{position:fixed;inset:0;width:100%;padding:12px;background:#fff;overflow:visible}.noprint{display:none!important}
-      .pcard{box-shadow:none;border-color:#475569;margin-bottom:12px}
+      html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+      .shell,.gate,#repModal .noprint,.bnav{display:none!important}
+      .modal,.mbox{position:static!important;display:block!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;box-shadow:none!important;background:#fff!important}
+      #printArea{position:static!important;width:100%!important;padding:0!important;margin:0!important;overflow:visible!important;transform:none!important}
+      .pcard{box-shadow:none!important;border-color:#475569!important;margin-bottom:12px!important;break-inside:avoid;page-break-inside:avoid}
+      .ptbl{table-layout:fixed;width:100%!important;border-collapse:collapse!important}
+      .ptbl th,.ptbl td{word-wrap:break-word;overflow-wrap:anywhere}
+      .rep-head{position:static!important}
     }
   </style>
 </head>
@@ -406,9 +412,13 @@
     function isWeddingExpense(v){
       if(v.mod !== "wedding" || v.type !== "OUT") return false;
       const txt = `${v.ev} ${v.ki} ${v.no} ${v.pa}`.toLowerCase();
-      const expRe = /jahez|dowry|mehman|catering|marquee|hall|shopping|شاپنگ|جہیز|مہمان|کھانا|ولیمہ|باراتی|برتن|سوٹ|زیور|ڈنر|ککر|کپڑا|جیولری|متفرق|سبزی|ہوٹل|برف|میریج|نان|مووی|ساؤنڈ|کرایانہ|کیٹرنگ|ملک|دودھ|ٹینٹ|کھانے|والیمہ|شادی\s*سعدیہ|شادی\s*نازیہ|مہندی\s*نازیہ|نکاح\s*نازیہ|مہندی\s*کا\s*سامان|میٹ|بوتل|منرل\s*واٹر|واٹر/;
+      // Explicit Neudra / Salami / gift / party-named returns are NOT wedding expenses
+      if(/neudra|neundra|نیوندرا|نیوند را|سلامی|تحفہ|سعدیہ\s*شاہین|زویا\s*قاضی|عرفان\s*منظور/.test(txt)) return false;
+      const pa = (v.pa || "").trim().toLowerCase();
+      const isGenericParty = !pa || pa === "party" || pa === "نامعلوم فریق" || pa === "unknown";
+      const expRe = /jahez|dowry|mehman|catering|marquee|hall|shopping|شاپنگ|جہیز|مہمان|کھانا|ولیمہ|باراتی|برتن|سوٹ|زیور|ڈنر|ککر|کپڑا|جیولری|متفرق|سبزی|ہوٹل|برف|میریج|نان|مووی|ساؤنڈ|کرایانہ|کیٹرنگ|ملک|دودھ|ٹینٹ|کھانے|والیمہ|مہندی\s*کا\s*سامان|بوتل|منرل\s*واٹر|واٹر|لکڑیاں|پیٹرول|لاگی|پکوائی/;
       if(expRe.test(txt)) return true;
-      if(/neudra|neundra|نیوندرا|سلامی/.test(txt)) return false;
+      if(isGenericParty && /میٹ|شادی\s*سعدیہ|شادی\s*نازیہ|مہندی\s*نازیہ|نکاح\s*نازیہ/.test(txt)) return true;
       return false;
     }
     function isNeudraEntry(v){
@@ -500,11 +510,17 @@
     }
     function buildMeta(v, ur){
       const parts = [];
-      if(v.father) parts.push((ur?"ولدیت: ":"Father: ") + v.father);
-      if(v.address) parts.push((ur?"پتہ: ":"Address: ") + v.address);
-      if(v.phone) parts.push((ur?"فون: ":"Phone: ") + v.phone);
-      if(!parts.length && v.meta) parts.push(v.meta);
-      return parts.join("  |  ");
+      const f = v.father || "—";
+      const a = v.address || "—";
+      const p = v.phone || "—";
+      if(v.father || v.address || v.phone || v.meta){
+        if(v.father) parts.push((ur?"ولدیت: ":"Father: ") + v.father);
+        if(v.address) parts.push((ur?"پتہ: ":"Address: ") + v.address);
+        if(v.phone) parts.push((ur?"فون: ":"Phone: ") + v.phone);
+        if(!parts.length && v.meta) parts.push(v.meta);
+        return parts.join("  |  ");
+      }
+      return ur ? `ولدیت: ${f}  |  پتہ: ${a}  |  فون: ${p}` : `Father: ${f}  |  Address: ${a}  |  Phone: ${p}`;
     }
 
     vouchers = Array.isArray(vouchers) ? vouchers.map(normalizeVoucher) : [];
