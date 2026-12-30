@@ -601,6 +601,19 @@
         });
       });
     })();
+    const headerBox = document.querySelector("header");
+if (headerBox && !document.getElementById("btnFbLogin")) {
+  const b = document.createElement("button");
+  b.id = "btnFbLogin";
+  b.textContent = "کلاؤڈ لاگ اِن";
+  b.style.cssText = "margin-inline-start:8px;padding:6px 12px;border-radius:7px;border:none;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer;";
+  b.onclick = function () {
+    const em = prompt("Firebase ایڈمن ای میل:");
+    const pw = prompt("پاس ورڈ:");
+    if (em && pw) auth.signInWithEmailAndPassword(em.trim(), pw).catch(e => alert(e.message));
+  };
+  headerBox.appendChild(b);
+}
   </script>
 </body>
 </html>
