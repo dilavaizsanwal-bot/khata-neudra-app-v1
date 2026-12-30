@@ -4,25 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Khata Book Pro — Muhammad Abbas Talib</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='24' fill='url(%23g)'/%3E%3Crect x='22' y='19' width='52' height='58' rx='9' fill='%23fff'/%3E%3Cpath d='M32 35h32M32 48h32M32 61h18' stroke='%230f766e' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='70' cy='69' r='16' fill='%23f59e0b'/%3E%3Cpath d='M64 69l4 4 8-9' fill='none' stroke='%230f172a' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b132b'/%3E%3Cstop offset='55%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='goldGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='12' y='12' width='232' height='232' rx='26' fill='url(%23bgGrad)' stroke='%23f8fafc' stroke-width='6'/%3E%3Crect x='58' y='54' width='124' height='148' rx='10' fill='%23ffffff'/%3E%3Crect x='58' y='54' width='24' height='148' rx='6' fill='url(%23goldGrad)'/%3E%3Cline x1='98' y1='86' x2='162' y2='86' stroke='%230f172a' stroke-width='9' stroke-linecap='round'/%3E%3Cline x1='98' y1='116' x2='162' y2='116' stroke='%23334155' stroke-width='8' stroke-linecap='round'/%3E%3Crect x='148' y='146' width='66' height='66' rx='12' fill='url(%23goldGrad)' stroke='%230f172a' stroke-width='6'/%3E%3Cpath d='M164 180l12 12 24-26' fill='none' stroke='%230f172a' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--primary:#0f766e;--blue:#1d4ed8;--warn:#f59e0b;--ok:#15803d;--bad:#b91c1c;--border:#e2e8f0}
     *{box-sizing:border-box}
     body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-    .shell{display:grid;grid-template-columns:252px 1fr;min-height:100vh}
-    .side{background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
+    .shell{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+    .side{background:linear-gradient(180deg,#0b132b 0%,#1e293b 100%);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
     .brand-box{display:flex;align-items:center;gap:11px;padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.14)}
     .brand-name{font-weight:800;font-size:1.05rem;line-height:1.2}
     .brand-owner{font-size:.76rem;color:#cbd5e1;margin-top:2px}
-    .nav{width:100%;text-align:left;background:none;border:none;color:#e2e8f0;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:.92rem}
+    .nav{width:100%;text-align:left;background:none;border:none;color:#e2e8f0;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:.92rem}
     .nav.active,.nav:hover{background:var(--primary);color:#fff}
     .main{padding:18px;max-width:1360px;width:100%;margin:0 auto}
-    .bar,.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+    .bar,.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
     .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
     .title-wrap{display:flex;align-items:center;gap:12px}
     .title-sub{color:#64748b;font-size:.83rem}
     .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
-    .kpi{color:#fff;border-radius:12px;padding:12px;font-weight:700}
+    .kpi{color:#fff;border-radius:10px;padding:12px;font-weight:700}
     .kpi small{display:block;opacity:.9;font-weight:400}
     .kpi strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
     .c1{background:#0f766e}.c2{background:#1d4ed8}.c3{background:#b45309}.c4{background:#15803d}.c5{background:#7e22ce}
@@ -37,7 +37,7 @@
     th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left}
     .mcards,.mgrid,.bnav{display:none}
     .gate{position:fixed;inset:0;background:rgba(15,23,42,.9);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
-    .gbox{background:#fff;width:100%;max-width:400px;border-radius:14px;padding:20px}
+    .gbox{background:#fff;width:100%;max-width:400px;border-radius:12px;padding:20px}
     .modal{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px}
     .modal.open{display:flex}
     .mbox{background:#fff;width:100%;max-width:880px;max-height:90vh;overflow:auto;border-radius:12px;padding:18px}
@@ -48,7 +48,7 @@
       .shell{grid-template-columns:1fr;padding-bottom:68px}.side,.twrap{display:none}
       .kpis,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.mcards{display:grid;gap:8px}
       .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-      .mtile{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:.78rem;cursor:pointer}
+      .mtile{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 4px;text-align:center;font-weight:700;font-size:.78rem;cursor:pointer}
       .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0f172a;justify-content:space-around;padding:8px 4px;z-index:8000}
       .bnav button{background:none;border:none;color:#cbd5e1;font-weight:700;cursor:pointer}
       .bnav button.active{color:#fbbf24}
@@ -63,13 +63,15 @@
   <div id="gate" class="gate">
     <div class="gbox">
       <div class="title-wrap" style="margin-bottom:12px;">
-        <svg width="42" height="42" viewBox="0 0 96 96">
-          <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
-          <rect width="96" height="96" rx="24" fill="url(#gg)"/>
-          <rect x="22" y="19" width="52" height="58" rx="9" fill="#fff"/>
-          <path d="M32 35h32M32 48h32M32 61h18" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="70" cy="69" r="16" fill="#f59e0b"/>
-          <path d="M64 69l4 4 8-9" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="46" height="46" viewBox="0 0 256 256">
+          <defs><linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="55%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="goG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+          <rect x="12" y="12" width="232" height="232" rx="26" fill="url(#bgG)" stroke="#0f172a" stroke-width="6"/>
+          <rect x="58" y="54" width="124" height="148" rx="10" fill="#fff"/>
+          <rect x="58" y="54" width="24" height="148" rx="6" fill="url(#goG)"/>
+          <line x1="98" y1="86" x2="162" y2="86" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/>
+          <line x1="98" y1="116" x2="162" y2="116" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+          <rect x="148" y="146" width="66" height="66" rx="12" fill="url(#goG)" stroke="#0f172a" stroke-width="6"/>
+          <path d="M164 180l12 12 24-26" fill="none" stroke="#0f172a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
           <h2 style="margin:0;color:#0f766e;font-size:1.12rem;">Khata Book Pro</h2>
@@ -97,13 +99,15 @@
   <div class="shell">
     <aside class="side">
       <div class="brand-box">
-        <svg width="42" height="42" viewBox="0 0 96 96">
-          <defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs>
-          <rect width="96" height="96" rx="24" fill="url(#gs)"/>
-          <rect x="22" y="19" width="52" height="58" rx="9" fill="#fff"/>
-          <path d="M32 35h32M32 48h32M32 61h18" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="70" cy="69" r="16" fill="#f59e0b"/>
-          <path d="M64 69l4 4 8-9" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="46" height="46" viewBox="0 0 256 256">
+          <defs><linearGradient id="bgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="55%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><linearGradient id="goS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+          <rect x="12" y="12" width="232" height="232" rx="26" fill="url(#bgS)" stroke="#f8fafc" stroke-width="6"/>
+          <rect x="58" y="54" width="124" height="148" rx="10" fill="#fff"/>
+          <rect x="58" y="54" width="24" height="148" rx="6" fill="url(#goS)"/>
+          <line x1="98" y1="86" x2="162" y2="86" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/>
+          <line x1="98" y1="116" x2="162" y2="116" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+          <rect x="148" y="146" width="66" height="66" rx="12" fill="url(#goS)" stroke="#0f172a" stroke-width="6"/>
+          <path d="M164 180l12 12 24-26" fill="none" stroke="#0f172a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
           <div class="brand-name">Khata Book Pro</div>
@@ -125,13 +129,15 @@
     <main class="main">
       <div class="bar">
         <div class="title-wrap">
-          <svg width="38" height="38" viewBox="0 0 96 96">
-            <defs><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
-            <rect width="96" height="96" rx="24" fill="url(#gt)"/>
-            <rect x="22" y="19" width="52" height="58" rx="9" fill="#fff"/>
-            <path d="M32 35h32M32 48h32M32 61h18" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="70" cy="69" r="16" fill="#f59e0b"/>
-            <path d="M64 69l4 4 8-9" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg width="44" height="44" viewBox="0 0 256 256">
+            <defs><linearGradient id="bgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="55%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="goT" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+            <rect x="12" y="12" width="232" height="232" rx="26" fill="url(#bgT)" stroke="#0f172a" stroke-width="6"/>
+            <rect x="58" y="54" width="124" height="148" rx="10" fill="#fff"/>
+            <rect x="58" y="54" width="24" height="148" rx="6" fill="url(#goT)"/>
+            <line x1="98" y1="86" x2="162" y2="86" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/>
+            <line x1="98" y1="116" x2="162" y2="116" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+            <rect x="148" y="146" width="66" height="66" rx="12" fill="url(#goT)" stroke="#0f172a" stroke-width="6"/>
+            <path d="M164 180l12 12 24-26" fill="none" stroke="#0f172a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <div>
             <strong>Khata Book Pro</strong> <span class="title-sub">• Owner: Muhammad Abbas Talib</span>
