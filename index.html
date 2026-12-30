@@ -387,7 +387,8 @@
       "salami": "سلامی",
       "mehndi": "مہندی",
       "gift": "تحفہ",
-      "general": "عمومی"
+      "general": "عمومی",
+      "mala": "مالا"
     };
     function trUr(val){
       const s = String(val || "").trim();
@@ -399,8 +400,14 @@
     }
     function isWeddingExpense(v){
       if(v.mod !== "wedding" || v.type !== "OUT") return false;
-      const txt = `${v.ev} ${v.ki} ${v.no}`.toLowerCase();
-      return /jahez|dowry|mehman|catering|marquee|hall|shadi|wedding|جہیز|مہمان|کھانا|شادی|ولیمہ|باراتی|برتن|سوٹ|زیور/.test(txt);
+      const txt = `${v.ev} ${v.ki} ${v.no} ${v.pa}`.toLowerCase();
+      if(/neudra|neundra|نیوندرا|سلامی/.test(txt) && !/jahez|dowry|shopping|شاپنگ|جہیز|ڈنر|ککر|زیور|مہمان|کھانا|ولیمہ|باراتی/.test(txt)) return false;
+      return /jahez|dowry|mehman|catering|marquee|hall|shopping|شاپنگ|جہیز|مہمان|کھانا|ولیمہ|باراتی|برتن|سوٹ|زیور|ڈنر|ککر|کپڑا|جیولری/.test(txt);
+    }
+    function isNeudraEntry(v){
+      if(v.mod !== "wedding") return false;
+      if(isWeddingExpense(v)) return false;
+      return true;
     }
     function renderCOA(){
       const tb = document.getElementById("coaTb");
@@ -421,8 +428,8 @@
         if(h.code==="30-10-003"){ const r=vouchers.filter(v=>v.mod==="construction"); inA=r.filter(v=>v.type==="IN").reduce((a,b)=>a+b.amt,0); outA=r.filter(v=>v.type==="OUT").reduce((a,b)=>a+b.amt,0); }
         if(h.code==="50-01-000"){ inA=vouchers.filter(v=>v.mod==="wedding"&&v.type==="IN").reduce((a,b)=>a+b.amt,0); }
         if(h.code==="50-20-000"){ outA=vouchers.filter(v=>v.mod==="wedding"&&v.type==="OUT"&&!isWeddingExpense(v)).reduce((a,b)=>a+b.amt,0); }
-        if(h.code==="50-02-001"){ outA=vouchers.filter(v=>isWeddingExpense(v)&&v.ev.includes("سعدیہ")).reduce((a,b)=>a+b.amt,0); }
-        if(h.code==="50-02-002"){ outA=vouchers.filter(v=>isWeddingExpense(v)&&v.ev.includes("نازیہ")).reduce((a,b)=>a+b.amt,0); }
+        if(h.code==="50-02-001"){ outA=vouchers.filter(v=>isWeddingExpense(v)&&`${v.ev} ${v.pa}`.includes("سعدیہ")).reduce((a,b)=>a+b.amt,0); }
+        if(h.code==="50-02-002"){ outA=vouchers.filter(v=>isWeddingExpense(v)&&`${v.ev} ${v.pa}`.includes("نازیہ")).reduce((a,b)=>a+b.amt,0); }
         rows.push({ ...h, inA, outA });
       });
 
@@ -473,7 +480,7 @@
         type,
         amt,
         ev: String(d.ev || d.event || d.project || d.account || "General"),
-        pa: String(d.pa || d.party || d.name || d.title || "Party"),
+        pa: String(d.pa || d.party || d.name || d.title || "نامعلوم فریق"),
         pcode: String(d.pcode || d.partyCode || d.accountCode || d.coa || ""),
         meta: String(d.meta || d.address || d.phone || d.father || ""),
         ki: String(d.ki || d.kind || d.item || d.ashiya || "نقد"),
@@ -621,7 +628,8 @@
       const q = (document.getElementById("repSearch").value || "").trim().toLowerCase();
 
       let base = vouchers;
-      if(repKind.includes("wedding")) base = vouchers.filter(v=>v.mod==="wedding");
+      if(repKind==="party_wedding") base = vouchers.filter(v=>isNeudraEntry(v));
+      else if(repKind.includes("wedding")) base = vouchers.filter(v=>v.mod==="wedding");
       else if(repKind.includes("construction")) base = vouchers.filter(v=>v.mod==="construction");
 
       if(q) base = base.filter(v=>`${v.pa} ${v.ev} ${v.ki} ${v.no}`.toLowerCase().includes(q));
