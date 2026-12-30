@@ -608,6 +608,8 @@ if (headerBox && !document.getElementById("btnFbLogin")) {
   b.textContent = "کلاؤڈ لاگ اِن";
   b.style.cssText = "margin-inline-start:8px;padding:6px 12px;border-radius:7px;border:none;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer;";
 b.onclick = function () { const em = prompt("Firebase ایڈمن ای میل:"); const pw = prompt("پاس ورڈ:"); if (em && pw && window.firebase && firebase.apps.length) firebase.auth().signInWithEmailAndPassword(em.trim(), pw).catch(e => alert(e.message)); };
+  headerBox.appendChild(b);
+  }
 }
   </script>
 </body>
