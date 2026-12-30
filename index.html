@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Khata Book Pro — Muhammad Abbas Talib</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b132b'/%3E%3Cstop offset='55%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='goldGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='12' y='12' width='232' height='232' rx='26' fill='url(%23bgGrad)' stroke='%23f8fafc' stroke-width='6'/%3E%3Crect x='58' y='54' width='124' height='148' rx='10' fill='%23ffffff'/%3E%3Crect x='58' y='54' width='24' height='148' rx='6' fill='url(#goldGrad)'/%3E%3Cline x1='98' y1='86' x2='162' y2='86' stroke='%230f172a' stroke-width='9' stroke-linecap='round'/%3E%3Cline x1='98' y1='116' x2='162' y2='116' stroke='%23334155' stroke-width='8' stroke-linecap='round'/%3E%3Crect x='148' y='146' width='66' height='66' rx='12' fill='url(#goldGrad)' stroke='%230f172a' stroke-width='6'/%3E%3Cpath d='M164 180l12 12 24-26' fill='none' stroke='%230f172a' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b132b'/%3E%3Cstop offset='55%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='goldGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='12' y='12' width='232' height='232' rx='26' fill='url(#bgGrad)' stroke='%23f8fafc' stroke-width='6'/%3E%3Crect x='58' y='54' width='124' height='148' rx='10' fill='%23ffffff'/%3E%3Crect x='58' y='54' width='24' height='148' rx='6' fill='url(#goldGrad)'/%3E%3Cline x1='98' y1='86' x2='162' y2='86' stroke='%230f172a' stroke-width='9' stroke-linecap='round'/%3E%3Cline x1='98' y1='116' x2='162' y2='116' stroke='%23334155' stroke-width='8' stroke-linecap='round'/%3E%3Crect x='148' y='146' width='66' height='66' rx='12' fill='url(#goldGrad)' stroke='%230f172a' stroke-width='6'/%3E%3Cpath d='M164 180l12 12 24-26' fill='none' stroke='%230f172a' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--primary:#0f766e;--blue:#1d4ed8;--warn:#f59e0b;--ok:#15803d;--bad:#b91c1c;--border:#e2e8f0}
     *{box-sizing:border-box}
@@ -40,14 +40,31 @@
     .gbox{background:#fff;width:100%;max-width:400px;border-radius:12px;padding:20px}
     .modal{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px}
     .modal.open{display:flex}
-    .mbox{background:#fff;width:100%;max-width:960px;max-height:92vh;overflow:auto;border-radius:12px;padding:20px}
+    .mbox{background:#fff;width:100%;max-width:1020px;max-height:92vh;overflow:auto;border-radius:12px;padding:20px}
     .rep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #0f766e;padding-bottom:10px;margin-bottom:12px}
     .rep-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
     .rep-kpi{border:1px solid var(--border);border-radius:8px;padding:10px;background:#f8fafc}
     .rep-foot{display:flex;justify-content:space-between;gap:20px;margin-top:24px;padding-top:12px;border-top:1px dashed #94a3b8;font-size:.85rem}
-    .rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif}
+    .rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .rep-tile{border:1px solid var(--border);border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:6px}
+    .rep-tile h4{margin:0;color:#0f172a;font-size:.96rem}
+    .rep-tile p{margin:0;font-size:.8rem;color:#64748b;line-height:1.4}
+    .rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Segoe UI",Tahoma,sans-serif}
     .rtl th,.rtl td{text-align:right}
     .num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+    /* SS2 Party Card Styles */
+    .pcard{border:1.5px solid #94a3b8;border-radius:10px;padding:12px;margin-bottom:16px;background:#fff;page-break-inside:avoid;break-inside:avoid}
+    .pcard-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #cbd5e1}
+    .pcard-title{font-size:1.12rem;font-weight:800;color:#0f172a}
+    .pcard-meta{font-size:.8rem;color:#475569}
+    .ptbl{width:100%;border-collapse:collapse;font-size:.85rem}
+    .ptbl th{background:#f1f5f9;border:1px solid #94a3b8;padding:7px 8px;font-weight:700;color:#0f172a}
+    .ptbl td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top}
+    .ptbl tfoot td{background:#f8fafc;font-weight:800;border-top:2px solid #475569}
+    .c-in{color:#15803d;font-weight:700}
+    .c-out{color:#c2410c;font-weight:700}
+    .c-bal{color:#1d4ed8;font-weight:800}
+    .amt-sub{display:block;font-size:.82rem;margin-top:2px;font-weight:800}
     @media(max-width:860px){
       .shell{grid-template-columns:1fr;padding-bottom:68px}.side,.twrap{display:none}
       .kpis,.grid4,.rep-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mcards{display:grid;gap:8px}
@@ -59,7 +76,8 @@
     }
     @media print{
       body *{visibility:hidden}#printArea,#printArea *{visibility:visible}
-      #printArea{position:fixed;inset:0;width:100%;padding:12px;background:#fff}.noprint{display:none!important}
+      #printArea{position:fixed;inset:0;width:100%;padding:12px;background:#fff;overflow:visible}.noprint{display:none!important}
+      .pcard{box-shadow:none;border-color:#475569;margin-bottom:12px}
     }
   </style>
 </head>
@@ -145,7 +163,7 @@
           </svg>
           <div>
             <strong>Khata Book Pro</strong> <span class="title-sub">• Owner: Muhammad Abbas Talib</span>
-            <div class="title-sub">Construction & Wedding Ledger • Optional Urdu Reports (1234567890)</div>
+            <div class="title-sub">Construction & Wedding Ledger • Party Cards & Complete Urdu Reports</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -182,8 +200,8 @@
           <div class="card">
             <h3 style="margin-top:0;">Quick Reports & Status</h3>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-              <button class="btn b" onclick="openRep('construction','ur')">Construction (Urdu)</button>
-              <button class="btn ok" onclick="openRep('wedding','ur')">Wedding (Urdu)</button>
+              <button class="btn ok" onclick="openRep('party_wedding','ur')">پارٹی کارڈز (شادی/نیوندرا)</button>
+              <button class="btn b" onclick="openRep('party_construction','ur')">پارٹی کارڈز (تعمیرات)</button>
               <button class="btn p" onclick="openRep('summary','en')">Summary (EN)</button>
             </div>
             <div style="font-size:.86rem;color:#475569;border-top:1px solid var(--border);padding-top:10px;margin-bottom:10px;">
@@ -203,14 +221,14 @@
             <div class="grid4" style="margin-bottom:10px;">
               <div><label>Module</label><select id="vMod"><option value="construction">Construction</option><option value="wedding">Wedding</option></select></div>
               <div><label>Date</label><input type="date" id="vDate" required /></div>
-              <div><label>Type</label><select id="vType"><option value="IN">IN</option><option value="OUT">OUT</option></select></div>
+              <div><label>Type</label><select id="vType"><option value="IN">IN (لیا / وصولی)</option><option value="OUT">OUT (دیا / ادائیگی)</option></select></div>
               <div><label>Amount (PKR)</label><input type="number" id="vAmt" min="0" value="0" required /></div>
             </div>
             <div class="grid4" style="margin-bottom:10px;">
-              <div><label>Project / Event</label><input id="vEv" required /></div>
-              <div><label>Party</label><input id="vPa" required /></div>
-              <div><label>Kind</label><input id="vKi" value="Cash" /></div>
-              <div><label>Note</label><input id="vNo" /></div>
+              <div><label>Project / Event (تقریب / کام)</label><input id="vEv" required /></div>
+              <div><label>Party / Vendor (فریق / نام)</label><input id="vPa" required /></div>
+              <div><label>Kind / Item (اشیاء مثلاً نقد، نیوندرا، مہندی)</label><input id="vKi" value="نقد" /></div>
+              <div><label>Remarks / Note (ریمارکس)</label><input id="vNo" /></div>
             </div>
             <button class="btn p" type="submit">Save Voucher</button>
           </form>
@@ -220,12 +238,12 @@
       <section id="sec-list" class="sec">
         <div class="card">
           <div class="grid4" style="margin-bottom:10px;">
-            <input id="qInp" placeholder="Search..." />
+            <input id="qInp" placeholder="Search name, event, item..." />
             <select id="fMod"><option value="ALL">All Modules</option><option value="construction">Construction</option><option value="wedding">Wedding</option></select>
             <select id="fSt"><option value="ALL">All Status</option><option value="APPROVED">APPROVED</option><option value="PENDING_ADMIN">PENDING_ADMIN</option></select>
             <button class="btn g" id="clrBtn">Clear</button>
           </div>
-          <div class="twrap"><table><thead><tr><th>Date</th><th>ID</th><th>Module</th><th>Type</th><th>Event</th><th>Party</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div>
+          <div class="twrap"><table><thead><tr><th>Date</th><th>ID</th><th>Module</th><th>Type</th><th>Event</th><th>Party</th><th>Item (اشیاء)</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div>
           <div class="mcards" id="mc"></div>
         </div>
       </section>
@@ -236,12 +254,62 @@
 
       <section id="sec-rep" class="sec">
         <div class="card">
-          <h3 style="margin-top:0;">Reports & Print</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="rLang" style="width:auto;"><option value="en">English</option><option value="ur">اردو (1234567890)</option></select>
-            <button class="btn p" onclick="openRep('summary')">Summary</button>
-            <button class="btn b" onclick="openRep('construction')">Construction</button>
-            <button class="btn ok" onclick="openRep('wedding')">Wedding</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="margin:0;">Reports & Print Center (تمام رپورٹس)</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label style="margin:0;">Report Language:</label>
+              <select id="rLang" style="width:auto;">
+                <option value="ur">اردو (SS 2 Format)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rep-grid">
+            <div class="rep-tile">
+              <h4>1. پارٹی / وینڈر وائز تفصیلی رپورٹ (SS-2)</h4>
+              <p>ہر پارٹی/وینڈر کا الگ کارڈ جس میں تاریخ، تقریب، <b>لیا (اشیاء + رقم)</b>، <b>دیا (اشیاء + رقم)</b>، ریمارکس، میزان اور بیلنس ایک ساتھ ہوگا۔</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn ok" onclick="openRep('party_wedding','ur')">شادی / نیوندرا</button>
+                <button class="btn b" onclick="openRep('party_construction','ur')">تعمیرات</button>
+                <button class="btn p" onclick="openRep('party_all','ur')">مکمل (All)</button>
+              </div>
+            </div>
+
+            <div class="rep-tile">
+              <h4>2. تقریب / پروجیکٹ وائز رپورٹ</h4>
+              <p>ہر تقریب یا پروجیکٹ (مثلاً شادی سعدیہ عباس، عمرہ وغیرہ) کا الگ کارڈ، کل لیا، کل دیا، اشیاء اور نیٹ بیلنس۔</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn ok" onclick="openRep('event_wedding','ur')">شادی تقریبات</button>
+                <button class="btn b" onclick="openRep('event_all','ur')">تمام تقریبات / کام</button>
+              </div>
+            </div>
+
+            <div class="rep-tile">
+              <h4>3. اشیاء / قسم وائز خلاصہ</h4>
+              <p>کون سی چیز (نقد، نیوندرا، مہندی، کپڑا، سوٹ، مٹھائی وغیرہ) کتنی بار اور کتنی مالیت کی لی یا دی گئی۔</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn p" onclick="openRep('item_summary')">اشیاء خلاصہ</button>
+              </div>
+            </div>
+
+            <div class="rep-tile">
+              <h4>4. پارٹی بیلنس سمری (Trial Balance)</h4>
+              <p>تمام پارٹیوں اور وینڈرز کی ایک صفحہ لسٹ: کل لیا، کل دیا اور بقایا بیلنس۔</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn b" onclick="openRep('party_balance')">بیلنس لسٹ</button>
+              </div>
+            </div>
+
+            <div class="rep-tile">
+              <h4>5. مکمل کھاتہ لسٹ (Flat Ledger)</h4>
+              <p>تاریخ وار تمام واؤچرز کی سیدھی فہرست (اشیاء، ریمارکس اور ٹائپ کے ساتھ)۔</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn p" onclick="openRep('summary')">مکمل سمری</button>
+                <button class="btn b" onclick="openRep('construction')">تعمیرات</button>
+                <button class="btn ok" onclick="openRep('wedding')">شادی</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -257,10 +325,11 @@
 
   <div id="repModal" class="modal">
     <div class="mbox">
-      <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
         <strong>Print Preview Sheet</strong>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <select id="mLang" style="width:auto;" onchange="renderRep()"><option value="en">English</option><option value="ur">اردو (1234567890)</option></select>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="repSearch" placeholder="فلٹر نام/تقریب..." style="width:170px;padding:6px 10px;" oninput="renderRep()" />
+          <select id="mLang" style="width:auto;" onchange="renderRep()"><option value="ur">اردو (SS 2 Format)</option><option value="en">English</option></select>
           <button class="btn p" onclick="window.print()">Print / PDF</button>
           <button class="btn g" onclick="document.getElementById('repModal').classList.remove('open')">Close</button>
         </div>
@@ -274,13 +343,13 @@
     const getJ = (k,d)=>{ try{return JSON.parse(localStorage.getItem(k)||"null") ?? d;}catch{return d;} };
     const setJ = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
     let users = getJ(K.u,{}), vouchers = getJ(K.v,[]), sess = JSON.parse(sessionStorage.getItem(K.s)||"null");
-    let mode = Object.keys(users).length ? "login" : "create", repKind = "summary";
+    let mode = Object.keys(users).length ? "login" : "create", repKind = "party_wedding";
     const fmt = n => Number(n||0).toLocaleString("en-US");
 
     function normalizeVoucher(raw, i){
       const d = raw || {};
       const typeRaw = String(d.type || d.entryType || d.kindType || "").toUpperCase();
-      const type = (typeRaw.includes("OUT") || typeRaw.includes("EXP") || String(d.type).includes("ادائیگی") || String(d.type).includes("خرچ")) ? "OUT" : "IN";
+      const type = (typeRaw.includes("OUT") || typeRaw.includes("EXP") || String(d.type).includes("ادائیگی") || String(d.type).includes("دیا") || String(d.type).includes("خرچ")) ? "OUT" : "IN";
       const coaStr = String(d.coa || d.code || d.accountCode || "");
       const modRaw = String(d.mod || d.module || d.category || "").toLowerCase();
       const mod = (modRaw.includes("wed") || modRaw.includes("neud") || modRaw.includes("شادی") || modRaw.includes("نیوند") || coaStr.startsWith("50-")) ? "wedding" : "construction";
@@ -295,7 +364,9 @@
         amt,
         ev: String(d.ev || d.event || d.project || d.account || "General"),
         pa: String(d.pa || d.party || d.name || d.title || "Party"),
-        ki: String(d.ki || d.kind || d.item || "Cash"),
+        pcode: String(d.pcode || d.partyCode || d.accountCode || d.coa || ""),
+        meta: String(d.meta || d.address || d.phone || d.father || ""),
+        ki: String(d.ki || d.kind || d.item || d.ashiya || "نقد"),
         no: String(d.no || d.note || d.remarks || ""),
         st
       };
@@ -340,7 +411,7 @@
         ev:vEv.value.trim(),pa:vPa.value.trim(),ki:vKi.value.trim(),no:vNo.value.trim(),
         st:sess.role==="admin"?"APPROVED":"PENDING_ADMIN"
       },0));
-      setJ(K.v,vouchers); e.target.reset(); vDate.valueAsDate=new Date(); render(); go("list");
+      setJ(K.v,vouchers); e.target.reset(); vDate.valueAsDate=new Date(); vKi.value="نقد"; render(); go("list");
     };
     window.setSt=(id,st)=>{ if(sess?.role!=="admin")return; const x=vouchers.find(v=>v.id===id); if(x){x.st=st;setJ(K.v,vouchers);render();} };
 
@@ -376,7 +447,7 @@
       if(rec){
         const top5 = vouchers.slice(0,5);
         rec.innerHTML = top5.length
-          ? top5.map(v=>`<div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;"><b>${v.pa}</b> • ${v.mod} • <span class="num">${fmt(v.amt)}</span></div>`).join("")
+          ? top5.map(v=>`<div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;"><b>${v.pa}</b> • ${v.ki} • <span class="num">${fmt(v.amt)}</span></div>`).join("")
           : "No vouchers yet.";
       }
     }
@@ -388,26 +459,29 @@
       kApp.textContent=fmt(vouchers.filter(v=>v.st==="APPROVED").length); kPen.textContent=fmt(vouchers.filter(v=>v.st==="PENDING_ADMIN").length);
       renderCharts();
       const q=(qInp.value||"").toLowerCase(), fm=fMod.value, fs=fSt.value;
-      const rows=vouchers.filter(v=>(fm==="ALL"||v.mod===fm)&&(fs==="ALL"||v.st===fs)&&(!q||`${v.id} ${v.ev} ${v.pa}`.toLowerCase().includes(q)));
+      const rows=vouchers.filter(v=>(fm==="ALL"||v.mod===fm)&&(fs==="ALL"||v.st===fs)&&(!q||`${v.id} ${v.ev} ${v.pa} ${v.ki} ${v.no}`.toLowerCase().includes(q)));
       tb.innerHTML=""; mc.innerHTML="";
       rows.forEach(v=>{
         const act=isA?`<button class="btn ok" onclick="setSt('${v.id}','APPROVED')">Approve</button> <button class="btn bad" onclick="setSt('${v.id}','REJECTED')">Reject</button>`:"Admin only";
-        tb.innerHTML+=`<tr><td>${v.date}</td><td>${v.id}</td><td>${v.mod}</td><td>${v.type}</td><td>${v.ev}</td><td>${v.pa}</td><td>${fmt(v.amt)}</td><td>${v.st}</td><td>${act}</td></tr>`;
-        mc.innerHTML+=`<div class="card"><b>${v.pa}</b> • ${v.mod} • ${v.st}<br>${v.date} | ${v.type}: <b>${fmt(v.amt)}</b><div style="margin-top:6px;">${act}</div></div>`;
+        tb.innerHTML+=`<tr><td>${v.date}</td><td>${v.id}</td><td>${v.mod}</td><td>${v.type}</td><td>${v.ev}</td><td>${v.pa}</td><td>${v.ki}</td><td>${fmt(v.amt)}</td><td>${v.st}</td><td>${act}</td></tr>`;
+        mc.innerHTML+=`<div class="card"><b>${v.pa}</b> • ${v.ki} • ${v.st}<br>${v.date} | ${v.type}: <b>${fmt(v.amt)}</b><div style="margin-top:6px;">${act}</div></div>`;
       });
     }
     [qInp,fMod,fSt].forEach(el=>el.oninput=el.onchange=render);
     clrBtn.onclick=()=>{qInp.value="";fMod.value="ALL";fSt.value="ALL";render();};
 
-    window.openRep=(k,l)=>{repKind=k;mLang.value=l||rLang.value;renderRep();repModal.classList.add("open");};
-    window.renderRep=()=>{
-      const ur=mLang.value==="ur", area=printArea; area.className=ur?"rtl":"";
-      const rows=vouchers.filter(v=>repKind==="summary"||v.mod===repKind);
-      const tIn=rows.filter(v=>v.type==="IN").reduce((a,b)=>a+b.amt,0), tOut=rows.filter(v=>v.type==="OUT").reduce((a,b)=>a+b.amt,0);
-      const bal=tIn-tOut;
-      const title=ur?(repKind==="construction"?"تعمیراتی واؤچرز و رپورٹ":repKind==="wedding"?"شادی / نیوندرا جات رپورٹ":"مکمل کھاتہ رپورٹ"):repKind.toUpperCase()+" LEDGER REPORT";
-      const today=new Date().toLocaleDateString("en-GB");
-      area.innerHTML=`
+    window.openRep=(k,l)=>{
+      repKind=k;
+      mLang.value=l||rLang.value;
+      document.getElementById("repSearch").value="";
+      renderRep();
+      repModal.classList.add("open");
+    };
+
+    function repHeader(title, ur, tIn, tOut){
+      const bal = tIn - tOut;
+      const today = new Date().toLocaleDateString("en-GB");
+      return `
         <div class="rep-head">
           <div>
             <h2 style="margin:0;">${title}</h2>
@@ -416,18 +490,187 @@
           <div style="font-size:.86rem;">${ur?"تاریخ":"Date"}: <span class="num">${today}</span></div>
         </div>
         <div class="rep-kpis">
-          <div class="rep-kpi"><small>${ur?"کل وصولی":"Total IN"}</small><br/><strong class="num">${fmt(tIn)}</strong></div>
-          <div class="rep-kpi"><small>${ur?"کل ادائیگی":"Total OUT"}</small><br/><strong class="num">${fmt(tOut)}</strong></div>
-          <div class="rep-kpi"><small>${ur?"بقایا بیلنس":"Net Balance"}</small><br/><strong class="num">${fmt(bal)}</strong></div>
-        </div>
-        <table>
-          <thead><tr><th>${ur?"تاریخ":"Date"}</th><th>${ur?"شعبہ":"Module"}</th><th>${ur?"تقریب / کام":"Event"}</th><th>${ur?"نام / فریق":"Party"}</th><th>${ur?"قسم":"Type"}</th><th>${ur?"رقم":"Amount"}</th></tr></thead>
-          <tbody>${rows.map(v=>`<tr><td><span class="num">${v.date}</span></td><td>${ur?(v.mod==="wedding"?"شادی/نیوندرا":"تعمیرات"):v.mod}</td><td>${v.ev}</td><td>${v.pa}</td><td>${ur?(v.type==="IN"?"وصولی":"ادائیگی"):v.type}</td><td><span class="num">${fmt(v.amt)}</span></td></tr>`).join("")}</tbody>
-        </table>
+          <div class="rep-kpi"><small>${ur?"کل لیا (وصولی)":"Total IN"}</small><br/><strong class="num c-in">${fmt(tIn)}</strong></div>
+          <div class="rep-kpi"><small>${ur?"کل دیا (ادائیگی)":"Total OUT"}</small><br/><strong class="num c-out">${fmt(tOut)}</strong></div>
+          <div class="rep-kpi"><small>${ur?"بیلنس":"Net Balance"}</small><br/><strong class="num c-bal">${fmt(bal)}</strong></div>
+        </div>`;
+    }
+
+    function repFooter(ur){
+      return `
         <div class="rep-foot">
           <div>${ur?"تیار کردہ: محمد عباس طالب":"Prepared by: Muhammad Abbas Talib"}</div>
           <div>${ur?"دستخط / تصدیق":"Signature / Approval"}: ___________________</div>
         </div>`;
+    }
+
+    window.renderRep=()=>{
+      const ur = mLang.value==="ur", area = printArea;
+      area.className = ur ? "rtl" : "";
+      const q = (document.getElementById("repSearch").value || "").trim().toLowerCase();
+
+      let base = vouchers;
+      if(repKind.includes("wedding")) base = vouchers.filter(v=>v.mod==="wedding");
+      else if(repKind.includes("construction")) base = vouchers.filter(v=>v.mod==="construction");
+
+      if(q) base = base.filter(v=>`${v.pa} ${v.ev} ${v.ki} ${v.no}`.toLowerCase().includes(q));
+
+      const tIn = base.filter(v=>v.type==="IN").reduce((a,b)=>a+b.amt,0);
+      const tOut = base.filter(v=>v.type==="OUT").reduce((a,b)=>a+b.amt,0);
+
+      // 1. SS-2 PARTY / VENDOR WISE CARDS
+      if(repKind==="party_wedding" || repKind==="party_construction" || repKind==="party_all"){
+        const title = ur
+          ? (repKind==="party_wedding" ? "پارٹی / نیوندرا جات تفصیلی رپورٹ" : repKind==="party_construction" ? "تعمیراتی وینڈر / پارٹی وائز رپورٹ" : "مکمل پارٹی / وینڈر وائز تفصیلی رپورٹ")
+          : "PARTY / VENDOR WISE DETAILED REPORT";
+
+        const groups = {};
+        base.forEach(v=>{
+          const key = (v.pa || "Unknown").trim();
+          if(!groups[key]) groups[key] = { name:key, code:v.pcode||"", meta:v.meta||"", rows:[] };
+          if(!groups[key].code && v.pcode) groups[key].code = v.pcode;
+          if(!groups[key].meta && v.meta) groups[key].meta = v.meta;
+          groups[key].rows.push(v);
+        });
+
+        const keys = Object.keys(groups).sort((a,b)=>a.localeCompare(b));
+        const cardsHtml = keys.length ? keys.map(k=>{
+          const g = groups[k];
+          g.rows.sort((a,b)=>a.date.localeCompare(b.date));
+          const pIn = g.rows.filter(r=>r.type==="IN").reduce((a,b)=>a+b.amt,0);
+          const pOut = g.rows.filter(r=>r.type==="OUT").reduce((a,b)=>a+b.amt,0);
+          const pBal = pIn - pOut;
+          return `
+            <div class="pcard">
+              <div class="pcard-head">
+                <div class="pcard-title">${g.code ? `<span class="num">${g.code}</span> ` : ""}${g.name}</div>
+                <div class="pcard-meta">${g.meta}</div>
+              </div>
+              <table class="ptbl">
+                <thead>
+                  <tr>
+                    <th style="width:14%;">${ur?"تاریخ":"Date"}</th>
+                    <th style="width:24%;">${ur?"تقریب / کام":"Event / Project"}</th>
+                    <th style="width:22%;">${ur?"لیا (IN)":"IN (Received)"}</th>
+                    <th style="width:22%;">${ur?"دیا (OUT)":"OUT (Paid)"}</th>
+                    <th style="width:18%;">${ur?"ریمارکس":"Remarks"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${g.rows.map(r=>{
+                    const itemTxt = r.ki || (ur?"نقد":"Cash");
+                    const inCell = r.type==="IN" ? `<div class="c-in">${itemTxt} <span class="num">${fmt(r.amt)}</span><span class="amt-sub num">${fmt(r.amt)}</span></div>` : "";
+                    const outCell = r.type==="OUT" ? `<div class="c-out">${itemTxt} <span class="num">${fmt(r.amt)}</span><span class="amt-sub num">${fmt(r.amt)}</span></div>` : "";
+                    return `<tr>
+                      <td><span class="num">${r.date}</span></td>
+                      <td>${r.ev}</td>
+                      <td>${inCell}</td>
+                      <td>${outCell}</td>
+                      <td>${r.no || ""}</td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2">${ur?"میزان":"Total"}</td>
+                    <td class="c-in"><span class="num">${fmt(pIn)}</span></td>
+                    <td class="c-out"><span class="num">${fmt(pOut)}</span></td>
+                    <td class="c-bal">${ur?"بیلنس":"Bal"} <span class="num">${fmt(pBal)}</span></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>`;
+        }).join("") : `<div class="card">${ur?"کوئی ریکارڈ نہیں ملا۔":"No records found."}</div>`;
+
+        area.innerHTML = repHeader(title, ur, tIn, tOut) + cardsHtml + repFooter(ur);
+        return;
+      }
+
+      // 2. EVENT / PROJECT WISE CARDS
+      if(repKind==="event_wedding" || repKind==="event_all"){
+        const title = ur ? (repKind==="event_wedding"?"تقریب وائز نیوندرا رپورٹ":"تقریب / پروجیکٹ وائز مکمل رپورٹ") : "EVENT / PROJECT WISE REPORT";
+        const groups = {};
+        base.forEach(v=>{
+          const key = (v.ev || "General").trim();
+          if(!groups[key]) groups[key] = [];
+          groups[key].push(v);
+        });
+        const cardsHtml = Object.keys(groups).sort().map(k=>{
+          const rows = groups[k].sort((a,b)=>a.date.localeCompare(b.date));
+          const eIn = rows.filter(r=>r.type==="IN").reduce((a,b)=>a+b.amt,0);
+          const eOut = rows.filter(r=>r.type==="OUT").reduce((a,b)=>a+b.amt,0);
+          return `
+            <div class="pcard">
+              <div class="pcard-head"><div class="pcard-title">${k}</div><div class="pcard-meta">${ur?"تعداد انٹریز":"Entries"}: <span class="num">${rows.length}</span></div></div>
+              <table class="ptbl">
+                <thead><tr><th>${ur?"تاریخ":"Date"}</th><th>${ur?"نام / فریق":"Party"}</th><th>${ur?"لیا (IN)":"IN"}</th><th>${ur?"دیا (OUT)":"OUT"}</th><th>${ur?"ریمارکس":"Remarks"}</th></tr></thead>
+                <tbody>${rows.map(r=>`<tr>
+                  <td><span class="num">${r.date}</span></td>
+                  <td>${r.pa}</td>
+                  <td>${r.type==="IN"?`<span class="c-in">${r.ki} <span class="num">${fmt(r.amt)}</span></span>`:""}</td>
+                  <td>${r.type==="OUT"?`<span class="c-out">${r.ki} <span class="num">${fmt(r.amt)}</span></span>`:""}</td>
+                  <td>${r.no||""}</td>
+                </tr>`).join("")}</tbody>
+                <tfoot><tr><td colspan="2">${ur?"میزان":"Total"}</td><td class="c-in"><span class="num">${fmt(eIn)}</span></td><td class="c-out"><span class="num">${fmt(eOut)}</span></td><td class="c-bal">${ur?"بیلنس":"Bal"} <span class="num">${fmt(eIn-eOut)}</span></td></tr></tfoot>
+              </table>
+            </div>`;
+        }).join("");
+        area.innerHTML = repHeader(title, ur, tIn, tOut) + cardsHtml + repFooter(ur);
+        return;
+      }
+
+      // 3. ITEM / KIND SUMMARY
+      if(repKind==="item_summary"){
+        const title = ur ? "اشیاء / قسم وائز خلاصہ رپورٹ" : "ITEM / KIND SUMMARY REPORT";
+        const g = {};
+        base.forEach(v=>{
+          const key = (v.ki || "نقد").trim();
+          if(!g[key]) g[key] = { count:0, inAmt:0, outAmt:0 };
+          g[key].count++;
+          if(v.type==="IN") g[key].inAmt += v.amt; else g[key].outAmt += v.amt;
+        });
+        const rowsHtml = Object.keys(g).sort().map(k=>{
+          const d = g[k];
+          return `<tr><td><b>${k}</b></td><td><span class="num">${d.count}</span></td><td class="c-in"><span class="num">${fmt(d.inAmt)}</span></td><td class="c-out"><span class="num">${fmt(d.outAmt)}</span></td><td class="c-bal"><span class="num">${fmt(d.inAmt-d.outAmt)}</span></td></tr>`;
+        }).join("");
+        area.innerHTML = repHeader(title, ur, tIn, tOut) + `<table class="ptbl"><thead><tr><th>${ur?"اشیاء / قسم":"Item / Kind"}</th><th>${ur?"تعداد":"Count"}</th><th>${ur?"کل لیا":"Total IN"}</th><th>${ur?"کل دیا":"Total OUT"}</th><th>${ur?"بیلنس":"Balance"}</th></tr></thead><tbody>${rowsHtml}</tbody></table>` + repFooter(ur);
+        return;
+      }
+
+      // 4. PARTY BALANCE SUMMARY
+      if(repKind==="party_balance"){
+        const title = ur ? "پارٹی / وینڈر بیلنس سمری (Trial Balance)" : "PARTY / VENDOR BALANCE SUMMARY";
+        const g = {};
+        base.forEach(v=>{
+          const key = (v.pa || "Unknown").trim();
+          if(!g[key]) g[key] = { count:0, inAmt:0, outAmt:0 };
+          g[key].count++;
+          if(v.type==="IN") g[key].inAmt += v.amt; else g[key].outAmt += v.amt;
+        });
+        const rowsHtml = Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(k=>{
+          const d = g[k];
+          return `<tr><td><b>${k}</b></td><td><span class="num">${d.count}</span></td><td class="c-in"><span class="num">${fmt(d.inAmt)}</span></td><td class="c-out"><span class="num">${fmt(d.outAmt)}</span></td><td class="c-bal"><span class="num">${fmt(d.inAmt-d.outAmt)}</span></td></tr>`;
+        }).join("");
+        area.innerHTML = repHeader(title, ur, tIn, tOut) + `<table class="ptbl"><thead><tr><th>${ur?"نام / پارٹی":"Party / Vendor"}</th><th>${ur?"تعداد":"Entries"}</th><th>${ur?"کل لیا":"Total IN"}</th><th>${ur?"کل دیا":"Total OUT"}</th><th>${ur?"بیلنس":"Net Balance"}</th></tr></thead><tbody>${rowsHtml}</tbody></table>` + repFooter(ur);
+        return;
+      }
+
+      // 5. FLAT LEDGER (Default)
+      const title = ur ? (repKind==="construction"?"تعمیراتی واؤچرز و رپورٹ":repKind==="wedding"?"شادی / نیوندرا جات مکمل لسٹ":"مکمل کھاتہ لسٹ") : repKind.toUpperCase()+" LEDGER REPORT";
+      area.innerHTML = repHeader(title, ur, tIn, tOut) + `
+        <table class="ptbl">
+          <thead><tr><th>${ur?"تاریخ":"Date"}</th><th>${ur?"شعبہ":"Module"}</th><th>${ur?"تقریب / کام":"Event"}</th><th>${ur?"نام / فریق":"Party"}</th><th>${ur?"اشیاء":"Item"}</th><th>${ur?"لیا (IN)":"IN"}</th><th>${ur?"دیا (OUT)":"OUT"}</th><th>${ur?"ریمارکس":"Remarks"}</th></tr></thead>
+          <tbody>${base.map(v=>`<tr>
+            <td><span class="num">${v.date}</span></td>
+            <td>${ur?(v.mod==="wedding"?"شادی/نیوندرا":"تعمیرات"):v.mod}</td>
+            <td>${v.ev}</td>
+            <td>${v.pa}</td>
+            <td>${v.ki}</td>
+            <td class="c-in">${v.type==="IN"?`<span class="num">${fmt(v.amt)}</span>`:""}</td>
+            <td class="c-out">${v.type==="OUT"?`<span class="num">${fmt(v.amt)}</span>`:""}</td>
+            <td>${v.no||""}</td>
+          </tr>`).join("")}</tbody>
+        </table>` + repFooter(ur);
     };
 
     const exp=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({vouchers},null,2)],{type:"application/json"}));a.download="khata-backup.json";a.click();};
