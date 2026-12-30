@@ -282,9 +282,9 @@
       <section id="sec-rep" class="sec">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-            <h3 style="margin:0;">Reports & Print Center (تمام رپورٹس)</h3>
+            <h3 style="margin:0;">Reports &amp; Print Center</h3>
             <div style="display:flex;gap:8px;align-items:center;">
-              <label style="margin:0;">Report Language:</label>
+              <label style="margin:0;">Language:</label>
               <select id="rLang" style="width:auto;">
                 <option value="ur">اردو (SS 2 Format)</option>
                 <option value="en">English</option>
@@ -294,55 +294,55 @@
 
           <div class="rep-grid">
             <div class="rep-tile">
-              <h4>1. پارٹی / وینڈر وائز تفصیلی رپورٹ (SS-2)</h4>
-              <p>ہر پارٹی/وینڈر کا الگ کارڈ جس میں تاریخ، تقریب، <b>لیا (اشیاء + رقم)</b>، <b>دیا (اشیاء + رقم)</b>، ریمارکس، میزان اور بیلنس ایک ساتھ ہوگا۔</p>
+              <h4>1. Party / Vendor Detailed Report (SS-2)</h4>
+              <p>Separate card per party/vendor with Date, Event, <b>IN (Items + Amount)</b>, <b>OUT (Items + Amount)</b>, Remarks, Total &amp; Balance. Urdu toggle available for Neudrajaat &amp; Construction.</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
-                <button class="btn ok" onclick="openRep('party_wedding','ur')">شادی / نیوندرا</button>
-                <button class="btn b" onclick="openRep('party_construction','ur')">تعمیرات</button>
-                <button class="btn p" onclick="openRep('party_all','ur')">مکمل (All)</button>
+                <button class="btn ok" onclick="openRep('party_wedding','ur')">Neudrajaat (اردو)</button>
+                <button class="btn b" onclick="openRep('party_construction','ur')">Construction (اردو)</button>
+                <button class="btn p" onclick="openRep('party_all','en')">All (EN)</button>
               </div>
             </div>
 
             <div class="rep-tile">
-              <h4>2. تقریب / پروجیکٹ وائز رپورٹ</h4>
-              <p>ہر تقریب یا پروجیکٹ (مثلاً شادی سعدیہ عباس، عمرہ وغیرہ) کا الگ کارڈ، کل لیا، کل دیا، اشیاء اور نیٹ بیلنس۔</p>
+              <h4>2. Event / Project Wise Report</h4>
+              <p>Separate card per event or project showing Total IN, Total OUT, items, and net balance.</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
-                <button class="btn ok" onclick="openRep('event_wedding','ur')">شادی تقریبات</button>
-                <button class="btn b" onclick="openRep('event_all','ur')">تمام تقریبات / کام</button>
+                <button class="btn ok" onclick="openRep('event_wedding','en')">Wedding Events</button>
+                <button class="btn b" onclick="openRep('event_all','en')">All Events</button>
               </div>
             </div>
 
             <div class="rep-tile">
-              <h4>3. اشیاء / قسم وائز خلاصہ</h4>
-              <p>کون سی چیز (نقد، نیوندرا، مہندی، کپڑا، سوٹ، مٹھائی وغیرہ) کتنی بار اور کتنی مالیت کی لی یا دی گئی۔</p>
+              <h4>3. Item / Kind Summary</h4>
+              <p>Count and total IN/OUT value by item or category (Cash, Neudra, Mehndi, Suit, etc.).</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
-                <button class="btn p" onclick="openRep('item_summary')">اشیاء خلاصہ</button>
+                <button class="btn p" onclick="openRep('item_summary','en')">Item Summary</button>
               </div>
             </div>
 
             <div class="rep-tile">
-              <h4>شادی اخراجات (جہیز / مہمان نوازی)</h4>
-              <p>سعدیہ عباس اور نازیہ عباس کی شادی کے اخراجات (جہیز، مہمان، کھانا وغیرہ) نیوندرا واپسی سے الگ۔</p>
+              <h4>Wedding Expenses (Jahez / Guests)</h4>
+              <p>Dowry, shopping, marquee, catering, and guest expenses separated from Neudrajaat returns.</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
-                <button class="btn bad" onclick="openRep('wedding_expenses','ur')">شادی اخراجات رپورٹ</button>
+                <button class="btn bad" onclick="openRep('wedding_expenses','en')">Wedding Expenses</button>
               </div>
             </div>
 
             <div class="rep-tile">
-              <h4>4. پارٹی بیلنس سمری (Trial Balance)</h4>
-              <p>تمام پارٹیوں اور وینڈرز کی ایک صفحہ لسٹ: کل لیا، کل دیا اور بقایا بیلنس۔</p>
+              <h4>4. Party Balance Summary (Trial Balance)</h4>
+              <p>Single-sheet list of all parties and vendors with Total IN, Total OUT, and Net Balance.</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
-                <button class="btn b" onclick="openRep('party_balance')">بیلنس لسٹ</button>
+                <button class="btn b" onclick="openRep('party_balance','en')">Balance List</button>
               </div>
             </div>
 
             <div class="rep-tile">
-              <h4>5. مکمل کھاتہ لسٹ (Flat Ledger)</h4>
-              <p>تاریخ وار تمام واؤچرز کی سیدھی فہرست (اشیاء، ریمارکس اور ٹائپ کے ساتھ)۔</p>
+              <h4>5. Flat Ledger</h4>
+              <p>Chronological voucher list with items, remarks, and IN/OUT amounts.</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
-                <button class="btn p" onclick="openRep('summary')">مکمل سمری</button>
-                <button class="btn b" onclick="openRep('construction')">تعمیرات</button>
-                <button class="btn ok" onclick="openRep('wedding')">شادی</button>
+                <button class="btn p" onclick="openRep('summary','en')">Summary</button>
+                <button class="btn b" onclick="openRep('construction','ur')">Construction (اردو)</button>
+                <button class="btn ok" onclick="openRep('wedding','ur')">Neudrajaat (اردو)</button>
               </div>
             </div>
           </div>
@@ -401,8 +401,10 @@
     function isWeddingExpense(v){
       if(v.mod !== "wedding" || v.type !== "OUT") return false;
       const txt = `${v.ev} ${v.ki} ${v.no} ${v.pa}`.toLowerCase();
-      if(/neudra|neundra|نیوندرا|سلامی/.test(txt) && !/jahez|dowry|shopping|شاپنگ|جہیز|ڈنر|ککر|زیور|مہمان|کھانا|ولیمہ|باراتی/.test(txt)) return false;
-      return /jahez|dowry|mehman|catering|marquee|hall|shopping|شاپنگ|جہیز|مہمان|کھانا|ولیمہ|باراتی|برتن|سوٹ|زیور|ڈنر|ککر|کپڑا|جیولری/.test(txt);
+      const expRe = /jahez|dowry|mehman|catering|marquee|hall|shopping|شاپنگ|جہیز|مہمان|کھانا|ولیمہ|باراتی|برتن|سوٹ|زیور|ڈنر|ککر|کپڑا|جیولری|متفرق|سبزی|ہوٹل|برف|میریج|نان|مووی|ساؤنڈ|کرایانہ|کیٹرنگ|ملک|دودھ|ٹینٹ|کھانے|والیمہ|شادی\s*سعدیہ|شادی\s*نازیہ/;
+      if(expRe.test(txt)) return true;
+      if(/neudra|neundra|نیوندرا|سلامی/.test(txt)) return false;
+      return false;
     }
     function isNeudraEntry(v){
       if(v.mod !== "wedding") return false;
@@ -645,7 +647,9 @@
 
         const groups = {};
         base.forEach(v=>{
-          const key = (v.pa || "Unknown").trim();
+          const rawPa = (v.pa || "").trim();
+          if(repKind==="party_wedding" && (!rawPa || /^party$/i.test(rawPa) || rawPa==="نامعلوم فریق") && isWeddingExpense(v)) return;
+          const key = rawPa || "Unknown";
           if(!groups[key]) groups[key] = { name:key, code:v.pcode||"", meta:v.meta||"", rows:[] };
           if(!groups[key].code && v.pcode) groups[key].code = v.pcode;
           if(!groups[key].meta && v.meta) groups[key].meta = v.meta;
