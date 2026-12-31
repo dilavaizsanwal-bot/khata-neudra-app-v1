@@ -1,551 +1,1369 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Khata Book Suite — V24.5 Clean</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khata Book Suite — V25.0 Accounting &amp; Neudrajaat</title>
 <style>
   :root {
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --text: #111827;
-    --muted: #6b7280;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --sidebar-bg: #0f172a;
+    --sidebar-hover: #1e293b;
+    --sidebar-active: #0f766e;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
     --primary: #0f766e;
-    --primary-2: #115e59;
-    --border: #e5e7eb;
-    --leya: #15803d;
-    --deya: #1d4ed8;
-    --danger: #b91c1c;
-    --sidebar: #0b2545;
-    --sidebar-text: #e2e8f0;
+    --primary-hover: #115e59;
+    --accent: #0284c7;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --success: #15803d;
+    --radius: 8px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
-  .sidebar { width: 250px; background: var(--sidebar); color: var(--sidebar-text); padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
-  .brand { font-size: 18px; font-weight: 700; padding: 6px 10px 14px; border-bottom: 1px solid rgba(255,255,255,.12); }
-  .brand span { display: block; font-size: 12px; color: #94a3b8; font-weight: 400; margin-top: 2px; }
-  .nav-btn { width: 100%; text-align: left; background: transparent; color: var(--sidebar-text); border: 0; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-  .nav-btn:hover { background: rgba(255,255,255,.08); }
-  .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
-  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
-  .main { flex: 1; padding: 22px; overflow: auto; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .topbar h1 { margin: 0; font-size: 20px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  .card-title { margin: 0; font-size: 16px; }
-  .kpi-lbl { font-size: 12px; color: var(--muted); }
-  .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; color: var(--text); }
-  button { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; font-size: 14px; }
-  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
-  button.primary:hover { background: var(--primary-2); }
-  button.danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-  th { background: #f8fafc; font-weight: 600; color: #334155; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #ecfeff; color: var(--primary-2); font-weight: 600; font-size: 12px; }
-  .amt-leya { color: var(--leya); font-weight: 600; }
-  .amt-deya { color: var(--deya); font-weight: 600; }
-  .tab { display: none; }
-  .tab.active { display: block; }
-  .status-msg { font-size: 12px; color: var(--muted); }
-  .search-results { border: 1px solid var(--border); border-radius: 8px; max-height: 210px; overflow: auto; background: #fff; margin-top: 6px; }
-  .search-item { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 13px; }
-  .search-item:hover { background: #f0fdfa; }
-  @media (max-width: 820px) {
-    body { flex-direction: column; }
-    .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; }
-    .brand { border: 0; padding: 0; width: 100%; }
-    .nav-btn { width: auto; }
-    .side-foot { flex-direction: row; width: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
   }
-  @media print { .sidebar, .no-print { display: none !important; } .main { padding: 0; } }
+  /* Sidebar */
+  .sidebar {
+    width: 248px;
+    background: var(--sidebar-bg);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .brand {
+    padding: 18px 16px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.4px; color: #fff; }
+  .brand small { color: #94a3b8; font-size: 11px; }
+  .nav { padding: 10px 8px; flex: 1; overflow-y: auto; }
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-btn.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+  .sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .topbar h2 { margin: 0; font-size: 18px; }
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+  }
+  .content { padding: 18px 22px; max-width: 1380px; width: 100%; margin: 0 auto; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  /* Mode Switcher */
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .mode-tab {
+    padding: 8px 13px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .mode-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  /* Grid & Controls */
+  .grid { display: grid; gap: 12px; }
+  .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .g-2, .g-3, .g-4 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid rgba(15,118,110,0.28);
+    border-color: var(--primary);
+  }
+  .field-with-add { display: flex; gap: 6px; align-items: stretch; }
+  .field-with-add .combo-wrap { flex: 1; }
+  .btn {
+    padding: 8px 13px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-danger { background: #fff; color: var(--danger); border-color: #fecaca; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  /* Searchable Combo */
+  .combo-wrap { position: relative; }
+  .combo-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--primary);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 50;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    display: none;
+  }
+  .combo-list.open { display: block; }
+  .combo-item {
+    padding: 7px 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .combo-item:hover, .combo-item.active { background: #ccfbf1; color: #0f172a; }
+  .combo-sub { color: var(--muted); font-size: 11px; }
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 11.5px; position: sticky; top: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; max-height: 430px; border: 1px solid #e2e8f0; border-radius: 6px; }
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .kpi label { margin: 0; }
+  .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .pill-ok { background: #dcfce7; color: var(--success); }
+  .pill-warn { background: #fef3c7; color: var(--warn); }
+  .pill-info { background: #e0f2fe; color: var(--accent); }
+  .urdu { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", sans-serif; direction: rtl; }
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: var(--radius); max-width: 720px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+    padding: 10px 16px; border-radius: 8px; font-size: 13px; z-index: 200;
+    opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  /* Print Voucher */
+  @media print {
+    .sidebar, .topbar, .no-print { display: none !important; }
+    body { background: #fff; display: block; }
+    .content { padding: 0; max-width: none; }
+    .card { border: none; box-shadow: none; }
+  }
 </style>
 </head>
 <body>
 
 <aside class="sidebar no-print">
-  <div class="brand">KHATA BOOK <span>Accounting Suite • V24.5</span></div>
-  <button class="nav-btn active" data-tab="dash" onclick="switchTab('dash', this)">Dashboard &amp; Summary</button>
-  <button class="nav-btn" data-tab="voucher" onclick="switchTab('voucher', this)">Unified Voucher Entry</button>
-  <button class="nav-btn" data-tab="parties" onclick="switchTab('parties', this)">Parties &amp; Vendors</button>
-  <button class="nav-btn" data-tab="coa" onclick="switchTab('coa', this)">Chart of Accounts (COA)</button>
-  <button class="nav-btn" data-tab="vouchers" onclick="switchTab('vouchers', this)">Vouchers &amp; Audit Log</button>
-  <button class="nav-btn" data-tab="sync" onclick="switchTab('sync', this)">Google Sheets Sync</button>
-  <div class="side-foot">
-    <button onclick="exportJSON()">Export JSON Backup</button>
-    <button onclick="document.getElementById('importFile').click()">Restore / Import JSON</button>
-    <input id="importFile" type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+  <div class="brand">
+    <h1>KHATA BOOK</h1>
+    <small>Accounting Suite &bull; V25.0 (Enter-Flow + COA)</small>
+  </div>
+  <nav class="nav" id="navMenu">
+    <button class="nav-btn active" data-view="voucher">Voucher Entry (Enter-Flow)</button>
+    <button class="nav-btn" data-view="neudra">Neudrajaat (Event Ledger)</button>
+    <button class="nav-btn" data-view="loans">Udhar / Loan Ledger</button>
+    <button class="nav-btn" data-view="installments">Installments &amp; BC Plans</button>
+    <button class="nav-btn" data-view="dashboard">Dashboard &amp; Trial Balance</button>
+    <button class="nav-btn" data-view="parties">Parties, Vendors &amp; Items</button>
+    <button class="nav-btn" data-view="coa">Chart of Accounts (COA)</button>
+    <button class="nav-btn" data-view="log">Vouchers &amp; Print Log</button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn btn-sm" onclick="exportJSON()">Export JSON Backup</button>
+    <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">Restore / Import JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button class="btn btn-sm btn-danger" onclick="resetDemoData()">Reset to Default COA</button>
   </div>
 </aside>
 
-<main class="main">
-  <div class="topbar">
-    <h1 id="pageTitle">Dashboard &amp; Summary</h1>
-    <div class="status-msg" id="syncStatus">LocalStorage ready</div>
-  </div>
-
-  <section id="tab-dash" class="tab active">
-    <div class="grid-4">
-      <div class="card"><div class="kpi-lbl">Total Inflow (لیا)</div><div class="kpi-val amt-leya" id="kpiIn">0</div></div>
-      <div class="card"><div class="kpi-lbl">Total Outflow (دیا)</div><div class="kpi-val amt-deya" id="kpiOut">0</div></div>
-      <div class="card"><div class="kpi-lbl">Net Balance</div><div class="kpi-val" id="kpiNet">0</div></div>
-      <div class="card"><div class="kpi-lbl">COA Accounts (Hidden by Default)</div><div class="kpi-val" id="kpiCoaCount">0</div></div>
+<div class="main">
+  <header class="topbar no-print">
+    <h2 id="pageTitle">Voucher Entry (Enter-Flow)</h2>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge">Enter = Next Field</span>
+      <span class="badge" id="storageStatus">LocalStorage Ready</span>
     </div>
+  </header>
 
-    <div class="card">
-      <div class="card-head">
-        <h3 class="card-title">Active &amp; Main Heads Summary</h3>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <input id="dashSearch" style="max-width:220px;" placeholder="Search active head..." oninput="renderDash()" />
-          <label style="margin:0; display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;">
-            <input id="showZeroDash" type="checkbox" style="width:auto;" onchange="renderDash()" />
-            Show Zero-Balance Accounts
-          </label>
+  <main class="content">
+    <!-- ==================== 1. VOUCHER ENTRY ==================== -->
+    <section id="view-voucher" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>Select Voucher Mode (Multi-Entry Supported)</span>
+          <span class="pill pill-info">Double-Entry Balanced Automatically</span>
         </div>
-      </div>
-      <table>
-        <thead><tr><th>Code</th><th>Legacy</th><th>Account Title</th><th>Inflow</th><th>Outflow</th><th>Balance</th></tr></thead>
-        <tbody id="dashBody"></tbody>
-      </table>
-    </div>
-  </section>
+        <div class="mode-tabs" id="modeTabs">
+          <button class="mode-tab active" data-mode="daily">Daily Expense / Receipt</button>
+          <button class="mode-tab" data-mode="construction">Construction (UOM &bull; Partial Pay)</button>
+          <button class="mode-tab" data-mode="udhar">Udhar (Loan In/Out &amp; Return)</button>
+          <button class="mode-tab" data-mode="installment">Installment Payment</button>
+          <button class="mode-tab" data-mode="bc">BC / Committee Receive</button>
+        </div>
 
-  <section id="tab-voucher" class="tab">
-    <div class="card">
-      <div class="card-head"><h3 class="card-title">Unified Voucher Entry (Enter Key Supported)</h3></div>
-      <form id="voucherForm" onsubmit="addVoucher(event)">
-        <div class="row">
-          <div><label>Date</label><input id="vDate" type="date" required /></div>
-          <div><label>Type</label>
-            <select id="vType">
-              <option value="inflow">Inflow (لیا / Receipt)</option>
-              <option value="outflow">Outflow (دیا / Payment)</option>
-              <option value="journal">Journal / Adjustment</option>
+        <!-- Shared Header -->
+        <div class="grid g-4" style="margin-bottom:12px;">
+          <div>
+            <label>Voucher Date</label>
+            <input type="date" id="vDate" class="enter-nav">
+          </div>
+          <div>
+            <label>Voucher No.</label>
+            <input type="text" id="vNo" readonly style="background:#f8fafc;">
+          </div>
+          <div id="vDirectionWrap">
+            <label>Direction / Type</label>
+            <select id="vDirection" class="enter-nav">
+              <option value="expense">Expense (Rozmarah Kharcha / Dr)</option>
+              <option value="receipt">Inflow / Receipt (Aamad / Cr)</option>
             </select>
           </div>
-          <div><label>Amount (PKR)</label><input id="vAmount" type="number" step="0.01" min="0" required placeholder="0" /></div>
-        </div>
-        <div class="row">
           <div>
-            <label>Search COA / Party (Pas-e-Parda Lookup)</label>
-            <input id="vCoaSearch" placeholder="Type code, legacy code, or name..." oninput="filterCoaPicker()" autocomplete="off" />
-            <div id="vCoaPicker" class="search-results" style="display:none;"></div>
-          </div>
-          <div>
-            <label>Selected Account</label>
-            <select id="vCoaSelect" required></select>
-          </div>
-          <div>
-            <label>Item / Gift / Remarks</label>
-            <input id="vNote" placeholder="e.g. Cash, Kapra, Suit, Mathai..." />
+            <label>Settlement Account (Cash / Bank)</label>
+            <div class="field-with-add">
+              <div class="combo-wrap" id="combo-settle"></div>
+            </div>
           </div>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="primary" type="submit">Save Voucher</button>
-          <button type="button" onclick="clearVoucherForm()">Clear</button>
+
+        <!-- Mode A: Daily Expense / Receipt -->
+        <div id="panel-daily" class="mode-panel">
+          <div class="grid g-3" style="margin-bottom:10px;">
+            <div>
+              <label>COA Account / Head</label>
+              <div class="field-with-add">
+                <div class="combo-wrap" id="combo-daily-coa"></div>
+                <button class="btn btn-sm" type="button" onclick="openQuickAdd('coa')">+ COA</button>
+              </div>
+            </div>
+            <div>
+              <label>Vendor / Party (Searchable)</label>
+              <div class="field-with-add">
+                <div class="combo-wrap" id="combo-daily-party"></div>
+                <button class="btn btn-sm" type="button" onclick="openQuickAdd('party')">+ Party</button>
+              </div>
+            </div>
+            <div>
+              <label>Description / Item (Searchable)</label>
+              <div class="field-with-add">
+                <div class="combo-wrap" id="combo-daily-desc"></div>
+                <button class="btn btn-sm" type="button" onclick="openQuickAdd('item')">+ Item</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid g-3">
+            <div><label>Amount (PKR)</label><input type="number" id="dAmount" class="enter-nav" min="0" step="0.01" placeholder="0"></div>
+            <div><label>Ref / Bill No.</label><input type="text" id="dRef" class="enter-nav" placeholder="Optional"></div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-accent" style="width:100%" type="button" onclick="addLineToVoucher()">+ Add Line to Voucher (Enter)</button>
+            </div>
+          </div>
         </div>
-      </form>
-    </div>
-  </section>
 
-  <section id="tab-parties" class="tab">
-    <div class="card">
-      <div class="card-head">
-        <h3 class="card-title">Parties &amp; Vendors</h3>
-        <input id="partySearch" style="max-width:260px;" placeholder="Search party or code..." oninput="renderParties()" />
-      </div>
-      <form class="row" onsubmit="addParty(event)">
-        <input id="pCode" placeholder="Code (e.g. 50-03-150)" required />
-        <input id="pName" placeholder="Party / Vendor Name" required />
-        <input id="pPhone" placeholder="Phone (optional)" />
-        <button class="primary" type="submit">Add Party</button>
-      </form>
-      <table>
-        <thead><tr><th>Code</th><th>Legacy</th><th>Name</th><th>Phone</th><th>Note</th></tr></thead>
-        <tbody id="partiesBody"></tbody>
-      </table>
-    </div>
-  </section>
+        <!-- Mode B: Construction -->
+        <div id="panel-construction" class="mode-panel" style="display:none;">
+          <div class="grid g-4" style="margin-bottom:10px;">
+            <div>
+              <label>Vendor / Supplier</label>
+              <div class="field-with-add">
+                <div class="combo-wrap" id="combo-con-party"></div>
+                <button class="btn btn-sm" type="button" onclick="openQuickAdd('party')">+ Party</button>
+              </div>
+            </div>
+            <div>
+              <label>Material / Item</label>
+              <div class="field-with-add">
+                <div class="combo-wrap" id="combo-con-item"></div>
+                <button class="btn btn-sm" type="button" onclick="openQuickAdd('item')">+ Item</button>
+              </div>
+            </div>
+            <div>
+              <label>UOM</label>
+              <select id="cUom" class="enter-nav">
+                <option value="Bags">Bags (Cement)</option>
+                <option value="CFT">CFT (Bajri/Ret)</option>
+                <option value="Tons">Tons (Sarya)</option>
+                <option value="SqFt">SqFt</option>
+                <option value="Nos">Nos / Tile</option>
+                <option value="Job">Job / Lump Sum</option>
+              </select>
+            </div>
+            <div>
+              <label>Construction COA Head</label>
+              <div class="combo-wrap" id="combo-con-coa"></div>
+            </div>
+          </div>
+          <div class="grid g-4">
+            <div><label>Qty</label><input type="number" id="cQty" class="enter-nav" step="0.01" oninput="calcConLine()"></div>
+            <div><label>Rate (PKR)</label><input type="number" id="cRate" class="enter-nav" step="0.01" oninput="calcConLine()"></div>
+            <div><label>Line Amount (PKR)</label><input type="number" id="cAmount" readonly style="background:#f8fafc;"></div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-accent" style="width:100%" type="button" onclick="addLineToVoucher()">+ Add Material Line</button>
+            </div>
+          </div>
+          <div class="grid g-3" style="margin-top:10px;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;">
+            <div>
+              <label>Partial Payment Now (PKR) — Leave 0 for Full Credit</label>
+              <input type="number" id="cPaidNow" class="enter-nav" min="0" step="0.01" value="0" oninput="calcConBalance()">
+            </div>
+            <div>
+              <label>Balance Payable (AP / Credit)</label>
+              <input type="text" id="cBalanceText" readonly style="font-weight:700;color:var(--warn);">
+            </div>
+            <div>
+              <label>Site / Remarks</label>
+              <input type="text" id="cRemarks" class="enter-nav" placeholder="e.g. Roof slab / Plot 46x49">
+            </div>
+          </div>
+        </div>
 
-  <section id="tab-coa" class="tab">
-    <div class="card">
-      <div class="card-head">
-        <h3 class="card-title">Merge Two COA Codes (With All Vouchers)</h3>
-      </div>
-      <div class="row">
-        <div><label>From Code (Will be merged &amp; removed)</label><select id="mergeFrom"></select></div>
-        <div><label>Into Code (Target kept)</label><select id="mergeTo"></select></div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="danger" type="button" onclick="runMergeCOA()">Merge Codes &amp; Data</button>
+        <!-- Mode C: Udhar (Loan In / Out / Return) -->
+        <div id="panel-udhar" class="mode-panel" style="display:none;">
+          <div class="grid g-4">
+            <div>
+              <label>Udhar Action</label>
+              <select id="uAction" class="enter-nav">
+                <option value="borrow_in">Udhar Liya (Loan Received — Liability Cr)</option>
+                <option value="lend_out">Udhar Diya (Loan Given — Receivable Dr)</option>
+                <option value="repay_borrow">Udhar Wapis Kiya (Repay Loan — Dr)</option>
+                <option value="collect_lend">Udhar Wapis Liya (Collect Loan — Cr)</option>
+              </select>
+            </div>
+            <div>
+              <label>Person / Party</label>
+              <div class="field-with-add">
+                <div class="combo-wrap" id="combo-u-party"></div>
+                <button class="btn btn-sm" type="button" onclick="openQuickAdd('party')">+ Party</button>
+              </div>
+            </div>
+            <div><label>Amount (PKR)</label><input type="number" id="uAmount" class="enter-nav" min="0" step="0.01"></div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-accent" style="width:100%" type="button" onclick="addLineToVoucher()">+ Add Udhar Line</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode D: Installment -->
+        <div id="panel-installment" class="mode-panel" style="display:none;">
+          <div class="grid g-3">
+            <div>
+              <label>Select Installment Plan</label>
+              <select id="instPlanSelect" class="enter-nav" onchange="renderInstSchedulePicker()"></select>
+            </div>
+            <div>
+              <label>Check Unpaid Installments to Pay</label>
+              <div id="instCheckboxes" style="max-height:130px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:6px;background:#fff;"></div>
+            </div>
+            <div>
+              <label>Selected Total (PKR)</label>
+              <input type="number" id="instSelectedAmt" readonly style="font-weight:700;background:#f8fafc;margin-bottom:8px;">
+              <button class="btn btn-accent" style="width:100%" type="button" onclick="addInstLinesToVoucher()">+ Add Checked Qists</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode E: BC / Committee -->
+        <div id="panel-bc" class="mode-panel" style="display:none;">
+          <div class="grid g-4">
+            <div>
+              <label>Select BC Plan</label>
+              <select id="bcPlanSelect" class="enter-nav" onchange="fillBcAmount()"></select>
+            </div>
+            <div><label>Receive Amount (PKR)</label><input type="number" id="bcReceiveAmt" class="enter-nav" step="0.01"></div>
+            <div><label>Remarks / Month</label><input type="text" id="bcRemarks" class="enter-nav" placeholder="e.g. BC payout received"></div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-accent" style="width:100%" type="button" onclick="addBcLineToVoucher()">+ Add BC Receipt</button>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-head">
-        <h3 class="card-title">Chart of Accounts (Searchable)</h3>
-        <input id="coaSearch" style="max-width:280px;" placeholder="Search COA code, legacy, title..." oninput="renderCOA()" />
-      </div>
-      <table>
-        <thead><tr><th>Code</th><th>Legacy</th><th>Title</th><th>Module</th><th>Vendor</th></tr></thead>
-        <tbody id="coaBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-vouchers" class="tab">
-    <div class="card">
-      <div class="card-head">
-        <h3 class="card-title">Vouchers &amp; Audit Log</h3>
-        <input id="vSearch" style="max-width:260px;" placeholder="Search vouchers..." oninput="renderVouchers()" />
-      </div>
-      <table>
-        <thead><tr><th>Date</th><th>Type</th><th>Code</th><th>Account</th><th>Inflow</th><th>Outflow</th><th>Note</th><th>Action</th></tr></thead>
-        <tbody id="vouchersBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-sync" class="tab">
-    <div class="card">
-      <div class="card-head"><h3 class="card-title">Google Sheets Sync (Apps Script Web App)</h3></div>
-      <div class="row">
-        <div style="grid-column: span 2;">
-          <label>Apps Script Web App URL</label>
-          <input id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      <!-- Multi-Entry Lines Basket -->
+      <div class="card">
+        <div class="card-title">
+          <span>Voucher Lines (Multi-Entry Basket)</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <strong id="basketTotalText">Total: PKR 0</strong>
+            <button class="btn btn-sm" onclick="clearBasket()">Clear Lines</button>
+            <button class="btn btn-primary" onclick="saveVoucher()">Save Voucher</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px; align-items:flex-end;">
-          <button class="primary" type="button" onclick="saveGasUrl()">Save URL</button>
-          <button type="button" onclick="pushToSheets()">Push Data</button>
-          <button type="button" onclick="pullFromSheets()">Pull Data</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Mode / Type</th>
+                <th>COA Account</th>
+                <th>Party / Vendor</th>
+                <th>Item / Description</th>
+                <th class="num">Qty</th>
+                <th>UOM</th>
+                <th class="num">Rate</th>
+                <th class="num">Amount</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="basketBody">
+              <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:16px;">No lines added yet. Fill fields above and press Enter or click Add Line.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <p class="status-msg">Apps Script Code (paste in Extensions &rarr; Apps Script &rarr; Deploy as Web App):</p>
-      <textarea rows="12" readonly>function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sh = ss.getSheetByName('KhataBackup') || ss.insertSheet('KhataBackup');
-  const raw = sh.getRange('A1').getValue() || '{}';
-  return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sh = ss.getSheetByName('KhataBackup') || ss.insertSheet('KhataBackup');
-  sh.getRange('A1').setValue(e.postData.contents);
-  sh.getRange('A2').setValue(new Date().toISOString());
-  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
-}</textarea>
+    </section>
+
+    <!-- ==================== 2. NEUDRAJAAT ==================== -->
+    <section id="view-neudra" class="view" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <span>Neudrajaat — Event-Wise Ledger (50-01 Inflow / 50-02 Event / 50-20 Expense)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="neudraEventFilter" onchange="renderNeudra()" style="width:220px;"></select>
+            <button class="btn btn-sm btn-primary" onclick="openQuickAdd('event')">+ New Event</button>
+          </div>
+        </div>
+        <div class="grid g-4" style="margin-bottom:12px;">
+          <div>
+            <label>Event</label>
+            <select id="nEvent" class="enter-nav"></select>
+          </div>
+          <div>
+            <label>Entry Type</label>
+            <select id="nType" class="enter-nav">
+              <option value="inflow">Inflow / Gift Received (50-01)</option>
+              <option value="outflow">Gift Given / Outflow (50-02)</option>
+              <option value="expense">Event Expense (50-20)</option>
+            </select>
+          </div>
+          <div>
+            <label>Guest / Vendor Name</label>
+            <div class="field-with-add">
+              <div class="combo-wrap" id="combo-n-party"></div>
+              <button class="btn btn-sm" type="button" onclick="openQuickAdd('party')">+</button>
+            </div>
+          </div>
+          <div>
+            <label>Cash / Gift Item &amp; Amount</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="nItem" class="enter-nav" placeholder="Naqad / Kapra / Suit">
+              <input type="number" id="nAmt" class="enter-nav" placeholder="PKR" style="width:110px;">
+              <button class="btn btn-primary" type="button" onclick="saveNeudraEntry()">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="kpis" id="neudraKpis"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Event</th><th>COA</th><th>Type</th><th>Party / Guest</th><th>Item / Remarks</th><th class="num">Amount</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="neudraBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. UDHAR / LOAN LEDGER ==================== -->
+    <section id="view-loans" class="view" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>Udhar / Loan Party Balances (Receivable vs Payable)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Party</th><th>Phone</th><th class="num">Udhar Liya (Payable)</th><th class="num">Repaid</th><th class="num">Net Payable</th><th class="num">Udhar Diya (Receivable)</th><th class="num">Collected</th><th class="num">Net Receivable</th></tr>
+            </thead>
+            <tbody id="loansBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. INSTALLMENTS & BC ==================== -->
+    <section id="view-installments" class="view" style="display:none;">
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Create Installment Plan</span>
+          </div>
+          <div class="grid g-2" style="margin-bottom:10px;">
+            <div><label>Plan Name</label><input id="ipName" placeholder="e.g. Plot / Appliance Plan"></div>
+            <div><label>Total Plan Amount (PKR)</label><input type="number" id="ipTotal" value="120000"></div>
+            <div><label>No. of Qists</label><input type="number" id="ipCount" value="12"></div>
+            <div><label>Start Date</label><input type="date" id="ipStart"></div>
+          </div>
+          <button class="btn btn-primary" onclick="createInstallmentPlan()">Generate Schedule</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Create BC / Committee Plan</span></div>
+          <div class="grid g-2" style="margin-bottom:10px;">
+            <div><label>BC Name</label><input id="bcName" placeholder="e.g. Family BC 2026"></div>
+            <div><label>Monthly Contribution (PKR)</label><input type="number" id="bcMonthly" value="10000"></div>
+            <div><label>Total Payout / Expected (PKR)</label><input type="number" id="bcPayout" value="200000"></div>
+            <div><label>Status</label><select id="bcStatus"><option value="Active">Active</option><option value="Received">Received</option></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="createBcPlan()">Save BC Plan</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Installment Plans &amp; Qist Breakup</span></div>
+        <div id="instPlansList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>BC Plans</span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Name</th><th class="num">Monthly</th><th class="num">Expected Payout</th><th>Status</th></tr></thead><tbody id="bcPlansBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. DASHBOARD & TRIAL BALANCE ==================== -->
+    <section id="view-dashboard" class="view" style="display:none;">
+      <div class="kpis" id="dashKpis"></div>
+      <div class="card">
+        <div class="card-title"><span>Trial Balance (Double-Entry Verification)</span><span id="tbStatus"></span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+            <tbody id="tbBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. PARTIES, VENDORS & ITEMS ==================== -->
+    <section id="view-parties" class="view" style="display:none;">
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title"><span>Parties &amp; Vendors</span><button class="btn btn-sm btn-primary" onclick="openQuickAdd('party')">+ Add</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Phone</th></tr></thead><tbody id="partiesBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Items / Descriptions</span><button class="btn btn-sm btn-primary" onclick="openQuickAdd('item')">+ Add</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>UOM</th><th class="num">Default Rate</th></tr></thead><tbody id="itemsBody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. COA ==================== -->
+    <section id="view-coa" class="view" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>Chart of Accounts (New COA + 30-10 &amp; 50-xx Hierarchy)</span><button class="btn btn-sm btn-primary" onclick="openQuickAdd('coa')">+ Add Account</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th></tr></thead><tbody id="coaBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. VOUCHERS & PRINT LOG ==================== -->
+    <section id="view-log" class="view" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>Saved Vouchers (View &amp; Print)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Voucher No.</th><th>Date</th><th>Mode</th><th>Lines</th><th class="num">Total (PKR)</th><th>Actions</th></tr></thead>
+            <tbody id="vouchersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Quick Add Modal -->
+<div class="modal-backdrop" id="quickModal">
+  <div class="modal">
+    <h3 id="qmTitle" style="margin-top:0;">Add Record</h3>
+    <div id="qmBody"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn" onclick="closeQuickModal()">Cancel</button>
+      <button class="btn btn-primary" id="qmSaveBtn">Save &amp; Select</button>
     </div>
-  </section>
-</main>
+  </div>
+</div>
+
+<!-- Voucher View / Print Modal -->
+<div class="modal-backdrop" id="voucherModal">
+  <div class="modal" style="max-width:820px;">
+    <div id="voucherPrintArea"></div>
+    <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn" onclick="document.getElementById('voucherModal').classList.remove('open')">Close</button>
+      <button class="btn btn-primary" onclick="window.print()">Print Voucher</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "khata_book_suite_v24_5_pdf311_fresh";
-const SEED_COA = [{"code": "101001001", "legacy_code": "01-01-01-001", "title": "Cash in Hand", "urdu_title": "مﻗر دﻘﻧ", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-01-01-002", "title": "Bank Account", "urdu_title": "ٹﻧؤﺎﮐا ﮏﻧﯾﺑ", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-01-01-003", "title": "JazzCash", "urdu_title": "شﯾﮐ زﺎﺟ", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-01-01-004", "title": "EasyPaisa", "urdu_title": "ہﺳﯾﭘ یزﯾا", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-02-01-001", "title": "Peer Asif Raza", "urdu_title": "ﺎﺿر فﺻآ رﯾﭘ", "mod": "assets", "vendor": "Peer Asif Raza", "note": ""}, {"code": "101002001", "legacy_code": "01-02-01-002", "title": "Iban.e.Irfan", "urdu_title": "نﺎﻓرﻋ نِ ﺑا", "mod": "assets", "vendor": "Iban.e.Irfan", "note": ""}, {"code": "101002001", "legacy_code": "01-02-01-003", "title": "Muzaffar Hussain Dogar — Receivable", "urdu_title": "لِ ﺑﺎﻗ — رﮔوڈ نﯾﺳﺣ رﻔظﻣ لوﺻو", "mod": "assets", "vendor": "Muzaffar Hussain Dogar", "note": ""}, {"code": "101002001", "legacy_code": "01-02-01-004", "title": "Japan Motors Faisalabad — Party Running Account", "urdu_title": "دﺎﺑآ لﺻﯾﻓ زرﭨوﻣ نﺎﭘﺎﺟ", "mod": "assets", "vendor": "Japan Motors Faisalabad", "note": ""}, {"code": "101002001", "legacy_code": "01-02-01-005", "title": "Azhar Ayoub Telephone Operator — Loan Receivable", "urdu_title": "Azhar Ayoub Telephone Operator — Loan Receivable", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-03-01-001", "title": "Battery 17 Plate — Asset", "urdu_title": "", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-03-01-002", "title": "Air Conditioner 1 Ton — Asset", "urdu_title": "", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-03-02-001", "title": "Shop No. 10 — Property Asset", "urdu_title": "دادﯾﺋﺎﺟ — 10 رﺑﻣﻧ نﺎﮐد ہﺛﺎﺛا", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-03-03-001", "title": "Honda Rebirth — Vehicle Asset (Disposed)", "urdu_title": "ہﺛﺎﺛا ﺎﮐ یڑﺎﮔ — ﮭﺗرﺑﯾر اڈﻧوﮨ (هدﺷ تﺧورﻓ)", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-03-03-002", "title": "Honda N-WGN — Vehicle Asset", "urdu_title": "— نﯾا ﯽﺟ وﯾﻠﺑڈ نﯾا اڈﻧوﮨ ہﺛﺎﺛا ﺎﮐ یڑﺎﮔ", "mod": "assets", "vendor": "", "note": ""}, {"code": "101002001", "legacy_code": "01-04-01-001", "title": "Zoya Qazi — BC Contribution Receivable", "urdu_title": "", "mod": "assets", "vendor": "Zoya Qazi", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-001", "title": "Makkah Electronic Pattoki — Payable", "urdu_title": "", "mod": "neudra", "vendor": "Makkah Electronic Pattoki", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-002", "title": "Naeem Electronic Lahore — Payable", "urdu_title": "", "mod": "neudra", "vendor": "Naeem Electronic Lahore", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-003", "title": "Chaudhry Muhammad Younis — Payable", "urdu_title": "لِ ﺑﺎﻗ — سﻧوﯾ دﻣﺣﻣ یردﮨوﭼ ﯽﮕﯾﺋادا", "mod": "neudra", "vendor": "Chaudhry Muhammad Younis", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-004", "title": "Paid by Party (Payable)", "urdu_title": "هدﺷ ادا ﮯﺳ فرط ﯽﮐ ﯽﭨرﺎﭘ ادﻻا بﺟاو — مﻗر", "mod": "neudra", "vendor": "", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-005", "title": "Bank Alfalah Credit Card Payable", "urdu_title": "ڈرﺎﮐ ٹڈﯾرﮐ حﻼﻔﻟا ﮏﻧﯾﺑ ادﻻا بﺟاو", "mod": "neudra", "vendor": "", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-006", "title": "Mistri Iqbal Contractor — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Mistri Iqbal Contractor", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-007", "title": "Liaquat Ali Contractor — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Liaquat Ali Contractor", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-008", "title": "Freight charges — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Freight charges", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-009", "title": "Vendor Un findend — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Vendor Un findend", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-010", "title": "Usman Marble Habibabad — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Usman Marble Habibabad", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-011", "title": "Anwar Electretion — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Anwar Electretion", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-012", "title": "Arif Building Material Store Habibabaad — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Arif Building Material Store Habibabaad", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-013", "title": "Butt Bricks Pattoki — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Butt Bricks Pattoki", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-014", "title": "Daily wage Laboure — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Daily wage Laboure", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-015", "title": "Farman Sons Lahore — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Farman Sons Lahore", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-016", "title": "Hafiz Plumber Habibabad — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Hafiz Plumber Habibabad", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-017", "title": "Irfan — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Irfan", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-018", "title": "Lateef Building Material store — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Lateef Building Material store", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-019", "title": "Local Markete — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Local Markete", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-020", "title": "M.J Tiles — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "M.J Tiles", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-021", "title": "Majid Welder Haibabad — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Majid Welder Haibabad", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-022", "title": "Mustafai Building material — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Mustafai Building material", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-023", "title": "Pakistan Electric Store Pattoki — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Pakistan Electric Store Pattoki", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-024", "title": "Qadri Brick Company Habibabad — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Qadri Brick Company Habibabad", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-025", "title": "Rana Maqsood Hotel — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Rana Maqsood Hotel", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-026", "title": "Razaqiya Bricks Sher Nagar — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Razaqiya Bricks Sher Nagar", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-027", "title": "Rikshaw Driver — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Rikshaw Driver", "note": ""}, {"code": "50-03-001", "legacy_code": "02-01-01-028", "title": "Shahid karyana Store Habibabad — Construction Payable", "urdu_title": "", "mod": "neudra", "vendor": "Shahid karyana Store Habibabad", "note": ""}, {"code": "401001001", "legacy_code": "03-01-01-001", "title": "Sale of Inherited Property — Capital Receipt", "urdu_title": "تﺧورﻓ ﯽﮐ دادﯾﺋﺎﺟ ﯽﺗﺛارو ﯽﻟوﺻو ﯽﺗﺎﺟ ہﯾﺎﻣرﺳ —", "mod": "income", "vendor": "", "note": ""}, {"code": "401001001", "legacy_code": "04-01-01-001", "title": "Subsidy Income", "urdu_title": "ندﻣآ یڈﺳﺑﺳ", "mod": "income", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-01-01-001", "title": "Household Items — Bedding & Towels", "urdu_title": "روا لﺑﻣﮐ — ءﺎﯾﺷا وﻠﯾرﮭﮔ ﮯﯾﻟوﺗ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-01-02-002", "title": "Water Heater", "urdu_title": "", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-02-01-001", "title": "Sajowal Home — Electricity Bill", "urdu_title": "لﺑ ﺎﮐ ﯽﻠﺟﺑ — رﮭﮔ لاوﺟﺳ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-02-01-002", "title": "Honda N-WGN — Fuel / Petrol", "urdu_title": "-", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-001", "title": "Lahore Home — Electricity Bill", "urdu_title": "لﺑ ﺎﮐ ﯽﻠﺟﺑ — رﮭﮔ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-002", "title": "Lahore Home — Gas Bill", "urdu_title": "لﺑ ﺎﮐ سﯾﮔ — رﮭﮔ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-003", "title": "Lahore Home — Telephone Bill", "urdu_title": "لﺑ ﺎﮐ نوﻔﯾﻠﯾﭨ — رﮭﮔ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-004", "title": "Lahore Home — Internet Bill", "urdu_title": "لﺑ ﺎﮐ ٹﯾﻧرﭨﻧا — رﮭﮔ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-005", "title": "Lahore Home — Grocery & General Ration", "urdu_title": "روا یرﺳورﮔ — رﮭﮔ روﮨﻻ نﺷار", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-006", "title": "Lahore Home — Milk & Dairy", "urdu_title": "روا ھدود — رﮭﮔ روﮨﻻ یرﯾڈ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-007", "title": "Lahore Home — Clothing & Garments", "urdu_title": "روا ےڑﭘﮐ — رﮭﮔ روﮨﻻ تﺎﺳوﺑﻠﻣ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-008", "title": "Lahore Home — Shoes & Footwear", "urdu_title": "ﮯﺗوﺟ — رﮭﮔ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-009", "title": "Lahore Home — Medicines & Medical Expenses", "urdu_title": "روا تﺎﯾودا — رﮭﮔ روﮨﻻ تﺎﺟارﺧا ﯽﺑط", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-010", "title": "Lahore Home — Children School & Education Fees", "urdu_title": "ﯽﮐ ںوﭼﺑ — رﮭﮔ روﮨﻻ سﯾﻓ ﯽﻣﯾﻠﻌﺗ روا لوﮑﺳا", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-011", "title": "Lahore Home — Household Transportation", "urdu_title": "وﻠﯾرﮭﮔ — رﮭﮔ روﮨﻻ تﻓرودﻣآ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-012", "title": "Lahore Home — Entertainment & Recreation", "urdu_title": "روا ﺢﯾرﻔﺗ — رﮭﮔ روﮨﻻ تﻏارﻓ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-013", "title": "Lahore Home — House Repairs & Maintenance", "urdu_title": "تﻣرﻣ ﯽﮐ رﮭﮔ — رﮭﮔ روﮨﻻ لﺎﮭﺑ ﮭﮑﯾد روا", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-03-01-014", "title": "Lahore Home — Other Household Expenses", "urdu_title": "وﻠﯾرﮭﮔ رﮕﯾد — رﮭﮔ روﮨﻻ تﺎﺟارﺧا", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-01-001", "title": "Sahjowal House — Electricity Bill", "urdu_title": "لﺑ ﺎﮐ ﯽﻠﺟﺑ — رﮭﮔ لاووﺟﮩﺳ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-02-001", "title": "Sahjowal House — Gas Bill", "urdu_title": "لﺑ ﺎﮐ سﯾﮔ — رﮭﮔ لاووﺟﮩﺳ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-03-001", "title": "Sahjowal House — Telephone Bill", "urdu_title": "ﺎﮐ نوﻔﯾﻠﯾﭨ — رﮭﮔ لاووﺟﮩﺳ لﺑ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-04-001", "title": "Sahjowal House — Internet Bill", "urdu_title": "ﺎﮐ ٹﯾﻧرﭨﻧا — رﮭﮔ لاووﺟﮩﺳ لﺑ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-05-001", "title": "Sahjowal House — Grocery & General Ration", "urdu_title": "یرﺳورﮔ — رﮭﮔ لاووﺟﮩﺳ نﺷار روا", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-06-001", "title": "Sahjowal House — Milk & Dairy", "urdu_title": "روا ھدود — رﮭﮔ لاووﺟﮩﺳ یرﯾڈ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-07-001", "title": "Sahjowal House — Clothing & Garments", "urdu_title": "روا ےڑﭘﮐ — رﮭﮔ لاووﺟﮩﺳ تﺎﺳوﺑﻠﻣ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-08-001", "title": "Sahjowal House — Shoes & Footwear", "urdu_title": "ﮯﺗوﺟ — رﮭﮔ لاووﺟﮩﺳ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-09-001", "title": "Sahjowal House — Medicines & Medical Expenses", "urdu_title": "روا تﺎﯾودا — رﮭﮔ لاووﺟﮩﺳ تﺎﺟارﺧا ﯽﺑط", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-10-001", "title": "Sahjowal House — Children School & Education Fees", "urdu_title": "ﯽﮐ ںوﭼﺑ — رﮭﮔ لاووﺟﮩﺳ سﯾﻓ ﯽﻣﯾﻠﻌﺗ روا لوﮑﺳا", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-11-001", "title": "Sahjowal House — Household Transportation", "urdu_title": "وﻠﯾرﮭﮔ — رﮭﮔ لاووﺟﮩﺳ تﻓرودﻣآ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-12-001", "title": "Sahjowal House — Entertainment & Recreation", "urdu_title": "روا ﺢﯾرﻔﺗ — رﮭﮔ لاووﺟﮩﺳ تﻏارﻓ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-13-001", "title": "Sahjowal House — House Repairs & Maintenance", "urdu_title": "ﯽﮐ رﮭﮔ — رﮭﮔ لاووﺟﮩﺳ لﺎﮭﺑ ﮭﮑﯾد روا تﻣرﻣ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-04-14-001", "title": "Sahjowal House — Other Household Expenses", "urdu_title": "رﮕﯾد — رﮭﮔ لاووﺟﮩﺳ تﺎﺟارﺧا وﻠﯾرﮭﮔ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-01-001", "title": "Lahore House — Electricity Bill", "urdu_title": "لﺑ ﺎﮐ ﯽﻠﺟﺑ — سؤﺎﮨ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-02-001", "title": "Lahore House — Gas Bill", "urdu_title": "لﺑ ﺎﮐ سﯾﮔ — سؤﺎﮨ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-03-001", "title": "Lahore House — Telephone Bill", "urdu_title": "لﺑ ﺎﮐ نوﻔﯾﻠﯾﭨ — سؤﺎﮨ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-04-001", "title": "Lahore House — Internet Bill", "urdu_title": "لﺑ ﺎﮐ ٹﯾﻧرﭨﻧا — سؤﺎﮨ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-05-001", "title": "Lahore House — Grocery & General Ration", "urdu_title": "روا یرﺳورﮔ — سؤﺎﮨ روﮨﻻ نﺷار", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-06-001", "title": "Lahore House — Milk & Dairy", "urdu_title": "روا ھدود — سؤﺎﮨ روﮨﻻ یرﯾڈ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-07-001", "title": "Lahore House — Clothing & Garments", "urdu_title": "روا ےڑﭘﮐ — سؤﺎﮨ روﮨﻻ تﺎﺳوﺑﻠﻣ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-08-001", "title": "Lahore House — Shoes & Footwear", "urdu_title": "ﮯﺗوﺟ — سؤﺎﮨ روﮨﻻ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-09-001", "title": "Lahore House — Medicines & Medical Expenses", "urdu_title": "روا تﺎﯾودا — سؤﺎﮨ روﮨﻻ تﺎﺟارﺧا ﯽﺑط", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-10-001", "title": "Lahore House — Children School & Education Fees", "urdu_title": "ﯽﮐ ںوﭼﺑ — سؤﺎﮨ روﮨﻻ سﯾﻓ ﯽﻣﯾﻠﻌﺗ روا لوﮑﺳا", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-11-001", "title": "Lahore House — Household Transportation", "urdu_title": "وﻠﯾرﮭﮔ — سؤﺎﮨ روﮨﻻ تﻓرودﻣآ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-12-001", "title": "Lahore House — Entertainment & Recreation", "urdu_title": "روا ﺢﯾرﻔﺗ — سؤﺎﮨ روﮨﻻ تﻏارﻓ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-13-001", "title": "Lahore House — House Repairs & Maintenance", "urdu_title": "ﯽﮐ رﮭﮔ — سؤﺎﮨ روﮨﻻ لﺎﮭﺑ ﮭﮑﯾد روا تﻣرﻣ", "mod": "daily", "vendor": "", "note": ""}, {"code": "601001001", "legacy_code": "05-05-14-001", "title": "Lahore House — Other Household Expenses", "urdu_title": "وﻠﯾرﮭﮔ رﮕﯾد — سؤﺎﮨ روﮨﻻ تﺎﺟارﺧا", "mod": "daily", "vendor": "", "note": ""}, {"code": "50-02-001", "legacy_code": "06-01-01-001", "title": "Munaqadah Event Expenses", "urdu_title": "تﺎﺟارﺧا ﮯﮐ تﺎﺑﯾرﻘﺗ هدﻘﻌﻧﻣ", "mod": "wedding", "vendor": "", "note": ""}, {"code": "30-10-003", "legacy_code": "07-01-01-001", "title": "Contractor Labour / Construction Work", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-02-001", "title": "Bricks — First Grade", "urdu_title": "ﯽﮐ ﮯﺟرد لوا — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-02-002", "title": "Bricks — Second Grade", "urdu_title": "ﯽﮐ ﮯﺟرد ےرﺳود — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-02-003", "title": "Bricks — Raw / Unbaked", "urdu_title": "ﯽﭼﮐ — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-02-004", "title": "Bricks — Baked", "urdu_title": "ﯽﮑﭘ — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-03-001", "title": "Cement — Chirat Cement", "urdu_title": "ٹﻧﻣﯾﺳ ٹارﭼ — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-03-002", "title": "Cement — Lucky Cement", "urdu_title": "ٹﻧﻣﯾﺳ ﯽﮑﻟ — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-03-003", "title": "Cement — Grey Cement", "urdu_title": "ٹﻧﻣﯾﺳ ےرﮔ — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-03-004", "title": "Cement — White Cement", "urdu_title": "ٹﻧﻣﯾﺳ ٹﺋاو — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-04-001", "title": "Sand", "urdu_title": "تﯾر", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-05-001", "title": "Crush / Gravel", "urdu_title": "شرﮐ / یرﺟﺑ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-06-001", "title": "Rori / Stone Aggregate", "urdu_title": "رﮭﺗﭘ / یڑور", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-07-001", "title": "Earth / Soil", "urdu_title": "ﯽﭨﻣ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-08-001", "title": "Steel / Rebar", "urdu_title": "لﯾﭨﺳا / ﺎﯾرﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-09-001", "title": "Girders", "urdu_title": "رڈرﺎﮔ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-10-001", "title": "T-Iron / T-Angle", "urdu_title": "لﮕﻧﯾا ﯽﭨ / نرﺋآ ﯽﭨ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-11-001", "title": "Tiles", "urdu_title": "ںﯾﻠﺋﺎﭨ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-12-001", "title": "Construction Freight Charges", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-13-001", "title": "Marble / Granite", "urdu_title": "ٹﺋﺎﻧﯾرﮔ / لﺑرﺎﻣ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-14-001", "title": "Concrete Blocks / Pavers", "urdu_title": "روﯾﭘ / کﻼﺑ ٹﯾرﮑﻧﮐ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-15-001", "title": "Timber / Shuttering Material", "urdu_title": "نﺎﻣﺎﺳ ﺎﮐ ﮓﻧرﭨﺷ / یڑﮑﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-16-001", "title": "Paint / Finishing Material", "urdu_title": "نﺎﻣﺎﺳ ﺎﮐ ﮓﻧﺷﻧﻓ و ﮓﻧر", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-17-001", "title": "Roofing Sheets / Insulation", "urdu_title": "نﺷﯾﻟوﺳﻧا / ںﯾردﺎﭼ ﯽﮐ تﮭﭼ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-18-001", "title": "Sewage & Drainage Pipes / Fittings", "urdu_title": "ﮯﮐ بآ ﯽﺳﺎﮑﻧ روا ﺞﯾروﯾﺳ زﮕﻧﭨﻓ / پﺋﺎﭘ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-19-001", "title": "Water Supply & Plumbing Pipes / Fittings", "urdu_title": "پﺋﺎﭘ ﮓﻧﺑﻣﻠﭘ روا ﯽﺋﻼﭘﺳ رﭨاو زﮕﻧﭨﻓ /", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-20-001", "title": "Bathroom & Sanitary Fittings", "urdu_title": "زﮕﻧﭨﻓ یرﭨﯾﻧﯾﺳ روا مور ﮭﺗﺎﺑ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-21-001", "title": "Manholes, Chambers & Drain Covers", "urdu_title": "نﯾرڈ روا رﺑﻣﯾﭼ ،لوﮨ نﯾﻣ روﮐ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-22-001", "title": "Electrical Conduit & Wiring Pipes", "urdu_title": "روا ٹﺋوڈﻧﮐ لﮑﯾرﭨﮑﯾﻟا پﺋﺎﭘ ﮓﻧرﺋاو", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-23-001", "title": "Electrical Wires & Cables", "urdu_title": "زﻠﺑﯾﮐ روا ںﯾرﺎﺗ لﮑﯾرﭨﮑﯾﻟا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-24-001", "title": "Switches & Regulators", "urdu_title": "رﭨﯾﻟوﮕﯾر روا ﭻﺋوﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-25-001", "title": "Switch Boards & Plates", "urdu_title": "سﭨﯾﻠﭘ روا ڈروﺑ ﭻﺋوﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-26-001", "title": "Sockets & Plugs", "urdu_title": "ﮓﻠﭘ روا ٹﮐﺎﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-27-001", "title": "Fan Boxes & Ceiling Accessories", "urdu_title": "ﮓﻧﻠﯾﺳ روا سﮐﺎﺑ ﮯﮐ ﮯﮭﮑﻧﭘ تﺎﻣزاوﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-28-001", "title": "Light Boxes & Lighting Accessories", "urdu_title": "ﮓﻧﭨﺋﻻ روا سﮐﺎﺑ ٹﺋﻻ تﺎﻣزاوﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-01-29-001", "title": "Electrical Fittings & Accessories", "urdu_title": "رﮕﯾد روا زﮕﻧﭨﻓ لﮑﯾرﭨﮑﯾﻟا تﺎﻣزاوﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-003", "legacy_code": "07-01-30-001", "title": "Daily Wages Labour", "urdu_title": "یرودزﻣ زﺟﯾو ﯽﻠﯾڈ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-003", "legacy_code": "07-02-01-001", "title": "Contractor Labour / Construction Work", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-02-001", "title": "Bricks — First Grade", "urdu_title": "ﯽﮐ ﮯﺟرد لوا — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-02-002", "title": "Bricks — Second Grade", "urdu_title": "ﯽﮐ ﮯﺟرد ےرﺳود — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-02-003", "title": "Bricks — Raw / Unbaked", "urdu_title": "ﯽﭼﮐ — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-02-004", "title": "Bricks — Baked", "urdu_title": "ﯽﮑﭘ — ںﯾﭨﻧﯾا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-03-001", "title": "Cement — Chirat Cement", "urdu_title": "ٹﻧﻣﯾﺳ ٹارﭼ — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-03-002", "title": "Cement — Lucky Cement", "urdu_title": "ٹﻧﻣﯾﺳ ﯽﮑﻟ — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-03-003", "title": "Cement — Grey Cement", "urdu_title": "ٹﻧﻣﯾﺳ ےرﮔ — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-03-004", "title": "Cement — White Cement", "urdu_title": "ٹﻧﻣﯾﺳ ٹﺋاو — ٹﻧﻣﯾﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-04-001", "title": "Sand", "urdu_title": "تﯾر", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-05-001", "title": "Crush / Gravel", "urdu_title": "شرﮐ / یرﺟﺑ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-06-001", "title": "Rori / Stone Aggregate", "urdu_title": "رﮭﺗﭘ / یڑور", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-07-001", "title": "Earth / Soil", "urdu_title": "ﯽﭨﻣ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-08-001", "title": "Steel / Rebar", "urdu_title": "لﯾﭨﺳا / ﺎﯾرﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-09-001", "title": "Girders", "urdu_title": "رڈرﺎﮔ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-10-001", "title": "T-Iron / T-Angle", "urdu_title": "لﮕﻧﯾا ﯽﭨ / نرﺋآ ﯽﭨ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-11-001", "title": "Tiles", "urdu_title": "ںﯾﻠﺋﺎﭨ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-12-001", "title": "Construction Freight Charges", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-13-001", "title": "Marble / Granite", "urdu_title": "ٹﺋﺎﻧﯾرﮔ / لﺑرﺎﻣ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-14-001", "title": "Concrete Blocks / Pavers", "urdu_title": "روﯾﭘ / کﻼﺑ ٹﯾرﮑﻧﮐ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-15-001", "title": "Timber / Shuttering Material", "urdu_title": "نﺎﻣﺎﺳ ﺎﮐ ﮓﻧرﭨﺷ / یڑﮑﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-16-001", "title": "Paint / Finishing Material", "urdu_title": "نﺎﻣﺎﺳ ﺎﮐ ﮓﻧﺷﻧﻓ و ﮓﻧر", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-17-001", "title": "Roofing Sheets / Insulation", "urdu_title": "نﺷﯾﻟوﺳﻧا / ںﯾردﺎﭼ ﯽﮐ تﮭﭼ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-18-001", "title": "Sewage & Drainage Pipes / Fittings", "urdu_title": "ﮯﮐ بآ ﯽﺳﺎﮑﻧ روا ﺞﯾروﯾﺳ زﮕﻧﭨﻓ / پﺋﺎﭘ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-19-001", "title": "Water Supply & Plumbing Pipes / Fittings", "urdu_title": "پﺋﺎﭘ ﮓﻧﺑﻣﻠﭘ روا ﯽﺋﻼﭘﺳ رﭨاو زﮕﻧﭨﻓ /", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-20-001", "title": "Bathroom & Sanitary Fittings", "urdu_title": "زﮕﻧﭨﻓ یرﭨﯾﻧﯾﺳ روا مور ﮭﺗﺎﺑ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-21-001", "title": "Manholes, Chambers & Drain Covers", "urdu_title": "نﯾرڈ روا رﺑﻣﯾﭼ ،لوﮨ نﯾﻣ روﮐ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-22-001", "title": "Electrical Conduit & Wiring Pipes", "urdu_title": "روا ٹﺋوڈﻧﮐ لﮑﯾرﭨﮑﯾﻟا پﺋﺎﭘ ﮓﻧرﺋاو", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-23-001", "title": "Electrical Wires & Cables", "urdu_title": "زﻠﺑﯾﮐ روا ںﯾرﺎﺗ لﮑﯾرﭨﮑﯾﻟا", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-24-001", "title": "Switches & Regulators", "urdu_title": "رﭨﯾﻟوﮕﯾر روا ﭻﺋوﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-25-001", "title": "Switch Boards & Plates", "urdu_title": "سﭨﯾﻠﭘ روا ڈروﺑ ﭻﺋوﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-26-001", "title": "Sockets & Plugs", "urdu_title": "ﮓﻠﭘ روا ٹﮐﺎﺳ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-27-001", "title": "Fan Boxes & Ceiling Accessories", "urdu_title": "ﮓﻧﻠﯾﺳ روا سﮐﺎﺑ ﮯﮐ ﮯﮭﮑﻧﭘ تﺎﻣزاوﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-28-001", "title": "Light Boxes & Lighting Accessories", "urdu_title": "ﮓﻧﭨﺋﻻ روا سﮐﺎﺑ ٹﺋﻻ تﺎﻣزاوﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-29-001", "title": "Electrical Fittings & Accessories", "urdu_title": "رﮕﯾد روا زﮕﻧﭨﻓ لﮑﯾرﭨﮑﯾﻟا تﺎﻣزاوﻟ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-003", "legacy_code": "07-02-30-001", "title": "Daily Wages Labour", "urdu_title": "یرودزﻣ زﺟﯾو ﯽﻠﯾڈ", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-31-001", "title": "Sanwal House — Site Miscellaneous & Hospitality", "urdu_title": "Sanwal House — Site Miscellaneous & Hospitality", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-32-001", "title": "Metal Door Frames & Gates", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-33-001", "title": "General Building Hardware, Locks & Hinges", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-34-001", "title": "Tile Adhesive, Grout & Fixing Material", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "30-10-000", "legacy_code": "07-02-35-001", "title": "Water Pump & Mechanical Equipment", "urdu_title": "", "mod": "construction", "vendor": "", "note": ""}, {"code": "50-03-001", "legacy_code": "08-01-01-001", "title": "Neundrajaat Control Account", "urdu_title": "ٹﻧؤﺎﮐا لورﭨﻧﮐ تﺎﺟردﻧوﯾﻧ", "mod": "neudra", "vendor": "", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-001", "title": "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-002", "title": "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", "urdu_title": "", "mod": "neudra", "vendor": "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-003", "title": "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-004", "title": "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-005", "title": "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-006", "title": "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", "urdu_title": "", "mod": "neudra", "vendor": "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-007", "title": "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-008", "title": "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "urdu_title": "", "mod": "neudra", "vendor": "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-009", "title": "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "urdu_title": "", "mod": "neudra", "vendor": "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-010", "title": "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", "urdu_title": "", "mod": "neudra", "vendor": "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-011", "title": "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", "urdu_title": "", "mod": "neudra", "vendor": "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-012", "title": "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", "urdu_title": "", "mod": "neudra", "vendor": "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-013", "title": "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-014", "title": "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", "urdu_title": "", "mod": "neudra", "vendor": "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-015", "title": "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-016", "title": "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", "urdu_title": "", "mod": "neudra", "vendor": "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-017", "title": "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-018", "title": "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", "urdu_title": "", "mod": "neudra", "vendor": "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-019", "title": "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", "urdu_title": "", "mod": "neudra", "vendor": "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-020", "title": "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", "urdu_title": "", "mod": "neudra", "vendor": "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-021", "title": "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-022", "title": "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", "urdu_title": "", "mod": "neudra", "vendor": "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-023", "title": "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-024", "title": "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", "urdu_title": "", "mod": "neudra", "vendor": "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-025", "title": "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-026", "title": "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", "urdu_title": "", "mod": "neudra", "vendor": "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-027", "title": "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", "urdu_title": "", "mod": "neudra", "vendor": "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-028", "title": "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-029", "title": "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", "urdu_title": "", "mod": "neudra", "vendor": "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-030", "title": "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-031", "title": "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", "urdu_title": "", "mod": "neudra", "vendor": "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-032", "title": "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-033", "title": "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-034", "title": "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", "urdu_title": "", "mod": "neudra", "vendor": "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-035", "title": "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-036", "title": "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", "urdu_title": "", "mod": "neudra", "vendor": "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-037", "title": "Hafiz Muhammad Shahbaz (Sialkot)", "urdu_title": "", "mod": "neudra", "vendor": "Hafiz Muhammad Shahbaz (Sialkot)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-038", "title": "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", "urdu_title": "", "mod": "neudra", "vendor": "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-039", "title": "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-040", "title": "Haji Qamar Nawaz (Rose Traders Faisalabad)", "urdu_title": "", "mod": "neudra", "vendor": "Haji Qamar Nawaz (Rose Traders Faisalabad)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-041", "title": "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-042", "title": "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-043", "title": "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", "urdu_title": "", "mod": "neudra", "vendor": "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-044", "title": "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", "urdu_title": "", "mod": "neudra", "vendor": "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-045", "title": "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", "urdu_title": "", "mod": "neudra", "vendor": "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-046", "title": "Iqbal Khan Kashi (Rao Khan Wala)", "urdu_title": "", "mod": "neudra", "vendor": "Iqbal Khan Kashi (Rao Khan Wala)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-047", "title": "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", "urdu_title": "", "mod": "neudra", "vendor": "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-048", "title": "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-049", "title": "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-050", "title": "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", "urdu_title": "", "mod": "neudra", "vendor": "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-051", "title": "Khalid Javaid Shah (Shahraiz Traders Bhakar)", "urdu_title": "", "mod": "neudra", "vendor": "Khalid Javaid Shah (Shahraiz Traders Bhakar)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-052", "title": "Khurram Shahzad (Shadab Textile Mills Habibabad)", "urdu_title": "", "mod": "neudra", "vendor": "Khurram Shahzad (Shadab Textile Mills Habibabad)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-053", "title": "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", "urdu_title": "", "mod": "neudra", "vendor": "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-054", "title": "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", "urdu_title": "", "mod": "neudra", "vendor": "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-055", "title": "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", "urdu_title": "", "mod": "neudra", "vendor": "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-056", "title": "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", "urdu_title": "", "mod": "neudra", "vendor": "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-057", "title": "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", "urdu_title": "", "mod": "neudra", "vendor": "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-058", "title": "Malak Atta Ullah (Bhakar)", "urdu_title": "", "mod": "neudra", "vendor": "Malak Atta Ullah (Bhakar)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-059", "title": "Malak Jamsheed Awan (Rudki Awan Sialkot)", "urdu_title": "", "mod": "neudra", "vendor": "Malak Jamsheed Awan (Rudki Awan Sialkot)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-060", "title": "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-061", "title": "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", "urdu_title": "", "mod": "neudra", "vendor": "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-062", "title": "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", "urdu_title": "", "mod": "neudra", "vendor": "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-063", "title": "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-064", "title": "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", "urdu_title": "", "mod": "neudra", "vendor": "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-065", "title": "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-066", "title": "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "urdu_title": "", "mod": "neudra", "vendor": "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-067", "title": "Mirza Muhammad Irfan (Faisal Town Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Mirza Muhammad Irfan (Faisal Town Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-068", "title": "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-069", "title": "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-070", "title": "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-071", "title": "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-072", "title": "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-073", "title": "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-074", "title": "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-075", "title": "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-076", "title": "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-077", "title": "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-078", "title": "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-079", "title": "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-080", "title": "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-081", "title": "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-082", "title": "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-083", "title": "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-084", "title": "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-085", "title": "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-086", "title": "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-087", "title": "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-088", "title": "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-089", "title": "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-090", "title": "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-091", "title": "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-092", "title": "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-093", "title": "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-094", "title": "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-095", "title": "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "urdu_title": "", "mod": "neudra", "vendor": "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-096", "title": "Nasir Ali (S/O Asghar Ali — Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Nasir Ali (S/O Asghar Ali — Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-097", "title": "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-098", "title": "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", "urdu_title": "", "mod": "neudra", "vendor": "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-099", "title": "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", "urdu_title": "", "mod": "neudra", "vendor": "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-100", "title": "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-101", "title": "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-102", "title": "Noor Mustafa Gilani (DHA, Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Noor Mustafa Gilani (DHA, Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-103", "title": "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", "urdu_title": "", "mod": "neudra", "vendor": "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-104", "title": "Peer Ashfaq Ahmad (Nain wall)", "urdu_title": "", "mod": "neudra", "vendor": "Peer Ashfaq Ahmad (Nain wall)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-105", "title": "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", "urdu_title": "", "mod": "neudra", "vendor": "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-106", "title": "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", "urdu_title": "", "mod": "neudra", "vendor": "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-107", "title": "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", "urdu_title": "", "mod": "neudra", "vendor": "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-108", "title": "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", "urdu_title": "", "mod": "neudra", "vendor": "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-109", "title": "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-110", "title": "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", "urdu_title": "", "mod": "neudra", "vendor": "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-111", "title": "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", "urdu_title": "", "mod": "neudra", "vendor": "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-112", "title": "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", "urdu_title": "", "mod": "neudra", "vendor": "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-113", "title": "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", "urdu_title": "", "mod": "neudra", "vendor": "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-114", "title": "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", "urdu_title": "", "mod": "neudra", "vendor": "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-115", "title": "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-116", "title": "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", "urdu_title": "", "mod": "neudra", "vendor": "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-117", "title": "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", "urdu_title": "", "mod": "neudra", "vendor": "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-118", "title": "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-119", "title": "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", "urdu_title": "", "mod": "neudra", "vendor": "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-120", "title": "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-121", "title": "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-122", "title": "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-123", "title": "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", "urdu_title": "", "mod": "neudra", "vendor": "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-124", "title": "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", "urdu_title": "", "mod": "neudra", "vendor": "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-125", "title": "Shehroz Khan (S/O Azam Khan)", "urdu_title": "", "mod": "neudra", "vendor": "Shehroz Khan (S/O Azam Khan)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-126", "title": "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", "urdu_title": "", "mod": "neudra", "vendor": "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-127", "title": "Sheikh Zia (Dar Chemicals ) (Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Sheikh Zia (Dar Chemicals ) (Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-128", "title": "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-129", "title": "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", "urdu_title": "", "mod": "neudra", "vendor": "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-130", "title": "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", "urdu_title": "", "mod": "neudra", "vendor": "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-131", "title": "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-132", "title": "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", "urdu_title": "", "mod": "neudra", "vendor": "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-133", "title": "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-134", "title": "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-135", "title": "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-136", "title": "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", "urdu_title": "", "mod": "neudra", "vendor": "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-137", "title": "Zainab Friend of Nazia (Gehlan Chak No.9)", "urdu_title": "", "mod": "neudra", "vendor": "Zainab Friend of Nazia (Gehlan Chak No.9)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-138", "title": "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", "urdu_title": "", "mod": "neudra", "vendor": "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-139", "title": "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", "urdu_title": "", "mod": "neudra", "vendor": "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-140", "title": "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", "urdu_title": "", "mod": "neudra", "vendor": "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", "note": ""}, {"code": "50-03-001", "legacy_code": "08-02-01-141", "title": "Zeeba (Friend Of Nazia Abbas) (Sehjowal Chak No. 11, Tehsil Pattoki, District Kasur)", "urdu_title": "", "mod": "neudra", "vendor": "Zeeba (Friend Of Nazia Abbas)", "note": ""}];
-const SEED_PARTIES = [{"code": "50-03-001", "legacy_code": "01-02-01-001", "name": "Peer Asif Raza", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-002", "legacy_code": "01-02-01-002", "name": "Iban.e.Irfan", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-003", "legacy_code": "01-02-01-003", "name": "Muzaffar Hussain Dogar", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-004", "legacy_code": "01-02-01-004", "name": "Japan Motors Faisalabad", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-005", "legacy_code": "01-04-01-001", "name": "Zoya Qazi", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-006", "legacy_code": "02-01-01-001", "name": "Makkah Electronic Pattoki", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-007", "legacy_code": "02-01-01-002", "name": "Naeem Electronic Lahore", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-008", "legacy_code": "02-01-01-003", "name": "Chaudhry Muhammad Younis", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-009", "legacy_code": "02-01-01-006", "name": "Mistri Iqbal Contractor", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-010", "legacy_code": "02-01-01-007", "name": "Liaquat Ali Contractor", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-011", "legacy_code": "02-01-01-008", "name": "Freight charges", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-012", "legacy_code": "02-01-01-009", "name": "Vendor Un findend", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-013", "legacy_code": "02-01-01-010", "name": "Usman Marble Habibabad", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-014", "legacy_code": "02-01-01-011", "name": "Anwar Electretion", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-015", "legacy_code": "02-01-01-012", "name": "Arif Building Material Store Habibabaad", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-016", "legacy_code": "02-01-01-013", "name": "Butt Bricks Pattoki", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-017", "legacy_code": "02-01-01-014", "name": "Daily wage Laboure", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-018", "legacy_code": "02-01-01-015", "name": "Farman Sons Lahore", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-019", "legacy_code": "02-01-01-016", "name": "Hafiz Plumber Habibabad", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-020", "legacy_code": "02-01-01-017", "name": "Irfan", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-021", "legacy_code": "02-01-01-018", "name": "Lateef Building Material store", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-022", "legacy_code": "02-01-01-019", "name": "Local Markete", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-023", "legacy_code": "02-01-01-020", "name": "M.J Tiles", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-024", "legacy_code": "02-01-01-021", "name": "Majid Welder Haibabad", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-025", "legacy_code": "02-01-01-022", "name": "Mustafai Building material", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-026", "legacy_code": "02-01-01-023", "name": "Pakistan Electric Store Pattoki", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-027", "legacy_code": "02-01-01-024", "name": "Qadri Brick Company Habibabad", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-028", "legacy_code": "02-01-01-025", "name": "Rana Maqsood Hotel", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-029", "legacy_code": "02-01-01-026", "name": "Razaqiya Bricks Sher Nagar", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-030", "legacy_code": "02-01-01-027", "name": "Rikshaw Driver", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-031", "legacy_code": "02-01-01-028", "name": "Shahid karyana Store Habibabad", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-032", "legacy_code": "08-02-01-001", "name": "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-033", "legacy_code": "08-02-01-002", "name": "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-034", "legacy_code": "08-02-01-003", "name": "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-035", "legacy_code": "08-02-01-004", "name": "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-036", "legacy_code": "08-02-01-005", "name": "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-037", "legacy_code": "08-02-01-006", "name": "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-038", "legacy_code": "08-02-01-007", "name": "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-039", "legacy_code": "08-02-01-008", "name": "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-040", "legacy_code": "08-02-01-009", "name": "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-041", "legacy_code": "08-02-01-010", "name": "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-042", "legacy_code": "08-02-01-011", "name": "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-043", "legacy_code": "08-02-01-012", "name": "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-044", "legacy_code": "08-02-01-013", "name": "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-045", "legacy_code": "08-02-01-014", "name": "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-046", "legacy_code": "08-02-01-015", "name": "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-047", "legacy_code": "08-02-01-016", "name": "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-048", "legacy_code": "08-02-01-017", "name": "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-049", "legacy_code": "08-02-01-018", "name": "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-050", "legacy_code": "08-02-01-019", "name": "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-051", "legacy_code": "08-02-01-020", "name": "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-052", "legacy_code": "08-02-01-021", "name": "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-053", "legacy_code": "08-02-01-022", "name": "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-054", "legacy_code": "08-02-01-023", "name": "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-055", "legacy_code": "08-02-01-024", "name": "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-056", "legacy_code": "08-02-01-025", "name": "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-057", "legacy_code": "08-02-01-026", "name": "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-058", "legacy_code": "08-02-01-027", "name": "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-059", "legacy_code": "08-02-01-028", "name": "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-060", "legacy_code": "08-02-01-029", "name": "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-061", "legacy_code": "08-02-01-030", "name": "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-062", "legacy_code": "08-02-01-031", "name": "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-063", "legacy_code": "08-02-01-032", "name": "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-064", "legacy_code": "08-02-01-033", "name": "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-065", "legacy_code": "08-02-01-034", "name": "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-066", "legacy_code": "08-02-01-035", "name": "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-067", "legacy_code": "08-02-01-036", "name": "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-068", "legacy_code": "08-02-01-037", "name": "Hafiz Muhammad Shahbaz (Sialkot)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-069", "legacy_code": "08-02-01-038", "name": "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-070", "legacy_code": "08-02-01-039", "name": "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-071", "legacy_code": "08-02-01-040", "name": "Haji Qamar Nawaz (Rose Traders Faisalabad)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-072", "legacy_code": "08-02-01-041", "name": "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-073", "legacy_code": "08-02-01-042", "name": "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-074", "legacy_code": "08-02-01-043", "name": "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-075", "legacy_code": "08-02-01-044", "name": "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-076", "legacy_code": "08-02-01-045", "name": "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-077", "legacy_code": "08-02-01-046", "name": "Iqbal Khan Kashi (Rao Khan Wala)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-078", "legacy_code": "08-02-01-047", "name": "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-079", "legacy_code": "08-02-01-048", "name": "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-080", "legacy_code": "08-02-01-049", "name": "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-081", "legacy_code": "08-02-01-050", "name": "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-082", "legacy_code": "08-02-01-051", "name": "Khalid Javaid Shah (Shahraiz Traders Bhakar)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-083", "legacy_code": "08-02-01-052", "name": "Khurram Shahzad (Shadab Textile Mills Habibabad)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-084", "legacy_code": "08-02-01-053", "name": "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-085", "legacy_code": "08-02-01-054", "name": "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-086", "legacy_code": "08-02-01-055", "name": "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-087", "legacy_code": "08-02-01-056", "name": "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-088", "legacy_code": "08-02-01-057", "name": "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-089", "legacy_code": "08-02-01-058", "name": "Malak Atta Ullah (Bhakar)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-090", "legacy_code": "08-02-01-059", "name": "Malak Jamsheed Awan (Rudki Awan Sialkot)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-091", "legacy_code": "08-02-01-060", "name": "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-092", "legacy_code": "08-02-01-061", "name": "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-093", "legacy_code": "08-02-01-062", "name": "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-094", "legacy_code": "08-02-01-063", "name": "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-095", "legacy_code": "08-02-01-064", "name": "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-096", "legacy_code": "08-02-01-065", "name": "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-097", "legacy_code": "08-02-01-066", "name": "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-098", "legacy_code": "08-02-01-067", "name": "Mirza Muhammad Irfan (Faisal Town Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-099", "legacy_code": "08-02-01-068", "name": "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-100", "legacy_code": "08-02-01-069", "name": "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-101", "legacy_code": "08-02-01-070", "name": "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-102", "legacy_code": "08-02-01-071", "name": "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-103", "legacy_code": "08-02-01-072", "name": "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-104", "legacy_code": "08-02-01-073", "name": "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-105", "legacy_code": "08-02-01-074", "name": "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-106", "legacy_code": "08-02-01-075", "name": "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-107", "legacy_code": "08-02-01-076", "name": "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-108", "legacy_code": "08-02-01-077", "name": "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-109", "legacy_code": "08-02-01-078", "name": "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-110", "legacy_code": "08-02-01-079", "name": "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-111", "legacy_code": "08-02-01-080", "name": "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-112", "legacy_code": "08-02-01-081", "name": "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-113", "legacy_code": "08-02-01-082", "name": "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-114", "legacy_code": "08-02-01-083", "name": "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-115", "legacy_code": "08-02-01-084", "name": "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-116", "legacy_code": "08-02-01-085", "name": "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-117", "legacy_code": "08-02-01-086", "name": "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-118", "legacy_code": "08-02-01-087", "name": "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-119", "legacy_code": "08-02-01-088", "name": "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-120", "legacy_code": "08-02-01-089", "name": "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-121", "legacy_code": "08-02-01-090", "name": "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-122", "legacy_code": "08-02-01-091", "name": "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-123", "legacy_code": "08-02-01-092", "name": "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-124", "legacy_code": "08-02-01-093", "name": "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-125", "legacy_code": "08-02-01-094", "name": "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-126", "legacy_code": "08-02-01-095", "name": "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-127", "legacy_code": "08-02-01-096", "name": "Nasir Ali (S/O Asghar Ali — Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-128", "legacy_code": "08-02-01-097", "name": "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-129", "legacy_code": "08-02-01-098", "name": "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-130", "legacy_code": "08-02-01-099", "name": "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-131", "legacy_code": "08-02-01-100", "name": "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-132", "legacy_code": "08-02-01-101", "name": "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-133", "legacy_code": "08-02-01-102", "name": "Noor Mustafa Gilani (DHA, Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-134", "legacy_code": "08-02-01-103", "name": "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-135", "legacy_code": "08-02-01-104", "name": "Peer Ashfaq Ahmad (Nain wall)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-136", "legacy_code": "08-02-01-105", "name": "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-137", "legacy_code": "08-02-01-106", "name": "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-138", "legacy_code": "08-02-01-107", "name": "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-139", "legacy_code": "08-02-01-108", "name": "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-140", "legacy_code": "08-02-01-109", "name": "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-141", "legacy_code": "08-02-01-110", "name": "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-142", "legacy_code": "08-02-01-111", "name": "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-143", "legacy_code": "08-02-01-112", "name": "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-144", "legacy_code": "08-02-01-113", "name": "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-145", "legacy_code": "08-02-01-114", "name": "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-146", "legacy_code": "08-02-01-115", "name": "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-147", "legacy_code": "08-02-01-116", "name": "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-148", "legacy_code": "08-02-01-117", "name": "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-149", "legacy_code": "08-02-01-118", "name": "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-150", "legacy_code": "08-02-01-119", "name": "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-151", "legacy_code": "08-02-01-120", "name": "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-152", "legacy_code": "08-02-01-121", "name": "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-153", "legacy_code": "08-02-01-122", "name": "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-154", "legacy_code": "08-02-01-123", "name": "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-155", "legacy_code": "08-02-01-124", "name": "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-156", "legacy_code": "08-02-01-125", "name": "Shehroz Khan (S/O Azam Khan)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-157", "legacy_code": "08-02-01-126", "name": "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-158", "legacy_code": "08-02-01-127", "name": "Sheikh Zia (Dar Chemicals ) (Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-159", "legacy_code": "08-02-01-128", "name": "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-160", "legacy_code": "08-02-01-129", "name": "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-161", "legacy_code": "08-02-01-130", "name": "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-162", "legacy_code": "08-02-01-131", "name": "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-163", "legacy_code": "08-02-01-132", "name": "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-164", "legacy_code": "08-02-01-133", "name": "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-165", "legacy_code": "08-02-01-134", "name": "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-166", "legacy_code": "08-02-01-135", "name": "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-167", "legacy_code": "08-02-01-136", "name": "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-168", "legacy_code": "08-02-01-137", "name": "Zainab Friend of Nazia (Gehlan Chak No.9)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-169", "legacy_code": "08-02-01-138", "name": "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-170", "legacy_code": "08-02-01-139", "name": "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-171", "legacy_code": "08-02-01-140", "name": "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}, {"code": "50-03-172", "legacy_code": "08-02-01-141", "name": "Zeeba (Friend Of Nazia Abbas)", "father": "Not Specified", "address": "Not Specified", "phone": "", "note": ""}];
+const STORAGE_KEY = 'khata_book_v25_state';
 
-const MAIN_HEADS = {
-  "101001001": 1, "101002001": 1, "30-10-000": 1, "30-10-003": 1,
-  "401001001": 1, "50-01-000": 1, "50-02-001": 1, "50-20-000": 1, "601001001": 1
+const DEFAULT_STATE = {
+  seq: 1,
+  coa: [
+    { code: '101001001', name: 'Cash in Hand', cat: 'Asset', side: 'Dr' },
+    { code: '101002001', name: 'Meezan Bank', cat: 'Asset', side: 'Dr' },
+    { code: '102001001', name: 'Udhar Receivable (Loans Given)', cat: 'Asset', side: 'Dr' },
+    { code: '103001001', name: 'BC / Committee Receivable', cat: 'Asset', side: 'Dr' },
+    { code: '201001001', name: 'Accounts Payable (Construction / Vendors)', cat: 'Liability', side: 'Cr' },
+    { code: '202001001', name: 'Udhar Payable (Loans Taken)', cat: 'Liability', side: 'Cr' },
+    { code: '30-10-001', name: 'Installment Expense - General', cat: 'Expense', side: 'Dr' },
+    { code: '30-10-003', name: 'Installment Expense - Party A', cat: 'Expense', side: 'Dr' },
+    { code: '401001001', name: 'General Receipt / Inflow', cat: 'Income', side: 'Cr' },
+    { code: '50-01-000', name: 'Neudrajaat Inflow (Gifts Received)', cat: 'Income', side: 'Cr' },
+    { code: '50-02-001', name: 'Neudrajaat Event Ledger', cat: 'Liability', side: 'Cr' },
+    { code: '50-20-000', name: 'Neudrajaat Event Expense', cat: 'Expense', side: 'Dr' },
+    { code: '601001001', name: 'Rozmarah Kharcha (Daily Expense)', cat: 'Expense', side: 'Dr' },
+    { code: '602001001', name: 'Construction Material Expense', cat: 'Expense', side: 'Dr' }
+  ],
+  parties: [
+    { id: 'p1', name: 'General Cash Party', type: 'Customer', phone: '' },
+    { id: 'p2', name: 'Shergarh Building Material', type: 'Vendor', phone: '0300-0000000' },
+    { id: 'p3', name: 'Muhammad Aun Usman', type: 'Family', phone: '' }
+  ],
+  items: [
+    { id: 'i1', name: 'Cement (DG / Lucky)', uom: 'Bags', rate: 1350 },
+    { id: 'i2', name: 'Steel / Sarya', uom: 'Tons', rate: 245000 },
+    { id: 'i3', name: 'Clay Roof Tile (9x4.5)', uom: 'Nos', rate: 28 },
+    { id: 'i4', name: 'Naqad / Cash Gift', uom: 'Job', rate: 0 },
+    { id: 'i5', name: 'Kapra / Suit / Mathai', uom: 'Job', rate: 0 }
+  ],
+  events: [
+    { id: 'e1', name: 'Wedding Reception - Nazia Abbas (21-09-2026)' },
+    { id: 'e2', name: 'Family Event - Sadia Abbas' }
+  ],
+  neudra: [],
+  installmentPlans: [],
+  bcPlans: [],
+  vouchers: [],
+  journal: []
 };
 
 let state = loadState();
-
-function defaultState() {
-  return {
-    coa: SEED_COA.length ? SEED_COA : [
-      { code: "101001001", legacy_code: "01-01-01-001", title: "Cash in Hand", mod: "cash", vendor: "", note: "" },
-      { code: "101002001", legacy_code: "01-01-01-002", title: "Bank / Wallets", mod: "bank", vendor: "", note: "" },
-      { code: "601001001", legacy_code: "05-01-01-001", title: "Household & Daily Expense", mod: "daily", vendor: "", note: "" }
-    ],
-    parties: SEED_PARTIES || [],
-    vouchers: [],
-    gasUrl: ""
-  };
-}
+let currentMode = 'daily';
+let basket = [];
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return Object.assign(defaultState(), parsed);
-  } catch (e) {
-    return defaultState();
-  }
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+  } catch { return structuredClone(DEFAULT_STATE); }
 }
-
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  document.getElementById("syncStatus").textContent = "Saved locally • " + new Date().toLocaleTimeString();
+  document.getElementById('storageStatus').textContent = 'Saved ' + new Date().toLocaleTimeString();
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+function fmt(n) {
+  return Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
-function esc(s) {
-  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-}
-
-function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
-
-function switchTab(name, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  document.getElementById("tab-" + name).classList.add("active");
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  document.getElementById("pageTitle").textContent = btn ? btn.textContent : name;
-  render();
-}
-
-function populateSelects() {
-  const opts = state.coa.map(c => `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.title)}</option>`).join("");
-  document.getElementById("vCoaSelect").innerHTML = opts;
-  document.getElementById("mergeFrom").innerHTML = opts;
-  document.getElementById("mergeTo").innerHTML = opts;
-}
-
-function filterCoaPicker() {
-  const q = document.getElementById("vCoaSearch").value.trim().toLowerCase();
-  const box = document.getElementById("vCoaPicker");
-  if (!q) { box.style.display = "none"; return; }
-  const matches = state.coa.filter(c =>
-    (c.code + " " + (c.legacy_code || "") + " " + c.title + " " + (c.vendor || "")).toLowerCase().includes(q)
-  ).slice(0, 25);
-  box.innerHTML = matches.map(c =>
-    `<div class="search-item" onclick="pickCoa('${esc(c.code)}')"><strong>${esc(c.code)}</strong> ${c.legacy_code ? '('+esc(c.legacy_code)+')' : ''} — ${esc(c.title)}</div>`
-  ).join("") || `<div class="search-item">No match found</div>`;
-  box.style.display = "block";
-}
-
-function pickCoa(code) {
-  document.getElementById("vCoaSelect").value = code;
-  document.getElementById("vCoaSearch").value = code;
-  document.getElementById("vCoaPicker").style.display = "none";
-  document.getElementById("vNote").focus();
-}
-
-function addVoucher(e) {
-  e.preventDefault();
-  const code = document.getElementById("vCoaSelect").value;
-  const coaItem = state.coa.find(c => c.code === code) || { title: code };
-  const type = document.getElementById("vType").value;
-  const amt = num(document.getElementById("vAmount").value);
-  state.vouchers.unshift({
-    id: "V-" + Date.now(),
-    date: document.getElementById("vDate").value,
-    type,
-    coaCode: code,
-    coaTitle: coaItem.title,
-    inflow: type === "inflow" ? amt : 0,
-    outflow: type === "outflow" ? amt : 0,
-    note: document.getElementById("vNote").value.trim()
+/* Navigation */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const view = btn.dataset.view;
+    document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+    document.getElementById('view-' + view).style.display = 'block';
+    document.getElementById('pageTitle').textContent = btn.textContent.trim();
+    renderAllViews();
   });
-  saveState();
-  clearVoucherForm();
-  render();
-}
+});
 
-function clearVoucherForm() {
-  document.getElementById("vAmount").value = "";
-  document.getElementById("vNote").value = "";
-  document.getElementById("vCoaSearch").value = "";
-  document.getElementById("vCoaPicker").style.display = "none";
-}
+/* Mode Tabs */
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentMode = tab.dataset.mode;
+    document.querySelectorAll('.mode-panel').forEach(p => p.style.display = 'none');
+    document.getElementById('panel-' + currentMode).style.display = 'block';
+    document.getElementById('vDirectionWrap').style.display = (currentMode === 'daily') ? 'block' : 'none';
+    if (currentMode === 'installment') renderInstPlanSelect();
+    if (currentMode === 'bc') renderBcPlanSelect();
+  });
+});
 
-function deleteVoucher(id) {
-  state.vouchers = state.vouchers.filter(v => v.id !== id);
-  saveState();
-  render();
-}
+/* Searchable Combobox */
+function buildCombo(containerId, getItems, defaultValue, onSelect) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = `<input type="text" class="combo-input enter-nav" placeholder="Type to search..." autocomplete="off"><div class="combo-list"></div>`;
+  const input = wrap.querySelector('.combo-input');
+  const list = wrap.querySelector('.combo-list');
+  let activeIdx = -1;
+  let currentItems = [];
 
-function addParty(e) {
-  e.preventDefault();
-  const code = document.getElementById("pCode").value.trim();
-  const name = document.getElementById("pName").value.trim();
-  const phone = document.getElementById("pPhone").value.trim();
-  state.parties.push({ code, legacy_code: "", name, phone, note: "Added manually" });
-  if (!state.coa.some(c => c.code === code)) {
-    state.coa.push({ code, legacy_code: "", title: name, mod: "party", vendor: name, note: "" });
+  function setValue(item) {
+    if (!item) { input.value = ''; wrap.dataset.value = ''; onSelect?.(null); return; }
+    input.value = item.label;
+    wrap.dataset.value = item.value;
+    onSelect?.(item);
   }
-  saveState();
-  e.target.reset();
-  populateSelects();
-  render();
-}
+  wrap._setValue = setValue;
 
-function runMergeCOA() {
-  const fromCode = document.getElementById("mergeFrom").value;
-  const toCode = document.getElementById("mergeTo").value;
-  if (!fromCode || !toCode || fromCode === toCode) {
-    alert("Please select two different codes.");
-    return;
+  function renderList(q) {
+    const all = getItems();
+    const ql = (q || '').toLowerCase();
+    currentItems = all.filter(x => x.label.toLowerCase().includes(ql) || (x.sub || '').toLowerCase().includes(ql));
+    activeIdx = currentItems.length ? 0 : -1;
+    list.innerHTML = currentItems.map((x, idx) =>
+      `<div class="combo-item ${idx===0?'active':''}" data-idx="${idx}"><span>${x.label}</span><span class="combo-sub">${x.sub||''}</span></div>`
+    ).join('') || `<div class="combo-item"><span style="color:var(--muted)">No match — use + button to add</span></div>`;
+    list.classList.add('open');
   }
-  if (!confirm(`Merge ${fromCode} into ${toCode} along with all vouchers?`)) return;
-  state.vouchers = state.vouchers.map(v => {
-    const copy = Object.assign({}, v);
-    if (copy.coaCode === fromCode) {
-      copy.mergedFrom = (copy.mergedFrom || []).concat(fromCode);
-      copy.coaCode = toCode;
-      const target = state.coa.find(c => c.code === toCode);
-      if (target) copy.coaTitle = target.title;
+
+  input.addEventListener('focus', () => renderList(input.value));
+  input.addEventListener('input', () => renderList(input.value));
+  input.addEventListener('blur', () => setTimeout(() => list.classList.remove('open'), 160));
+  input.addEventListener('keydown', (e) => {
+    if (list.classList.contains('open') && currentItems.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = (activeIdx + 1) % currentItems.length; highlight(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = (activeIdx - 1 + currentItems.length) % currentItems.length; highlight(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        setValue(currentItems[Math.max(0, activeIdx)]);
+        list.classList.remove('open');
+        focusNextEnterNav(input);
+        return;
+      }
     }
-    return copy;
   });
-  state.coa = state.coa.filter(c => c.code !== fromCode);
-  saveState();
-  populateSelects();
-  render();
-  alert("Merged successfully.");
-}
-
-function renderDash() {
-  let totalIn = 0, totalOut = 0;
-  const stats = {};
-  state.coa.forEach(c => {
-    stats[c.code] = { code: c.code, legacy: c.legacy_code || "", title: c.title, inflow: 0, outflow: 0 };
-  });
-  state.vouchers.forEach(v => {
-    totalIn += num(v.inflow);
-    totalOut += num(v.outflow);
-    if (!stats[v.coaCode]) stats[v.coaCode] = { code: v.coaCode, legacy: "", title: v.coaTitle || v.coaCode, inflow: 0, outflow: 0 };
-    stats[v.coaCode].inflow += num(v.inflow);
-    stats[v.coaCode].outflow += num(v.outflow);
-  });
-  document.getElementById("kpiIn").textContent = totalIn.toLocaleString();
-  document.getElementById("kpiOut").textContent = totalOut.toLocaleString();
-  document.getElementById("kpiNet").textContent = (totalIn - totalOut).toLocaleString();
-  document.getElementById("kpiCoaCount").textContent = state.coa.length;
-
-  const q = (document.getElementById("dashSearch").value || "").trim().toLowerCase();
-  const showZero = document.getElementById("showZeroDash").checked;
-
-  const rows = Object.values(stats).filter(r => {
-    const hasTxn = r.inflow > 0 || r.outflow > 0;
-    const isMain = !!MAIN_HEADS[r.code];
-    if (!showZero && !hasTxn && !isMain) return false;
-    if (!q) return true;
-    return (r.code + " " + r.legacy + " " + r.title).toLowerCase().includes(q);
+  function highlight() {
+    list.querySelectorAll('.combo-item').forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+  }
+  list.addEventListener('mousedown', (e) => {
+    const el = e.target.closest('.combo-item');
+    if (!el || el.dataset.idx === undefined) return;
+    setValue(currentItems[Number(el.dataset.idx)]);
+    list.classList.remove('open');
   });
 
-  document.getElementById("dashBody").innerHTML = rows.map(r => {
-    const bal = r.inflow - r.outflow;
-    return `<tr>
-      <td><span class="badge">${esc(r.code)}</span></td>
-      <td>${esc(r.legacy)}</td>
-      <td>${esc(r.title)}</td>
-      <td class="amt-leya">${r.inflow.toLocaleString()}</td>
-      <td class="amt-deya">${r.outflow.toLocaleString()}</td>
-      <td>${bal.toLocaleString()}</td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="6" style="color:var(--muted)">No active entries yet. Toggle "Show Zero-Balance Accounts" to inspect hidden COA.</td></tr>`;
+  if (defaultValue) {
+    const found = getItems().find(x => x.value === defaultValue);
+    if (found) setValue(found);
+  }
 }
 
-function renderParties() {
-  const q = (document.getElementById("partySearch").value || "").trim().toLowerCase();
-  const rows = state.parties.filter(p => !q || (p.code + " " + p.name + " " + (p.note || "")).toLowerCase().includes(q));
-  document.getElementById("partiesBody").innerHTML = rows.slice(0, 150).map(p =>
-    `<tr><td><span class="badge">${esc(p.code)}</span></td><td>${esc(p.legacy_code || "")}</td><td>${esc(p.name)}</td><td>${esc(p.phone || "")}</td><td>${esc(p.note || "")}</td></tr>`
-  ).join("");
+function focusNextEnterNav(currentEl) {
+  const panel = currentEl.closest('.mode-panel') || document.getElementById('view-voucher');
+  const els = Array.from(panel.querySelectorAll('.enter-nav')).filter(el => el.offsetParent !== null);
+  const idx = els.indexOf(currentEl);
+  if (idx >= 0 && idx < els.length - 1) els[idx + 1].focus();
 }
 
-function renderCOA() {
-  const q = (document.getElementById("coaSearch").value || "").trim().toLowerCase();
-  const rows = state.coa.filter(c => !q || (c.code + " " + (c.legacy_code || "") + " " + c.title + " " + (c.vendor || "")).toLowerCase().includes(q));
-  document.getElementById("coaBody").innerHTML = rows.slice(0, 250).map(c =>
-    `<tr><td><span class="badge">${esc(c.code)}</span></td><td>${esc(c.legacy_code || "")}</td><td>${esc(c.title)}</td><td>${esc(c.mod || "")}</td><td>${esc(c.vendor || "")}</td></tr>`
-  ).join("");
-}
-
-function renderVouchers() {
-  const q = (document.getElementById("vSearch").value || "").trim().toLowerCase();
-  const rows = state.vouchers.filter(v => !q || (v.coaCode + " " + v.coaTitle + " " + v.note).toLowerCase().includes(q));
-  document.getElementById("vouchersBody").innerHTML = rows.map(v =>
-    `<tr>
-      <td>${esc(v.date)}</td><td>${esc(v.type)}</td><td><span class="badge">${esc(v.coaCode)}</span></td>
-      <td>${esc(v.coaTitle)}</td><td class="amt-leya">${num(v.inflow).toLocaleString()}</td>
-      <td class="amt-deya">${num(v.outflow).toLocaleString()}</td><td>${esc(v.note)}</td>
-      <td><button class="danger" onclick="deleteVoucher('${esc(v.id)}')">Delete</button></td>
-    </tr>`
-  ).join("") || `<tr><td colspan="8" style="color:var(--muted)">No vouchers yet.</td></tr>`;
-}
-
-function render() {
-  renderDash();
-  renderParties();
-  renderCOA();
-  renderVouchers();
-  document.getElementById("gasUrl").value = state.gasUrl || "";
-}
-
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "khata_book_backup_v24_5.json";
-  a.click();
-}
-
-function importJSON(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if (Array.isArray(data.coa)) state.coa = data.coa;
-      if (Array.isArray(data.parties)) state.parties = data.parties;
-      if (Array.isArray(data.vouchers)) state.vouchers = data.vouchers;
-      saveState();
-      populateSelects();
-      render();
-      alert("Imported successfully.");
-    } catch (err) {
-      alert("Invalid JSON file.");
-    }
-  };
-  reader.readAsText(file);
-}
-
-function saveGasUrl() {
-  state.gasUrl = document.getElementById("gasUrl").value.trim();
-  saveState();
-}
-
-async function pushToSheets() {
-  if (!state.gasUrl) return alert("Enter Apps Script Web App URL first.");
-  await fetch(state.gasUrl, { method: "POST", body: JSON.stringify(state) });
-  document.getElementById("syncStatus").textContent = "Pushed to Google Sheets • " + new Date().toLocaleTimeString();
-}
-
-async function pullFromSheets() {
-  if (!state.gasUrl) return alert("Enter Apps Script Web App URL first.");
-  const res = await fetch(state.gasUrl);
-  const data = await res.json();
-  if (Array.isArray(data.coa)) state.coa = data.coa;
-  if (Array.isArray(data.parties)) state.parties = data.parties;
-  if (Array.isArray(data.vouchers)) state.vouchers = data.vouchers;
-  saveState();
-  populateSelects();
-  render();
-  alert("Pulled from Google Sheets.");
-}
-
-document.getElementById("voucherForm").addEventListener("keydown", function(e) {
-  if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.id !== "vCoaSearch") {
-    const inputs = Array.from(this.querySelectorAll("input, select"));
-    const idx = inputs.indexOf(e.target);
-    if (idx > -1 && idx < inputs.length - 1) {
-      e.preventDefault();
-      inputs[idx + 1].focus();
-    }
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.classList.contains('enter-nav') && !e.target.classList.contains('combo-input')) {
+    e.preventDefault();
+    focusNextEnterNav(e.target);
   }
 });
 
-document.getElementById("vDate").value = new Date().toISOString().slice(0, 10);
-populateSelects();
-render();
+function initCombos() {
+  const coaItems = () => state.coa.map(c => ({ value: c.code, label: `${c.code} — ${c.name}`, sub: c.cat }));
+  const partyItems = () => state.parties.map(p => ({ value: p.id, label: p.name, sub: p.type }));
+  const itemItems = () => state.items.map(i => ({ value: i.id, label: i.name, sub: `${i.uom} @ ${fmt(i.rate)}` }));
+
+  buildCombo('combo-settle', coaItems, '101001001');
+  buildCombo('combo-daily-coa', coaItems, '601001001');
+  buildCombo('combo-daily-party', partyItems, 'p1');
+  buildCombo('combo-daily-desc', itemItems, null);
+
+  buildCombo('combo-con-party', partyItems, 'p2');
+  buildCombo('combo-con-item', itemItems, 'i1', (it) => {
+    if (!it) return;
+    const raw = state.items.find(x => x.id === it.value);
+    if (raw) {
+      document.getElementById('cUom').value = raw.uom;
+      document.getElementById('cRate').value = raw.rate;
+      calcConLine();
+    }
+  });
+  buildCombo('combo-con-coa', coaItems, '602001001');
+
+  buildCombo('combo-u-party', partyItems, 'p1');
+  buildCombo('combo-n-party', partyItems, null);
+}
+
+/* Construction Math */
+function calcConLine() {
+  const q = Number(document.getElementById('cQty').value || 0);
+  const r = Number(document.getElementById('cRate').value || 0);
+  const amt = q * r;
+  document.getElementById('cAmount').value = amt ? amt.toFixed(2) : '';
+  calcConBalance();
+}
+function calcConBalance() {
+  const amt = Number(document.getElementById('cAmount').value || 0);
+  const paid = Number(document.getElementById('cPaidNow').value || 0);
+  const bal = Math.max(0, amt - paid);
+  document.getElementById('cBalanceText').value = `PKR ${fmt(bal)} (Paid: ${fmt(paid)})`;
+}
+
+/* Basket / Multi-Entry */
+function addLineToVoucher() {
+  const settleCode = document.getElementById('combo-settle').dataset.value || '101001001';
+  if (currentMode === 'daily') {
+    const coaCode = document.getElementById('combo-daily-coa').dataset.value || '601001001';
+    const partyId = document.getElementById('combo-daily-party').dataset.value || 'p1';
+    const descInput = document.querySelector('#combo-daily-desc input').value.trim();
+    const amt = Number(document.getElementById('dAmount').value || 0);
+    if (amt <= 0) return toast('Enter valid amount');
+    const dir = document.getElementById('vDirection').value;
+    basket.push({
+      mode: dir === 'expense' ? 'Daily Expense' : 'Daily Receipt',
+      coaCode, partyId, desc: descInput || 'Daily Entry',
+      qty: 1, uom: '-', rate: amt, amount: amt,
+      drCode: dir === 'expense' ? coaCode : settleCode,
+      crCode: dir === 'expense' ? settleCode : coaCode
+    });
+    document.getElementById('dAmount').value = '';
+    document.getElementById('dRef').value = '';
+  } else if (currentMode === 'construction') {
+    const partyId = document.getElementById('combo-con-party').dataset.value || 'p2';
+    const itemId = document.getElementById('combo-con-item').dataset.value;
+    const itemObj = state.items.find(x => x.id === itemId);
+    const coaCode = document.getElementById('combo-con-coa').dataset.value || '602001001';
+    const qty = Number(document.getElementById('cQty').value || 0);
+    const rate = Number(document.getElementById('cRate').value || 0);
+    const amt = qty * rate;
+    const paidNow = Math.min(amt, Number(document.getElementById('cPaidNow').value || 0));
+    const bal = Math.max(0, amt - paidNow);
+    if (amt <= 0) return toast('Enter Qty & Rate');
+    const desc = (itemObj ? itemObj.name : 'Construction Material') + (document.getElementById('cRemarks').value ? ' — ' + document.getElementById('cRemarks').value : '');
+    if (paidNow > 0) {
+      basket.push({
+        mode: 'Construction (Paid)', coaCode, partyId, desc,
+        qty, uom: document.getElementById('cUom').value, rate, amount: paidNow,
+        drCode: coaCode, crCode: settleCode
+      });
+    }
+    if (bal > 0) {
+      basket.push({
+        mode: 'Construction (Credit/AP)', coaCode, partyId, desc: desc + ' [Balance Payable]',
+        qty, uom: document.getElementById('cUom').value, rate, amount: bal,
+        drCode: coaCode, crCode: '201001001'
+      });
+    }
+    document.getElementById('cQty').value = '';
+    document.getElementById('cPaidNow').value = '0';
+    calcConLine();
+  } else if (currentMode === 'udhar') {
+    const action = document.getElementById('uAction').value;
+    const partyId = document.getElementById('combo-u-party').dataset.value || 'p1';
+    const amt = Number(document.getElementById('uAmount').value || 0);
+    if (amt <= 0) return toast('Enter Udhar amount');
+    const map = {
+      borrow_in: { label: 'Udhar Liya', coa: '202001001', dr: settleCode, cr: '202001001' },
+      lend_out: { label: 'Udhar Diya', coa: '102001001', dr: '102001001', cr: settleCode },
+      repay_borrow: { label: 'Udhar Wapis Kiya', coa: '202001001', dr: '202001001', cr: settleCode },
+      collect_lend: { label: 'Udhar Wapis Liya', coa: '102001001', dr: settleCode, cr: '102001001' }
+    };
+    const m = map[action];
+    basket.push({
+      mode: m.label, coaCode: m.coa, partyId, desc: m.label,
+      qty: 1, uom: '-', rate: amt, amount: amt, drCode: m.dr, crCode: m.cr
+    });
+    document.getElementById('uAmount').value = '';
+  }
+  renderBasket();
+}
+
+function addInstLinesToVoucher() {
+  const planId = document.getElementById('instPlanSelect').value;
+  const plan = state.installmentPlans.find(p => p.id === planId);
+  if (!plan) return toast('Select an installment plan');
+  const checks = Array.from(document.querySelectorAll('#instCheckboxes input[type=checkbox]:checked'));
+  if (!checks.length) return toast('Check at least one qist');
+  const settleCode = document.getElementById('combo-settle').dataset.value || '101001001';
+  checks.forEach(ch => {
+    const idx = Number(ch.dataset.idx);
+    const q = plan.schedule[idx];
+    basket.push({
+      mode: 'Installment', coaCode: '30-10-001', partyId: 'p1',
+      desc: `${plan.name} — Qist #${q.no} (${q.dueDate})`,
+      qty: 1, uom: 'Qist', rate: q.amount, amount: q.amount,
+      drCode: '30-10-001', crCode: settleCode,
+      _instMeta: { planId: plan.id, qistIdx: idx }
+    });
+  });
+  renderBasket();
+}
+
+function addBcLineToVoucher() {
+  const bcId = document.getElementById('bcPlanSelect').value;
+  const bc = state.bcPlans.find(b => b.id === bcId);
+  const amt = Number(document.getElementById('bcReceiveAmt').value || 0);
+  if (!bc || amt <= 0) return toast('Select BC and enter receive amount');
+  const settleCode = document.getElementById('combo-settle').dataset.value || '101001001';
+  basket.push({
+    mode: 'BC Receive', coaCode: '103001001', partyId: 'p1',
+    desc: `${bc.name} — ${document.getElementById('bcRemarks').value || 'BC Payout Received'}`,
+    qty: 1, uom: 'BC', rate: amt, amount: amt,
+    drCode: settleCode, crCode: '103001001',
+    _bcId: bc.id
+  });
+  document.getElementById('bcReceiveAmt').value = '';
+  renderBasket();
+}
+
+function renderBasket() {
+  const body = document.getElementById('basketBody');
+  if (!basket.length) {
+    body.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:16px;">No lines added yet.</td></tr>`;
+    document.getElementById('basketTotalText').textContent = 'Total: PKR 0';
+    return;
+  }
+  let total = 0;
+  body.innerHTML = basket.map((l, i) => {
+    total += l.amount;
+    const p = state.parties.find(x => x.id === l.partyId);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><span class="pill pill-info">${l.mode}</span></td>
+      <td>${l.coaCode}</td>
+      <td>${p ? p.name : '-'}</td>
+      <td>${l.desc}</td>
+      <td class="num">${l.qty}</td>
+      <td>${l.uom}</td>
+      <td class="num">${fmt(l.rate)}</td>
+      <td class="num"><strong>${fmt(l.amount)}</strong></td>
+      <td><button class="btn btn-sm btn-danger" onclick="basket.splice(${i},1);renderBasket()">x</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('basketTotalText').textContent = 'Total: PKR ' + fmt(total);
+}
+function clearBasket() { basket = []; renderBasket(); }
+
+function saveVoucher() {
+  if (!basket.length) return toast('Add at least one line first');
+  const date = document.getElementById('vDate').value || new Date().toISOString().slice(0,10);
+  const vNo = document.getElementById('vNo').value;
+  const total = basket.reduce((s, l) => s + l.amount, 0);
+
+  // Mark paid installments & BC
+  basket.forEach(l => {
+    if (l._instMeta) {
+      const plan = state.installmentPlans.find(p => p.id === l._instMeta.planId);
+      if (plan && plan.schedule[l._instMeta.qistIdx]) {
+        plan.schedule[l._instMeta.qistIdx].paid = true;
+        plan.schedule[l._instMeta.qistIdx].voucherNo = vNo;
+      }
+    }
+    if (l._bcId) {
+      const bc = state.bcPlans.find(b => b.id === l._bcId);
+      if (bc) bc.status = 'Received';
+    }
+    state.journal.push({ date, vNo, code: l.drCode, dr: l.amount, cr: 0, memo: l.desc, partyId: l.partyId, mode: l.mode });
+    state.journal.push({ date, vNo, code: l.crCode, dr: 0, cr: l.amount, memo: l.desc, partyId: l.partyId, mode: l.mode });
+  });
+
+  const voucher = { vNo, date, mode: currentMode, lines: structuredClone(basket), total };
+  state.vouchers.unshift(voucher);
+  state.seq += 1;
+  saveState();
+  basket = [];
+  renderBasket();
+  nextVoucherNo();
+  toast(`Saved ${vNo}`);
+  openVoucherModal(voucher.vNo);
+}
+
+function nextVoucherNo() {
+  document.getElementById('vNo').value = 'JV-' + String(state.seq).padStart(5, '0');
+}
+
+function openVoucherModal(vNo) {
+  const v = state.vouchers.find(x => x.vNo === vNo);
+  if (!v) return;
+  const rows = v.lines.map((l, i) => {
+    const p = state.parties.find(x => x.id === l.partyId);
+    return `<tr><td>${i+1}</td><td>${l.mode}</td><td>${l.coaCode}</td><td>${p?p.name:'-'}</td><td>${l.desc}</td><td class="num">${l.qty}</td><td>${l.uom}</td><td class="num">${fmt(l.amount)}</td></tr>`;
+  }).join('');
+  document.getElementById('voucherPrintArea').innerHTML = `
+    <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px;">
+      <div><h2 style="margin:0;">KHATA BOOK — VOUCHER</h2><small>Double-Entry Accounting Voucher</small></div>
+      <div style="text-align:right;"><strong>${v.vNo}</strong><br><small>Date: ${v.date}</small></div>
+    </div>
+    <table><thead><tr><th>#</th><th>Type</th><th>COA</th><th>Party</th><th>Description</th><th class="num">Qty</th><th>UOM</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="text-align:right;margin-top:12px;font-size:16px;"><strong>Grand Total: PKR ${fmt(v.total)}</strong></div>
+  `;
+  document.getElementById('voucherModal').classList.add('open');
+}
+
+/* Neudrajaat */
+function saveNeudraEntry() {
+  const eventId = document.getElementById('nEvent').value;
+  const type = document.getElementById('nType').value;
+  const partyId = document.getElementById('combo-n-party').dataset.value || '';
+  const partyName = document.querySelector('#combo-n-party input').value.trim() || 'Guest';
+  const item = document.getElementById('nItem').value.trim() || 'Naqad';
+  const amt = Number(document.getElementById('nAmt').value || 0);
+  if (!eventId || amt <= 0) return toast('Select event and enter amount');
+  const date = document.getElementById('vDate').value || new Date().toISOString().slice(0,10);
+  const coaMap = { inflow: '50-01-000', outflow: '50-02-001', expense: '50-20-000' };
+  const coa = coaMap[type];
+  state.neudra.unshift({ id: 'n' + Date.now(), date, eventId, type, coa, partyId, partyName, item, amt });
+  if (type === 'inflow') {
+    state.journal.push({ date, vNo: 'NEU', code: '101001001', dr: amt, cr: 0, memo: `Neudra Inflow: ${partyName}`, mode: 'Neudra' });
+    state.journal.push({ date, vNo: 'NEU', code: coa, dr: 0, cr: amt, memo: `Neudra Inflow: ${partyName}`, mode: 'Neudra' });
+  } else {
+    state.journal.push({ date, vNo: 'NEU', code: coa, dr: amt, cr: 0, memo: `Neudra ${type}: ${partyName}`, mode: 'Neudra' });
+    state.journal.push({ date, vNo: 'NEU', code: '101001001', dr: 0, cr: amt, memo: `Neudra ${type}: ${partyName}`, mode: 'Neudra' });
+  }
+  document.getElementById('nItem').value = '';
+  document.getElementById('nAmt').value = '';
+  saveState();
+  renderNeudra();
+  toast('Neudra entry saved');
+}
+
+function renderNeudra() {
+  const evOpts = `<option value="ALL">All Events</option>` + state.events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+  const filterEl = document.getElementById('neudraEventFilter');
+  const prevFilter = filterEl.value || 'ALL';
+  filterEl.innerHTML = evOpts;
+  filterEl.value = prevFilter;
+
+  document.getElementById('nEvent').innerHTML = state.events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+  const rows = state.neudra.filter(r => prevFilter === 'ALL' || r.eventId === prevFilter);
+  const inf = rows.filter(r => r.type === 'inflow').reduce((s, r) => s + r.amt, 0);
+  const out = rows.filter(r => r.type === 'outflow').reduce((s, r) => s + r.amt, 0);
+  const exp = rows.filter(r => r.type === 'expense').reduce((s, r) => s + r.amt, 0);
+
+  document.getElementById('neudraKpis').innerHTML = `
+    <div class="kpi"><label>50-01 Inflow</label><div class="val" style="color:var(--success)">PKR ${fmt(inf)}</div></div>
+    <div class="kpi"><label>50-02 Outflow</label><div class="val" style="color:var(--accent)">PKR ${fmt(out)}</div></div>
+    <div class="kpi"><label>50-20 Expense</label><div class="val" style="color:var(--danger)">PKR ${fmt(exp)}</div></div>
+    <div class="kpi"><label>Net Position</label><div class="val">PKR ${fmt(inf - out - exp)}</div></div>
+  `;
+  document.getElementById('neudraBody').innerHTML = rows.map(r => {
+    const ev = state.events.find(e => e.id === r.eventId);
+    return `<tr><td>${r.date}</td><td>${ev?ev.name:'-'}</td><td>${r.coa}</td><td>${r.type}</td><td>${r.partyName}</td><td>${r.item}</td><td class="num">${fmt(r.amt)}</td><td><button class="btn btn-sm btn-danger" onclick="deleteNeudra('${r.id}')">x</button></td></tr>`;
+  }).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No Neudra entries yet.</td></tr>`;
+}
+function deleteNeudra(id) { state.neudra = state.neudra.filter(x => x.id !== id); saveState(); renderNeudra(); }
+
+/* Installments & BC */
+function createInstallmentPlan() {
+  const name = document.getElementById('ipName').value.trim() || 'Installment Plan';
+  const total = Number(document.getElementById('ipTotal').value || 0);
+  const count = Math.max(1, Number(document.getElementById('ipCount').value || 1));
+  const start = document.getElementById('ipStart').value || new Date().toISOString().slice(0,10);
+  const perQ = +(total / count).toFixed(2);
+  const schedule = [];
+  const d0 = new Date(start);
+  for (let i = 0; i < count; i++) {
+    const dt = new Date(d0);
+    dt.setMonth(dt.getMonth() + i);
+    schedule.push({ no: i + 1, dueDate: dt.toISOString().slice(0,10), amount: perQ, paid: false, voucherNo: '' });
+  }
+  state.installmentPlans.push({ id: 'ip' + Date.now(), name, total, count, schedule });
+  saveState();
+  renderInstallmentsView();
+  toast('Installment schedule generated');
+}
+function createBcPlan() {
+  const name = document.getElementById('bcName').value.trim() || 'BC Plan';
+  const monthly = Number(document.getElementById('bcMonthly').value || 0);
+  const payout = Number(document.getElementById('bcPayout').value || 0);
+  const status = document.getElementById('bcStatus').value;
+  state.bcPlans.push({ id: 'bc' + Date.now(), name, monthly, payout, status });
+  saveState();
+  renderInstallmentsView();
+  toast('BC Plan saved');
+}
+function renderInstPlanSelect() {
+  const sel = document.getElementById('instPlanSelect');
+  sel.innerHTML = state.installmentPlans.map(p => `<option value="${p.id}">${p.name} (PKR ${fmt(p.total)})</option>`).join('') || `<option value="">No plans yet</option>`;
+  renderInstSchedulePicker();
+}
+function renderInstSchedulePicker() {
+  const planId = document.getElementById('instPlanSelect').value;
+  const plan = state.installmentPlans.find(p => p.id === planId);
+  const box = document.getElementById('instCheckboxes');
+  if (!plan) { box.innerHTML = '<small style="color:var(--muted)">Create an installment plan first.</small>'; return; }
+  box.innerHTML = plan.schedule.map((q, i) => `
+    <label style="display:flex;align-items:center;gap:6px;margin:3px 0;color:${q.paid?'var(--muted)':'var(--text)'};">
+      <input type="checkbox" data-idx="${i}" data-amt="${q.amount}" ${q.paid?'disabled checked':''} onchange="calcInstSelected()">
+      Qist #${q.no} (${q.dueDate}) — PKR ${fmt(q.amount)} ${q.paid?'[PAID '+q.voucherNo+']':''}
+    </label>
+  `).join('');
+  calcInstSelected();
+}
+function calcInstSelected() {
+  const sum = Array.from(document.querySelectorAll('#instCheckboxes input[type=checkbox]:checked:not(:disabled)'))
+    .reduce((s, el) => s + Number(el.dataset.amt || 0), 0);
+  document.getElementById('instSelectedAmt').value = sum.toFixed(2);
+}
+function renderBcPlanSelect() {
+  const sel = document.getElementById('bcPlanSelect');
+  sel.innerHTML = state.bcPlans.map(b => `<option value="${b.id}">${b.name} (${b.status})</option>`).join('') || `<option value="">No BC plans yet</option>`;
+  fillBcAmount();
+}
+function fillBcAmount() {
+  const bc = state.bcPlans.find(b => b.id === document.getElementById('bcPlanSelect').value);
+  if (bc) document.getElementById('bcReceiveAmt').value = bc.payout;
+}
+function renderInstallmentsView() {
+  document.getElementById('instPlansList').innerHTML = state.installmentPlans.map(p => {
+    const paidCnt = p.schedule.filter(q => q.paid).length;
+    return `<div style="border:1px solid #e2e8f0;border-radius:6px;padding:10px;margin-bottom:10px;">
+      <strong>${p.name}</strong> — Total: PKR ${fmt(p.total)} (${paidCnt}/${p.count} paid)
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        ${p.schedule.map(q => `<span class="pill ${q.paid?'pill-ok':'pill-warn'}">#${q.no} ${fmt(q.amount)} ${q.paid?'✓':''}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('') || '<p style="color:var(--muted)">No installment plans created yet.</p>';
+  document.getElementById('bcPlansBody').innerHTML = state.bcPlans.map(b =>
+    `<tr><td>${b.name}</td><td class="num">${fmt(b.monthly)}</td><td class="num">${fmt(b.payout)}</td><td><span class="pill ${b.status==='Received'?'pill-ok':'pill-info'}">${b.status}</span></td></tr>`
+  ).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No BC plans yet.</td></tr>';
+}
+
+/* Dashboard & Trial Balance */
+function renderDashboard() {
+  const map = {};
+  state.coa.forEach(c => map[c.code] = { ...c, dr: 0, cr: 0 });
+  state.journal.forEach(j => {
+    if (!map[j.code]) map[j.code] = { code: j.code, name: 'Account ' + j.code, cat: 'Other', side: 'Dr', dr: 0, cr: 0 };
+    map[j.code].dr += Number(j.dr || 0);
+    map[j.code].cr += Number(j.cr || 0);
+  });
+  const rows = Object.values(map).filter(r => r.dr || r.cr);
+  const totDr = rows.reduce((s, r) => s + r.dr, 0);
+  const totCr = rows.reduce((s, r) => s + r.cr, 0);
+  const cash = (map['101001001']?.dr || 0) - (map['101001001']?.cr || 0);
+  const exp = rows.filter(r => r.cat === 'Expense').reduce((s, r) => s + (r.dr - r.cr), 0);
+  const ap = (map['201001001']?.cr || 0) - (map['201001001']?.dr || 0);
+
+  document.getElementById('dashKpis').innerHTML = `
+    <div class="kpi"><label>Cash in Hand</label><div class="val">PKR ${fmt(cash)}</div></div>
+    <div class="kpi"><label>Total Expenses</label><div class="val" style="color:var(--danger)">PKR ${fmt(exp)}</div></div>
+    <div class="kpi"><label>Construction AP (Payable)</label><div class="val" style="color:var(--warn)">PKR ${fmt(ap)}</div></div>
+    <div class="kpi"><label>Saved Vouchers</label><div class="val">${state.vouchers.length}</div></div>
+  `;
+  document.getElementById('tbStatus').innerHTML = Math.abs(totDr - totCr) < 0.01
+    ? `<span class="pill pill-ok">Balanced (Dr = Cr: ${fmt(totDr)})</span>`
+    : `<span class="pill pill-warn">Diff: ${fmt(totDr - totCr)}</span>`;
+  document.getElementById('tbBody').innerHTML = rows.map(r =>
+    `<tr><td>${r.code}</td><td>${r.name}</td><td>${r.cat}</td><td class="num">${fmt(r.dr)}</td><td class="num">${fmt(r.cr)}</td></tr>`
+  ).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted)">No journal entries yet.</td></tr>`;
+}
+
+function renderLoans() {
+  const rows = state.parties.map(p => {
+    const j = state.journal.filter(x => x.partyId === p.id);
+    const borrowIn = j.filter(x => x.mode === 'Udhar Liya').reduce((s, x) => s + x.cr, 0);
+    const repay = j.filter(x => x.mode === 'Udhar Wapis Kiya').reduce((s, x) => s + x.dr, 0);
+    const lendOut = j.filter(x => x.mode === 'Udhar Diya').reduce((s, x) => s + x.dr, 0);
+    const collect = j.filter(x => x.mode === 'Udhar Wapis Liya').reduce((s, x) => s + x.cr, 0);
+    return `<tr><td>${p.name}</td><td>${p.phone||'-'}</td><td class="num">${fmt(borrowIn)}</td><td class="num">${fmt(repay)}</td><td class="num"><strong>${fmt(borrowIn-repay)}</strong></td><td class="num">${fmt(lendOut)}</td><td class="num">${fmt(collect)}</td><td class="num"><strong>${fmt(lendOut-collect)}</strong></td></tr>`;
+  });
+  document.getElementById('loansBody').innerHTML = rows.join('');
+}
+
+function renderPartiesAndCOA() {
+  document.getElementById('partiesBody').innerHTML = state.parties.map(p => `<tr><td>${p.name}</td><td>${p.type}</td><td>${p.phone||'-'}</td></tr>`).join('');
+  document.getElementById('itemsBody').innerHTML = state.items.map(i => `<tr><td>${i.name}</td><td>${i.uom}</td><td class="num">${fmt(i.rate)}</td></tr>`).join('');
+  document.getElementById('coaBody').innerHTML = state.coa.map(c => `<tr><td>${c.code}</td><td>${c.name}</td><td>${c.cat}</td><td>${c.side}</td></tr>`).join('');
+}
+
+function renderVoucherLog() {
+  document.getElementById('vouchersBody').innerHTML = state.vouchers.map(v =>
+    `<tr><td><strong>${v.vNo}</strong></td><td>${v.date}</td><td>${v.mode}</td><td>${v.lines.length}</td><td class="num">${fmt(v.total)}</td><td><button class="btn btn-sm" onclick="openVoucherModal('${v.vNo}')">View / Print</button></td></tr>`
+  ).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No vouchers saved yet.</td></tr>';
+}
+
+/* Quick Add Modal */
+function openQuickAdd(kind) {
+  const modal = document.getElementById('quickModal');
+  const title = document.getElementById('qmTitle');
+  const body = document.getElementById('qmBody');
+  const saveBtn = document.getElementById('qmSaveBtn');
+
+  if (kind === 'party') {
+    title.textContent = 'Add Party / Vendor';
+    body.innerHTML = `<div class="grid g-3"><div><label>Name</label><input id="qmName"></div><div><label>Type</label><select id="qmType"><option>Vendor</option><option>Customer</option><option>Family</option></select></div><div><label>Phone</label><input id="qmPhone"></div></div>`;
+    saveBtn.onclick = () => {
+      const name = document.getElementById('qmName').value.trim();
+      if (!name) return;
+      const rec = { id: 'p' + Date.now(), name, type: document.getElementById('qmType').value, phone: document.getElementById('qmPhone').value };
+      state.parties.push(rec); saveState(); initCombos(); closeQuickModal(); toast('Party added');
+    };
+  } else if (kind === 'item') {
+    title.textContent = 'Add Item / Description';
+    body.innerHTML = `<div class="grid g-3"><div><label>Name</label><input id="qmName"></div><div><label>UOM</label><input id="qmUom" value="Nos"></div><div><label>Rate</label><input id="qmRate" type="number" value="0"></div></div>`;
+    saveBtn.onclick = () => {
+      const name = document.getElementById('qmName').value.trim();
+      if (!name) return;
+      const rec = { id: 'i' + Date.now(), name, uom: document.getElementById('qmUom').value, rate: Number(document.getElementById('qmRate').value || 0) };
+      state.items.push(rec); saveState(); initCombos(); closeQuickModal(); toast('Item added');
+    };
+  } else if (kind === 'coa') {
+    title.textContent = 'Add COA Account';
+    body.innerHTML = `<div class="grid g-2"><div><label>Code</label><input id="qmCode" placeholder="e.g. 601001099"></div><div><label>Name</label><input id="qmName"></div><div><label>Category</label><select id="qmCat"><option>Asset</option><option>Liability</option><option>Income</option><option>Expense</option></select></div><div><label>Normal Side</label><select id="qmSide"><option>Dr</option><option>Cr</option></select></div></div>`;
+    saveBtn.onclick = () => {
+      const code = document.getElementById('qmCode').value.trim();
+      const name = document.getElementById('qmName').value.trim();
+      if (!code || !name) return;
+      state.coa.push({ code, name, cat: document.getElementById('qmCat').value, side: document.getElementById('qmSide').value });
+      saveState(); initCombos(); renderPartiesAndCOA(); closeQuickModal(); toast('COA added');
+    };
+  } else if (kind === 'event') {
+    title.textContent = 'Add Neudrajaat Event';
+    body.innerHTML = `<div><label>Event Name</label><input id="qmName" placeholder="e.g. Wedding Reception - 2027"></div>`;
+    saveBtn.onclick = () => {
+      const name = document.getElementById('qmName').value.trim();
+      if (!name) return;
+      state.events.push({ id: 'e' + Date.now(), name }); saveState(); renderNeudra(); closeQuickModal(); toast('Event added');
+    };
+  }
+  modal.classList.add('open');
+}
+function closeQuickModal() { document.getElementById('quickModal').classList.remove('open'); }
+
+/* Backup / Reset */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `khata-book-v25-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { state = Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(reader.result)); saveState(); renderAllViews(); toast('Backup restored'); }
+    catch { toast('Invalid JSON'); }
+  };
+  reader.readAsText(file);
+}
+function resetDemoData() {
+  if (!confirm('Reset to default COA and clear vouchers?')) return;
+  state = structuredClone(DEFAULT_STATE);
+  saveState();
+  renderAllViews();
+  toast('Reset complete');
+}
+
+function renderAllViews() {
+  renderNeudra();
+  renderLoans();
+  renderInstallmentsView();
+  renderDashboard();
+  renderPartiesAndCOA();
+  renderVoucherLog();
+}
+
+/* Boot */
+document.getElementById('vDate').value = new Date().toISOString().slice(0,10);
+document.getElementById('ipStart').value = new Date().toISOString().slice(0,10);
+nextVoucherNo();
+initCombos();
+renderAllViews();
 </script>
 </body>
 </html>
