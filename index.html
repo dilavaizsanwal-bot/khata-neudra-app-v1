@@ -309,7 +309,11 @@
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <img src="logo.jpg" alt="Logo" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex';" />
+        <img
+          src="logo.jpg"
+          alt="Logo"
+          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><rect width='80' height='80' rx='16' fill='#0b2545'/><circle cx='40' cy='40' r='26' fill='#10b981' opacity='0.22'/><text x='40' y='47' text-anchor='middle' font-family='Arial,sans-serif' font-size='24' font-weight='bold' fill='#ffffff'>AT</text></svg>`);"
+        />
         <div class="logo-fallback" id="logoFallback">AT</div>
         <div>
           <h1>M. Abbas Talib Expense</h1>
@@ -622,6 +626,39 @@
 
     let state = loadLocalState();
     let currentReportHead = 'all';
+
+    function repairJsonText(rawText) {
+      let text = String(rawText || '').replace(/^\uFEFF/, '').trim();
+      text = text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+      text = text.replace(/,\s*([\]}])/g, '$1');
+      text = text.replace(/,\s*,+/g, ',');
+      return text;
+    }
+
+    function safeParseImportedJson(rawText) {
+      try {
+        return JSON.parse(rawText);
+      } catch (_) {
+        return JSON.parse(repairJsonText(rawText));
+      }
+    }
+
+    function autoMapNeudraCoa(data, coaList = []) {
+      if (!data || !Array.isArray(data.neudra)) return data;
+      const codes = new Set((coaList || []).map(c => String(c.code || c.coaCode || '').trim()));
+      const incomeCode = codes.has('50-01-000') ? '50-01-000' : (codes.has('50-01') ? '50-01' : '99-99-999');
+      const expenseCode = codes.has('50-20-000') ? '50-20-000' : (codes.has('50-20') ? '50-20' : '99-99-999');
+
+      data.neudra = data.neudra.map(entry => {
+        const existing = String(entry.coaCode || entry.accountCode || '').trim();
+        if (existing && existing !== '99-99-999') return { ...entry, coaCode: existing };
+        const received = Number(entry.received ?? entry.inflow ?? 0);
+        const paid = Number(entry.paid ?? entry.outflow ?? 0);
+        const mapped = received > 0 ? incomeCode : (paid > 0 ? expenseCode : '99-99-999');
+        return { ...entry, coaCode: mapped };
+      });
+      return data;
+    }
 
     function loadLocalState() {
       try {
@@ -1210,10 +1247,10 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const cleanText = String(reader.result || '').replace(/^\uFEFF/, '').trim();
-          const parsed = JSON.parse(cleanText);
-          const payload = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-          const nextCOA = normalizeCOA(payload.coa || payload.accounts || [], state.coa || DEFAULT_COA);
+          const parsed = safeParseImportedJson(reader.result);
+          const rawPayload = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          const nextCOA = normalizeCOA(rawPayload.coa || rawPayload.accounts || [], state.coa || DEFAULT_COA);
+          const payload = autoMapNeudraCoa({ ...rawPayload }, nextCOA);
           const rawVouchers = payload.vouchers || payload.voucherLog || [];
           const { mapped, needsSuspense, suspenseCode } = mapVouchersToCOA(rawVouchers, nextCOA);
 
