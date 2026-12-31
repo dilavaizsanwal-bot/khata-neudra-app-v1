@@ -35,9 +35,10 @@
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink); }
     .btn-warn { background: #fef3c7; color: #92400e; }
+    .btn-danger { background: #ffe4e6; color: #9f1239; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .card-title { margin: 0; font-size: 15px; font-weight: 700; }
@@ -47,7 +48,7 @@
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
     input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
     th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155; }
     .urdu-box { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", sans-serif; line-height: 1.9; margin-top: 10px; }
@@ -80,7 +81,7 @@
       </div>
       <nav class="nav">
         <button type="button" class="active" data-tab="dash" onclick="switchTab('dash', this)">Overview & Graphs</button>
-        <button type="button" class="active-tab" data-tab="voucher" onclick="switchTab('voucher', this)">Quick Voucher (4-Step)</button>
+        <button type="button" data-tab="voucher" onclick="switchTab('voucher', this)">Quick Voucher (Multi-Line)</button>
         <button type="button" data-tab="parties" onclick="switchTab('parties', this)">Parties & Vendors</button>
         <button type="button" data-tab="coa" onclick="switchTab('coa', this)">Chart of Accounts</button>
         <button type="button" data-tab="ledger" onclick="switchTab('ledger', this)">Vouchers & Audit</button>
@@ -129,15 +130,19 @@
         </div>
       </section>
 
-      <!-- VOUCHER -->
+      <!-- VOUCHER (WITH DATE + MULTI-LINE) -->
       <section id="tab-voucher" class="hidden">
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title">Voucher Entry (Neudra / Events / Construction / 7 Heads)</h3>
+            <h3 class="card-title">Voucher Entry (Date + Event + Vendor + Multi-Line Batch)</h3>
             <span class="badge">Dr = Cr Enforced</span>
           </div>
 
           <div class="grid-form">
+            <div>
+              <label>Voucher Date</label>
+              <input id="vDate" type="date" />
+            </div>
             <div>
               <label>1. What Happened? (Main Head)</label>
               <select id="vSector" onchange="onSectorChange()">
@@ -152,17 +157,14 @@
                 <option value="card">Credit Card Spend / Bill Payment</option>
               </select>
             </div>
-
             <div>
-              <label>2. Event (Optional / Wedding / Function)</label>
+              <label>2. Event (Wedding / Function / Site)</label>
               <select id="vEvent"></select>
             </div>
-
             <div>
               <label>3. Party / Vendor (Code, Name, Parentage, Address)</label>
               <select id="vParty"></select>
             </div>
-
             <div>
               <label>4. Settlement Mode</label>
               <select id="vMode">
@@ -227,12 +229,25 @@
           <div class="grid-form" style="margin-top:14px;">
             <div><label>New Event (Optional Quick Add)</label><input id="vNewEvent" placeholder="e.g. Wedding Nazia Abbas" /></div>
             <div><label>Description</label><input id="vDesc" placeholder="Short note" /></div>
-            <div><label>Linked 9-Digit COA Code</label><select id="vCOA"></select></div>
+            <div><label>Linked COA Code</label><select id="vCOA"></select></div>
           </div>
 
-          <div style="margin-top:16px; display:flex; align-items:center; gap:12px;">
-            <button type="button" class="btn btn-primary" onclick="saveVoucher()">Post Balanced Voucher</button>
+          <div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <button type="button" class="btn btn-ghost" onclick="addDraftLine()">+ Add Line to Voucher (Multi-Entry)</button>
+            <button type="button" class="btn btn-primary" onclick="postDraftOrSingle()">Post Voucher(s)</button>
             <span id="vStatus" style="font-size:13px;"></span>
+          </div>
+
+          <!-- MULTI-LINE DRAFT BASKET -->
+          <div id="draftBox" class="sub-panel hidden">
+            <div class="card-head">
+              <h4 style="margin:0;">Pending Voucher Lines (Same Vendor / Event / Date Batch)</h4>
+              <button type="button" class="btn btn-danger" onclick="clearDraftLines()">Clear Lines</button>
+            </div>
+            <table>
+              <thead><tr><th>Date</th><th>Event</th><th>Vendor</th><th>Head</th><th>Item / Detail</th><th>Amount</th><th>Remove</th></tr></thead>
+              <tbody id="draftBody"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -301,7 +316,7 @@
   </div>
 
   <script>
-    var STORAGE_KEY = "khata_book_pro_ltr_v3";
+    var STORAGE_KEY = "khata_book_pro_ltr_v4";
     var PIN_KEY = "khata_book_pro_ltr_pin";
 
     var MAIN_HEADS = [
@@ -331,6 +346,7 @@
       { code: "601001001", title: "Daily Expense", mod: "daily" }
     ];
 
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
     function seedState() {
       return {
         coa: DEFAULT_COA.slice(),
@@ -341,6 +357,7 @@
     }
 
     var state = loadState();
+    var draftLines = [];
     var urduReportVisible = false;
 
     function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
@@ -349,8 +366,7 @@
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return seedState();
-        var d = JSON.parse(raw);
-        return normalizeImported(d);
+        return normalizeImported(JSON.parse(raw));
       } catch (e) { return seedState(); }
     }
 
@@ -359,7 +375,6 @@
       var coa = Array.isArray(d.coa) && d.coa.length ? d.coa.map(function (c) {
         return { code: c.code || "99-99-999", title: c.title || c.name || "Account", mod: c.mod || c.head || "general" };
       }) : base.coa;
-
       var parties = Array.isArray(d.parties) && d.parties.length ? d.parties.slice() : base.parties.slice();
       var events = Array.isArray(d.events) && d.events.length ? d.events.slice() : base.events.slice();
       var pIndex = {};
@@ -371,44 +386,31 @@
         var sector = v.sector || (v.mod === "construction" ? "construction" : (isIn ? "neudra_in" : "neudra_out"));
         var ev = v.event || v.ev || "General Event";
         if (events.indexOf(ev) === -1) events.push(ev);
-
         var pName = v.partyName || v.pa || "General / Self";
         var pFather = v.father || "—";
         var pAddr = v.address || "—";
         var pCode = v.partyCode || v.pcode || ("901" + String(100000 + idx));
         var key = pName + "|" + pFather;
-        if (!pIndex[key]) {
-          pIndex[key] = true;
-          parties.push({ code: pCode, name: pName, father: pFather, address: pAddr });
-        }
-
+        if (!pIndex[key]) { pIndex[key] = true; parties.push({ code: pCode, name: pName, father: pFather, address: pAddr }); }
         return {
-          id: v.id || ("V-" + idx),
-          date: v.date || new Date().toLocaleDateString("en-CA"),
-          sector: sector,
-          event: ev,
-          partyCode: pCode,
-          mode: v.mode || (v.ki === "Cash" ? "cash" : "bank"),
+          id: v.id || ("V-" + idx), date: v.date || todayISO(), sector: sector, event: ev,
+          partyCode: pCode, mode: v.mode || (v.ki === "Cash" ? "cash" : "bank"),
           itemLabel: v.itemLabel || v.no || sector,
           coaCode: v.coaCode || (sector === "construction" ? "30-10-003" : (isIn ? "50-01-000" : "50-20-000")),
           desc: v.desc || v.meta || "",
           debitCode: v.debitCode || (isIn ? "101001001" : "50-20-000"),
           creditCode: v.creditCode || (isIn ? "50-01-000" : "101001001"),
-          amount: amt,
-          inflow: isIn ? amt : 0,
-          outflow: isIn ? 0 : amt
+          amount: amt, inflow: isIn ? amt : 0, outflow: isIn ? 0 : amt
         };
       }) : [];
-
       return { coa: coa, events: events, parties: parties, vouchers: vouchers };
     }
 
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function unlockApp() {
       var pin = localStorage.getItem(PIN_KEY) || "1234";
-      if (document.getElementById("pinInput").value.trim() === pin) {
-        document.getElementById("lockScreen").classList.add("hidden"); render();
-      } else { document.getElementById("pinMsg").textContent = "Invalid PIN (default: 1234)"; }
+      if (document.getElementById("pinInput").value.trim() === pin) { document.getElementById("lockScreen").classList.add("hidden"); render(); }
+      else { document.getElementById("pinMsg").textContent = "Invalid PIN (default: 1234)"; }
     }
     function lockApp() { document.getElementById("lockScreen").classList.remove("hidden"); }
 
@@ -428,7 +430,6 @@
       document.getElementById("neudraPanel").classList.toggle("hidden", !isNeudra);
       document.getElementById("constructionPanel").classList.toggle("hidden", !isConst);
       document.getElementById("generalAmountPanel").classList.toggle("hidden", isNeudra || isConst);
-
       var map = {
         neudra_in: "50-01-000", neudra_out: "50-20-000", construction: "30-10-003",
         income: "401001001", daily: "601001001", installment: "30-10-003",
@@ -449,7 +450,8 @@
       document.getElementById("nRemarksWrap").classList.toggle("hidden", amtItems.indexOf(item) !== -1);
     }
 
-    function saveVoucher() {
+    function buildVoucherFromForm() {
+      var date = document.getElementById("vDate").value || todayISO();
       var sector = document.getElementById("vSector").value;
       var newEv = document.getElementById("vNewEvent").value.trim();
       var ev = newEv || document.getElementById("vEvent").value || "General Event";
@@ -459,7 +461,6 @@
       var mode = document.getElementById("vMode").value;
       var coaCode = document.getElementById("vCOA").value;
       var desc = document.getElementById("vDesc").value.trim();
-      var status = document.getElementById("vStatus");
 
       var amount = 0, itemLabel = sector;
       if (sector === "neudra_in" || sector === "neudra_out") {
@@ -480,11 +481,7 @@
         amount = num(document.getElementById("vAmount").value);
       }
 
-      if (amount <= 0 && itemLabel === sector) {
-        status.textContent = "Please enter amount or item details.";
-        status.className = "err";
-        return;
-      }
+      if (amount <= 0 && itemLabel === sector) return null;
 
       var cashBank = mode === "bank" ? "101002001" : "101001001";
       var isIn = (sector === "income" || sector === "neudra_in");
@@ -492,35 +489,80 @@
       var creditCode = isIn ? coaCode : (mode === "card" ? "201001001" : cashBank);
       if (sector === "card" && mode === "bank") { debitCode = "201001001"; creditCode = "101002001"; }
 
-      state.vouchers.unshift({
-        id: "V-" + Date.now(),
-        date: new Date().toLocaleDateString("en-CA"),
-        sector: sector, event: ev, partyCode: partyCode, mode: mode,
+      return {
+        id: "V-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        date: date, sector: sector, event: ev, partyCode: partyCode, mode: mode,
         itemLabel: itemLabel, coaCode: coaCode, desc: desc || itemLabel,
         debitCode: debitCode, creditCode: creditCode,
         amount: amount, inflow: isIn ? amount : 0, outflow: isIn ? 0 : amount
-      });
+      };
+    }
 
+    function addDraftLine() {
+      var v = buildVoucherFromForm();
+      var status = document.getElementById("vStatus");
+      if (!v) { status.textContent = "Enter amount or item details first."; status.className = "err"; return; }
+      draftLines.push(v);
+      document.getElementById("nAmount").value = "";
+      document.getElementById("cAmount").value = "";
+      document.getElementById("vAmount").value = "";
+      document.getElementById("nQty").value = "";
+      document.getElementById("nDetail").value = "";
+      document.getElementById("nRemarks").value = "";
+      status.textContent = "Line added to batch (" + draftLines.length + " lines).";
+      status.className = "ok";
+      renderDraft();
+    }
+
+    function removeDraftLine(idx) { draftLines.splice(idx, 1); renderDraft(); }
+    function clearDraftLines() { draftLines = []; renderDraft(); }
+
+    function renderDraft() {
+      var box = document.getElementById("draftBox");
+      box.classList.toggle("hidden", draftLines.length === 0);
+      var pMap = {};
+      state.parties.forEach(function (p) { pMap[p.code] = p.name; });
+      document.getElementById("draftBody").innerHTML = draftLines.map(function (v, i) {
+        return '<tr><td>' + v.date + '</td><td>' + v.event + '</td><td>' + (pMap[v.partyCode] || v.partyCode) + '</td>' +
+               '<td>' + v.sector + '</td><td>' + v.itemLabel + '</td><td>' + num(v.amount).toLocaleString() + '</td>' +
+               '<td><button type="button" class="btn btn-danger" onclick="removeDraftLine(' + i + ')">X</button></td></tr>';
+      }).join("");
+    }
+
+    function postDraftOrSingle() {
+      var status = document.getElementById("vStatus");
+      if (draftLines.length > 0) {
+        var extra = buildVoucherFromForm();
+        if (extra) draftLines.push(extra);
+        state.vouchers = draftLines.concat(state.vouchers);
+        var count = draftLines.length;
+        draftLines = [];
+        saveState();
+        renderDraft();
+        render();
+        status.textContent = count + " voucher lines posted & balanced.";
+        status.className = "ok";
+        return;
+      }
+      var v = buildVoucherFromForm();
+      if (!v) { status.textContent = "Please enter amount or item details."; status.className = "err"; return; }
+      state.vouchers.unshift(v);
       saveState();
       document.getElementById("vNewEvent").value = "";
       document.getElementById("vDesc").value = "";
       document.getElementById("nAmount").value = "";
       document.getElementById("cAmount").value = "";
       document.getElementById("vAmount").value = "";
+      render();
       status.textContent = "Posted & balanced (Dr = Cr).";
       status.className = "ok";
-      render();
     }
 
     function addParty() {
       var name = document.getElementById("pName").value.trim();
       if (!name) return;
       var code = (document.getElementById("pCode").value.trim() || String(901000000 + state.parties.length + 1)).slice(0, 9);
-      state.parties.push({
-        code: code, name: name,
-        father: document.getElementById("pFather").value.trim() || "—",
-        address: document.getElementById("pAddress").value.trim() || "—"
-      });
+      state.parties.push({ code: code, name: name, father: document.getElementById("pFather").value.trim() || "—", address: document.getElementById("pAddress").value.trim() || "—" });
       saveState();
       ["pCode", "pName", "pFather", "pAddress"].forEach(function (id) { document.getElementById(id).value = ""; });
       render();
@@ -582,16 +624,11 @@
     }
 
     function render() {
+      if (!document.getElementById("vDate").value) document.getElementById("vDate").value = todayISO();
       var prevCOA = document.getElementById("vCOA").value;
-      document.getElementById("vEvent").innerHTML = state.events.map(function (ev) {
-        return '<option value="' + ev + '">' + ev + '</option>';
-      }).join("");
-      document.getElementById("vParty").innerHTML = state.parties.map(function (p) {
-        return '<option value="' + p.code + '">' + p.code + ' • ' + p.name + ' (' + p.father + ')</option>';
-      }).join("");
-      document.getElementById("vCOA").innerHTML = state.coa.map(function (c) {
-        return '<option value="' + c.code + '">' + c.code + ' • ' + c.title + '</option>';
-      }).join("");
+      document.getElementById("vEvent").innerHTML = state.events.map(function (ev) { return '<option value="' + ev + '">' + ev + '</option>'; }).join("");
+      document.getElementById("vParty").innerHTML = state.parties.map(function (p) { return '<option value="' + p.code + '">' + p.code + ' • ' + p.name + ' (' + p.father + ')</option>'; }).join("");
+      document.getElementById("vCOA").innerHTML = state.coa.map(function (c) { return '<option value="' + c.code + '">' + c.code + ' • ' + c.title + '</option>'; }).join("");
       if (prevCOA) document.getElementById("vCOA").value = prevCOA; else onSectorChange();
 
       var totalIn = state.vouchers.reduce(function (s, v) { return s + num(v.inflow); }, 0);
