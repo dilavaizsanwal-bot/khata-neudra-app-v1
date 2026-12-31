@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khata Book Suite — V24 Pakistan • V25.0 Core</title>
+  <title>Khata Book Suite — V25.1 Reports Core</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='28' text-anchor='middle' fill='%23ffffff'>KB</text></svg>" />
   <style>
     :root {
@@ -141,6 +141,7 @@
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 16px;
+      overflow-x: auto;
     }
     .card-head {
       display: flex;
@@ -154,7 +155,7 @@
     .tab-panel.active { display: block; }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -179,9 +180,45 @@
     }
     .btn.primary { background: var(--green); }
     .btn.secondary { background: #e2e8f0; color: var(--text); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+    .report-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .r-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .r-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .report-header {
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .report-header h4 { margin: 0; font-size: 16px; color: var(--navy); }
+    .report-header span { font-size: 12px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 680px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.grand-total td { background: #e2e8f0; font-weight: 800; color: var(--navy); border-top: 2px solid var(--navy); }
+    .badge-role {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      margin-left: 4px;
+    }
+    .badge-role.mirror { background: #fef3c7; color: #92400e; }
     .toast {
       position: fixed;
       right: 18px;
@@ -198,6 +235,14 @@
       pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      .sidebar, .topbar, .overview, .kpi-grid, .no-print, .toast { display: none !important; }
+      body { background: #fff; display: block; }
+      .main { padding: 0; }
+      .card { border: 0; padding: 0; }
+      table { font-size: 11px; min-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -205,12 +250,16 @@
     <div>
       <div class="brand">
         <h1>KHATA BOOK</h1>
-        <p>V24 Pakistan • V25.0 Core</p>
+        <p>V24 Pakistan • V25.1 Reports Core</p>
       </div>
       <div class="nav-list" id="navList">
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
           <span>Dashboard &amp; Trial Balance</span>
           <span class="tab-count" id="cnt-dashboard">0</span>
+        </button>
+        <button class="nav-btn" data-tab="reports" onclick="switchTab('reports', this)">
+          <span>Reports &amp; Statements</span>
+          <span class="tab-count" id="cnt-reports">0</span>
         </button>
         <button class="nav-btn" data-tab="voucher" onclick="switchTab('voucher', this)">
           <span>Voucher Entry (Enter-Flow)</span>
@@ -270,7 +319,10 @@
         <h3>Business Overview</h3>
         <p>KHATA BOOK • FINANCIAL CONTROL CENTER (PKR)</p>
       </div>
-      <button class="btn primary" onclick="switchTab('voucher')">+ Quick Voucher Entry</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn secondary" onclick="switchTab('reports')">Open PDF-Style Reports</button>
+        <button class="btn primary" onclick="switchTab('voucher')">+ Quick Voucher Entry</button>
+      </div>
     </div>
 
     <div class="kpi-grid">
@@ -287,8 +339,67 @@
       <div class="card">
         <div class="card-head"><strong>Trial Balance Summary (COA)</strong></div>
         <table>
-          <thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th>Balance (PKR)</th></tr></thead>
+          <thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th class="num">Net Balance (PKR)</th></tr></thead>
           <tbody id="trialBalanceBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORTS & STATEMENTS (PDF SPECIMEN PATTERN) -->
+    <section class="tab-panel" id="panel-reports">
+      <div class="card">
+        <div class="no-print">
+          <div class="card-head">
+            <strong>Ledger Reports (PDF Specimen Format)</strong>
+            <button class="btn" onclick="window.print()">Print Report</button>
+          </div>
+          <div class="report-pills" id="reportPills">
+            <button class="r-pill active" data-head="all" onclick="setReportHead('all', this)">Complete Combined Ledger</button>
+            <button class="r-pill" data-head="loan" onclick="setReportHead('loan', this)">Udhar / Loan Ledger</button>
+            <button class="r-pill" data-head="installment" onclick="setReportHead('installment', this)">Installments &amp; BC Plans</button>
+            <button class="r-pill" data-head="construction" onclick="setReportHead('construction', this)">Construction / Const Payment</button>
+            <button class="r-pill" data-head="gv" onclick="setReportHead('gv', this)">General Vouchers (GV)</button>
+            <button class="r-pill" data-head="journal" onclick="setReportHead('journal', this)">Journal Vouchers (Audit / Mirror)</button>
+          </div>
+          <div class="form-grid">
+            <label class="fld">Search (Party / Ref / Account / Remarks)
+              <input type="text" id="repSearch" placeholder="مثلاً: Peer Asif Raza, CV-0002, Battery" oninput="renderReports()" />
+            </label>
+            <label class="fld">From Date <input type="date" id="repFrom" onchange="renderReports()" /></label>
+            <label class="fld">To Date <input type="date" id="repTo" onchange="renderReports()" /></label>
+            <label class="fld" style="justify-content:center;">
+              <span>
+                <input type="checkbox" id="repIncludeMirror" onchange="renderReports()" />
+                Include Mirror JV in Totals
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="report-header">
+          <div>
+            <h4 id="repTitle">Complete Combined Income &amp; Expense Ledger</h4>
+            <span id="repSub">Khata Ledger • Muhammad Abbas Talib (Neudrajaat excluded from report presets until specimen finalized)</span>
+          </div>
+          <span id="repMeta"></span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Voucher / Ref</th>
+              <th>Folder</th>
+              <th>Account</th>
+              <th>Vendor / Party</th>
+              <th>Mode</th>
+              <th class="num">Inflow (+)</th>
+              <th class="num">Outflow (-)</th>
+              <th class="num">Balance</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
         </table>
       </div>
     </section>
@@ -299,16 +410,19 @@
         <div class="card-head"><strong>Voucher Entry</strong><span id="voucherNoLabel">V-001</span></div>
         <div class="form-grid">
           <label class="fld">Voucher Date <input type="date" id="vDate" /></label>
-          <label class="fld">Mode
+          <label class="fld">Mode / Folder
             <select id="vType">
               <option value="income">Income / Receipt</option>
               <option value="expense">Expense / Payment</option>
               <option value="neudra">Neudrajaat</option>
               <option value="loan">Udhar / Loan</option>
               <option value="installment">Installment</option>
+              <option value="construction">Construction Payment</option>
             </select>
           </label>
           <label class="fld">COA Account <select id="vAccount"></select></label>
+          <label class="fld">Vendor / Party <input type="text" id="vParty" placeholder="Party name" /></label>
+          <label class="fld">Ref / PO / CV No <input type="text" id="vRef" placeholder="مثلاً: CV-0002 / PO-301" /></label>
           <label class="fld">Amount (PKR) <input type="number" id="vAmount" min="0" step="any" placeholder="0" /></label>
           <label class="fld">Narration / Details <input type="text" id="vNote" placeholder="نقد / کپڑا / سوٹ / مٹھائی" /></label>
         </div>
@@ -316,12 +430,12 @@
       </div>
     </section>
 
-    <!-- NEUDRA -->
+    <!-- NEUDRA (Kept simple until new specimen is shared) -->
     <section class="tab-panel" id="panel-neudra">
       <div class="card">
-        <div class="card-head"><strong>Neudrajaat (Event Ledger)</strong></div>
+        <div class="card-head"><strong>Neudrajaat (Event Ledger)</strong><span style="font-size:12px;color:#64748b;">آپ کے نئے اسپیسیمن کے بعد اس کی رپورٹ سیٹ کی جائے گی</span></div>
         <table>
-          <thead><tr><th>Date</th><th>Account</th><th>Details</th><th>Amount</th></tr></thead>
+          <thead><tr><th>Date</th><th>Ref</th><th>Account</th><th>Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th>Remarks</th></tr></thead>
           <tbody id="neudraBody"></tbody>
         </table>
       </div>
@@ -330,9 +444,12 @@
     <!-- LOANS -->
     <section class="tab-panel" id="panel-loans">
       <div class="card">
-        <div class="card-head"><strong>Udhar / Loan Ledger</strong></div>
+        <div class="card-head">
+          <strong>Udhar / Loan Ledger</strong>
+          <button class="btn secondary" onclick="openHeadReport('loan')">Open Printable Report</button>
+        </div>
         <table>
-          <thead><tr><th>Date</th><th>Account</th><th>Details</th><th>Amount</th></tr></thead>
+          <thead><tr><th>Date</th><th>Voucher / Ref</th><th>Account</th><th>Vendor / Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th class="num">Balance</th><th>Remarks</th></tr></thead>
           <tbody id="loansBody"></tbody>
         </table>
       </div>
@@ -341,15 +458,19 @@
     <!-- INSTALLMENTS -->
     <section class="tab-panel" id="panel-installments">
       <div class="card">
-        <div class="card-head"><strong>Installments &amp; BC Plans</strong></div>
-        <div class="form-grid">
+        <div class="card-head">
+          <strong>Installments &amp; BC Plans</strong>
+          <button class="btn secondary" onclick="openHeadReport('installment')">Open Printable Report</button>
+        </div>
+        <div class="form-grid no-print">
           <label class="fld">Start Date <input type="date" id="ipStart" /></label>
-          <label class="fld">Plan / Party <input type="text" id="ipName" placeholder="Instalment Plan" /></label>
+          <label class="fld">Plan / Item <input type="text" id="ipName" placeholder="Battery 17 Plate" /></label>
+          <label class="fld">Vendor / Party <input type="text" id="ipVendor" placeholder="Makkah Electronic Pattoki" /></label>
           <label class="fld">Monthly Amount <input type="number" id="ipAmount" placeholder="0" /></label>
         </div>
-        <button class="btn" onclick="addInstallment()">Add Plan</button>
+        <button class="btn no-print" onclick="addInstallment()">Add Plan</button>
         <table style="margin-top:12px">
-          <thead><tr><th>Start</th><th>Plan</th><th>Amount</th></tr></thead>
+          <thead><tr><th>Date</th><th>Ref / Qist</th><th>Plan / Account</th><th>Vendor</th><th class="num">Amount</th></tr></thead>
           <tbody id="installmentsBody"></tbody>
         </table>
       </div>
@@ -360,7 +481,7 @@
       <div class="card">
         <div class="card-head"><strong>Parties, Vendors &amp; Items</strong></div>
         <table>
-          <thead><tr><th>Code</th><th>Name</th><th>Category</th><th>Normal Side</th></tr></thead>
+          <thead><tr><th>Party ID / Code</th><th>Name</th><th>Role / Category</th><th>Phone</th><th>Address</th></tr></thead>
           <tbody id="partiesBody"></tbody>
         </table>
       </div>
@@ -380,9 +501,24 @@
     <!-- VOUCHERS LOG -->
     <section class="tab-panel" id="panel-vouchers">
       <div class="card">
-        <div class="card-head"><strong>Vouchers &amp; Print Log</strong></div>
+        <div class="card-head">
+          <strong>Vouchers &amp; Print Log</strong>
+          <button class="btn secondary" onclick="openHeadReport('all')">Open Full Report</button>
+        </div>
         <table>
-          <thead><tr><th>No</th><th>Date</th><th>Type</th><th>COA Code</th><th>Details</th><th>Amount</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Voucher / Ref</th>
+              <th>Date</th>
+              <th>Folder</th>
+              <th>Account</th>
+              <th>Vendor / Party</th>
+              <th>Mode</th>
+              <th class="num">Inflow (+)</th>
+              <th class="num">Outflow (-)</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
           <tbody id="vouchersBody"></tbody>
         </table>
       </div>
@@ -403,7 +539,8 @@
       { code: '01-01-01-004', name: 'EasyPaisa', category: 'Cash & Bank', normalSide: 'Debit' },
       { code: '30-10-000', name: 'Expense Against Installment', category: 'Installment Expense', normalSide: 'Debit' },
       { code: '50-01-000', name: 'Neudrajaat Income', category: 'Neudrajaat Income', normalSide: 'Credit' },
-      { code: '50-20-000', name: 'Neudrajaat Expense', category: 'Neudrajaat Expense', normalSide: 'Debit' }
+      { code: '50-20-000', name: 'Neudrajaat Expense', category: 'Neudrajaat Expense', normalSide: 'Debit' },
+      { code: '99-99-999', name: 'Unmapped / Suspense Account', category: 'Suspense', normalSide: 'Debit' }
     ];
 
     const DEFAULT_STATE = {
@@ -416,6 +553,7 @@
     };
 
     let state = loadLocalState();
+    let currentReportHead = 'all';
 
     function loadLocalState() {
       try {
@@ -442,6 +580,10 @@
       el.classList.add('show');
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
     }
 
     function inferAccountMeta(code = '', name = '') {
@@ -494,15 +636,53 @@
       return Array.from(merged.values());
     }
 
+    function normVoucher(v = {}) {
+      const code = String(v.coaCode || v.accountCode || v.code || '').trim();
+      const oldCode = String(v.oldAccountCode || '').trim();
+      const folder = String(v.folder || v.type || '').trim();
+      const t = String(v.type || '').toLowerCase();
+      const amt = Number(v.amount || 0);
+      let inflow = v.inflow !== undefined ? Number(v.inflow || 0) : 0;
+      let outflow = v.outflow !== undefined ? Number(v.outflow || 0) : 0;
+      if (inflow === 0 && outflow === 0 && amt > 0) {
+        if (t === 'income' || folder.toUpperCase() === 'NDI') inflow = amt;
+        else outflow = amt;
+      }
+      const role = String(v.postingRole || 'primary').trim();
+      return {
+        voucherNo: v.voucherNo || v.no || '',
+        sourceRef: v.sourceRef || '',
+        date: v.date || '',
+        folder: folder || t,
+        type: t,
+        accountCode: code || '99-99-999',
+        oldAccountCode: oldCode,
+        partyName: v.partyName || v.vendor || '',
+        mode: v.mode || 'Cash',
+        inflow,
+        outflow,
+        amount: amt || inflow || outflow,
+        postingRole: role,
+        narration: v.narration || v.note || v.remarks || ''
+      };
+    }
+
+    function getAccountLabel(v) {
+      const acc = (state.coa || []).find(a => String(a.code || '').trim() === v.accountCode);
+      const namePart = acc ? ` — ${acc.name}` : '';
+      const oldPart = v.oldAccountCode && v.oldAccountCode !== v.accountCode ? `<br><small style="color:#64748b">Old: ${v.oldAccountCode}</small>` : '';
+      return `${v.accountCode}${namePart}${oldPart}`;
+    }
+
     function mapVouchersToCOA(vouchers = [], coaList = []) {
       const validCodes = new Set((coaList || []).map(a => String(a.code || '').trim()));
       const suspenseCode = '99-99-999';
       let needsSuspense = false;
-      const mapped = (vouchers || []).map(v => {
-        const code = String(v.accountCode || v.coaCode || v.code || '').trim();
-        if (validCodes.has(code)) return { ...v, accountCode: code };
+      const mapped = (vouchers || []).map(raw => {
+        const v = normVoucher(raw);
+        if (validCodes.has(v.accountCode)) return v;
         needsSuspense = true;
-        return { ...v, accountCode: suspenseCode, unmappedAccountCode: code || 'MISSING' };
+        return { ...v, oldAccountCode: v.oldAccountCode || v.accountCode, accountCode: suspenseCode };
       });
       return { mapped, needsSuspense, suspenseCode };
     }
@@ -519,6 +699,109 @@
         const label = targetBtn.querySelector('span')?.textContent;
         if (label) document.getElementById('pageTitle').textContent = label;
       }
+      if (tab === 'reports') renderReports();
+    }
+
+    function openHeadReport(head) {
+      switchTab('reports');
+      const pill = document.querySelector(`.r-pill[data-head="${head}"]`);
+      setReportHead(head, pill);
+    }
+
+    function setReportHead(head, btnEl) {
+      currentReportHead = head;
+      document.querySelectorAll('.r-pill').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderReports();
+    }
+
+    function filterByHead(v, head) {
+      const f = (v.folder || '').toLowerCase();
+      const t = (v.type || '').toLowerCase();
+      if (head === 'all') {
+        // Keep all vouchers except mirror_jv only affects totals via checkbox
+        return true;
+      }
+      if (head === 'loan') return f.includes('loan') || t === 'loan';
+      if (head === 'installment') return f.includes('inst') || f.includes('bc') || t === 'installment';
+      if (head === 'construction') return f.includes('const') || t === 'construction';
+      if (head === 'gv') return f === 'gv' || t === 'asset_note' || t === 'expense' || t === 'income';
+      if (head === 'journal') return f.includes('journal') || t === 'journal' || v.postingRole === 'mirror_jv';
+      return true;
+    }
+
+    function renderReports() {
+      const headTitles = {
+        all: 'Complete Combined Income & Expense Ledger',
+        loan: 'Udhar / Loan Ledger Report',
+        installment: 'Installments & BC Plans Report',
+        construction: 'Construction & Const Payment Report',
+        gv: 'General Vouchers (GV) Report',
+        journal: 'Journal Vouchers (Mirror / Audit) Report'
+      };
+      document.getElementById('repTitle').textContent = headTitles[currentReportHead] || headTitles.all;
+
+      const q = (document.getElementById('repSearch')?.value || '').trim().toLowerCase();
+      const from = document.getElementById('repFrom')?.value || '';
+      const to = document.getElementById('repTo')?.value || '';
+      const includeMirror = document.getElementById('repIncludeMirror')?.checked || currentReportHead === 'journal';
+
+      const rows = (state.vouchers || [])
+        .map(normVoucher)
+        .filter(v => filterByHead(v, currentReportHead))
+        .filter(v => !from || (v.date && v.date >= from))
+        .filter(v => !to || (v.date && v.date <= to))
+        .filter(v => {
+          if (!q) return true;
+          const hay = `${v.voucherNo} ${v.sourceRef} ${v.folder} ${v.accountCode} ${v.oldAccountCode} ${v.partyName} ${v.mode} ${v.narration}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      let balance = 0;
+      let totalIn = 0;
+      let totalOut = 0;
+
+      const bodyHtml = rows.map(v => {
+        const isMirror = v.postingRole === 'mirror_jv';
+        if (!isMirror || includeMirror) {
+          totalIn += v.inflow;
+          totalOut += v.outflow;
+          balance += (v.inflow - v.outflow);
+        }
+        const refHtml = `${v.voucherNo || '-'}${v.sourceRef ? `<br><small style="color:#64748b">${v.sourceRef}</small>` : ''}`;
+        const roleBadge = isMirror ? `<span class="badge-role mirror">mirror_jv</span>` : '';
+        return `
+          <tr>
+            <td style="white-space:nowrap">${v.date || ''}</td>
+            <td>${refHtml}</td>
+            <td>${v.folder || ''}${roleBadge}</td>
+            <td>${getAccountLabel(v)}</td>
+            <td>${v.partyName || ''}</td>
+            <td>${v.mode || ''}</td>
+            <td class="num">${v.inflow ? fmt(v.inflow) : ''}</td>
+            <td class="num">${v.outflow ? fmt(v.outflow) : ''}</td>
+            <td class="num">${(!isMirror || includeMirror) ? fmt(balance) : '<small style="color:#94a3b8">excl.</small>'}</td>
+            <td>${v.narration || ''}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const grandRow = `
+        <tr class="grand-total">
+          <td colspan="6">GRAND TOTAL (${rows.length} entries${includeMirror ? ', incl. Mirror JV' : ', Mirror JV excluded'})</td>
+          <td class="num">${fmt(totalIn)}</td>
+          <td class="num">${fmt(totalOut)}</td>
+          <td class="num">${fmt(totalIn - totalOut)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      document.getElementById('reportTableBody').innerHTML = rows.length
+        ? bodyHtml + grandRow
+        : `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">اس فلٹر کے تحت کوئی ریکارڈ نہیں ملا</td></tr>`;
+
+      document.getElementById('repMeta').textContent = `Rows: ${rows.length} | Printed: ${new Date().toLocaleDateString()}`;
     }
 
     function nextVoucherNo() {
@@ -535,19 +818,29 @@
     function addVoucher() {
       const amount = Number(document.getElementById('vAmount').value || 0);
       if (amount <= 0) return toast('رقم درج کریں');
+      const type = document.getElementById('vType').value;
       const v = {
-        no: document.getElementById('voucherNoLabel').textContent,
+        voucherNo: document.getElementById('voucherNoLabel').textContent,
+        sourceRef: document.getElementById('vRef').value.trim(),
         date: document.getElementById('vDate').value || new Date().toISOString().slice(0, 10),
-        type: document.getElementById('vType').value,
-        accountCode: document.getElementById('vAccount').value,
-        note: document.getElementById('vNote').value.trim(),
-        amount
+        folder: type,
+        type,
+        coaCode: document.getElementById('vAccount').value,
+        partyName: document.getElementById('vParty').value.trim(),
+        mode: 'Cash',
+        inflow: type === 'income' ? amount : 0,
+        outflow: type === 'income' ? 0 : amount,
+        amount,
+        postingRole: 'primary',
+        narration: document.getElementById('vNote').value.trim()
       };
       state.vouchers.push(v);
-      if (v.type === 'neudra') state.neudra.push(v);
-      if (v.type === 'loan') state.loans.push(v);
+      if (type === 'neudra') state.neudra.push(v);
+      if (type === 'loan') state.loans.push(v);
       document.getElementById('vAmount').value = '';
       document.getElementById('vNote').value = '';
+      document.getElementById('vParty').value = '';
+      document.getElementById('vRef').value = '';
       saveState();
       renderAllViews();
       toast('واؤچر محفوظ ہو گیا');
@@ -555,14 +848,17 @@
 
     function addInstallment() {
       const name = document.getElementById('ipName').value.trim();
+      const vendor = document.getElementById('ipVendor').value.trim();
       const amount = Number(document.getElementById('ipAmount').value || 0);
       if (!name || amount <= 0) return toast('پلان اور رقم درج کریں');
       state.installments.push({
-        start: document.getElementById('ipStart').value || new Date().toISOString().slice(0, 10),
+        scheduledDate: document.getElementById('ipStart').value || new Date().toISOString().slice(0, 10),
         name,
+        vendor,
         amount
       });
       document.getElementById('ipName').value = '';
+      document.getElementById('ipVendor').value = '';
       document.getElementById('ipAmount').value = '';
       saveState();
       renderAllViews();
@@ -576,6 +872,7 @@
       };
       const vCount = (state.vouchers || []).length;
       setCnt('cnt-dashboard', vCount);
+      setCnt('cnt-reports', vCount);
       setCnt('cnt-voucher', vCount);
       setCnt('cnt-neudra', (state.neudra || []).length);
       setCnt('cnt-loans', (state.loans || []).length);
@@ -587,13 +884,15 @@
 
     function renderAllViews() {
       state.coa = normalizeCOA(state.coa || [], DEFAULT_COA);
-      const vouchers = state.vouchers || [];
-      const income = vouchers.filter(v => v.type === 'income').reduce((s, v) => s + Number(v.amount || 0), 0);
-      const expense = vouchers.filter(v => v.type !== 'income').reduce((s, v) => s + Number(v.amount || 0), 0);
+      const vouchers = (state.vouchers || []).map(normVoucher);
+      const primaryVouchers = vouchers.filter(v => v.postingRole !== 'mirror_jv');
 
-      document.getElementById('kpiIncome').textContent = income.toLocaleString();
-      document.getElementById('kpiExpense').textContent = expense.toLocaleString();
-      document.getElementById('kpiNet').textContent = (income - expense).toLocaleString();
+      const income = primaryVouchers.reduce((s, v) => s + v.inflow, 0);
+      const expense = primaryVouchers.reduce((s, v) => s + v.outflow, 0);
+
+      document.getElementById('kpiIncome').textContent = fmt(income);
+      document.getElementById('kpiExpense').textContent = fmt(expense);
+      document.getElementById('kpiNet').textContent = fmt(income - expense);
       document.getElementById('kpiCount').textContent = String(vouchers.length);
 
       document.getElementById('coaBody').innerHTML = (state.coa || []).map(a =>
@@ -601,33 +900,51 @@
       ).join('');
 
       document.getElementById('trialBalanceBody').innerHTML = (state.coa || []).map(a => {
-        const bal = vouchers.filter(v => v.accountCode === a.code).reduce((s, v) => s + Number(v.amount || 0), 0);
-        return `<tr><td>${a.code}</td><td>${a.name}</td><td>${a.category || 'General Account'}</td><td>${a.normalSide || 'Debit'}</td><td>${bal.toLocaleString()}</td></tr>`;
+        const mine = primaryVouchers.filter(v => v.accountCode === a.code);
+        const inn = mine.reduce((s, v) => s + v.inflow, 0);
+        const out = mine.reduce((s, v) => s + v.outflow, 0);
+        if (mine.length === 0 && (state.coa || []).length > 30) return '';
+        return `<tr><td>${a.code}</td><td>${a.name}</td><td>${a.category || 'General Account'}</td><td>${a.normalSide || 'Debit'}</td><td class="num">${fmt(inn)}</td><td class="num">${fmt(out)}</td><td class="num">${fmt(inn - out)}</td></tr>`;
+      }).join('') || `<tr><td colspan="7" style="text-align:center;color:#64748b;">No postings yet</td></tr>`;
+
+      document.getElementById('vouchersBody').innerHTML = vouchers.map(v => `
+        <tr>
+          <td>${v.voucherNo || ''}${v.sourceRef ? `<br><small style="color:#64748b">${v.sourceRef}</small>` : ''}</td>
+          <td>${v.date || ''}</td>
+          <td>${v.folder || ''}${v.postingRole === 'mirror_jv' ? `<span class="badge-role mirror">mirror_jv</span>` : ''}</td>
+          <td>${getAccountLabel(v)}</td>
+          <td>${v.partyName || ''}</td>
+          <td>${v.mode || ''}</td>
+          <td class="num">${v.inflow ? fmt(v.inflow) : ''}</td>
+          <td class="num">${v.outflow ? fmt(v.outflow) : ''}</td>
+          <td>${v.narration || ''}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('neudraBody').innerHTML = (state.neudra || []).map(raw => {
+        const v = normVoucher(raw);
+        return `<tr><td>${v.date || ''}</td><td>${v.voucherNo || v.sourceRef || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td>${v.narration || ''}</td></tr>`;
       }).join('');
 
-      document.getElementById('vouchersBody').innerHTML = vouchers.map(v =>
-        `<tr><td>${v.no || ''}</td><td>${v.date || ''}</td><td>${v.type || ''}</td><td>${v.accountCode || ''}</td><td>${v.note || ''}</td><td>${Number(v.amount || 0).toLocaleString()}</td></tr>`
-      ).join('');
-
-      document.getElementById('neudraBody').innerHTML = (state.neudra || []).map(v =>
-        `<tr><td>${v.date || ''}</td><td>${v.accountCode || ''}</td><td>${v.note || ''}</td><td>${Number(v.amount || 0).toLocaleString()}</td></tr>`
-      ).join('');
-
-      document.getElementById('loansBody').innerHTML = (state.loans || []).map(v =>
-        `<tr><td>${v.date || ''}</td><td>${v.accountCode || ''}</td><td>${v.note || ''}</td><td>${Number(v.amount || 0).toLocaleString()}</td></tr>`
-      ).join('');
+      let loanBal = 0;
+      document.getElementById('loansBody').innerHTML = (state.loans || []).map(raw => {
+        const v = normVoucher(raw);
+        loanBal += (v.inflow - v.outflow);
+        return `<tr><td>${v.date || ''}</td><td>${v.voucherNo || ''}${v.sourceRef ? `<br><small style="color:#64748b">${v.sourceRef}</small>` : ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td class="num">${fmt(loanBal)}</td><td>${v.narration || ''}</td></tr>`;
+      }).join('');
 
       document.getElementById('installmentsBody').innerHTML = (state.installments || []).map(i =>
-        `<tr><td>${i.start || ''}</td><td>${i.name || ''}</td><td>${Number(i.amount || 0).toLocaleString()}</td></tr>`
+        `<tr><td>${i.scheduledDate || i.start || ''}</td><td>${i.sourceRef || i.qist || ''}</td><td>${i.name || ''}</td><td>${i.vendor || ''}</td><td class="num">${fmt(i.amount)}</td></tr>`
       ).join('');
 
       document.getElementById('partiesBody').innerHTML = (state.parties || []).map(p =>
-        `<tr><td>${p.code || ''}</td><td>${p.name || ''}</td><td>${p.category || 'Party'}</td><td>${p.normalSide || 'Debit'}</td></tr>`
+        `<tr><td>${p.partyId || p.code || ''}</td><td>${p.name || ''}</td><td>${p.role || p.category || 'Party'}</td><td>${p.phone || ''}</td><td>${p.address || ''}</td></tr>`
       ).join('');
 
       nextVoucherNo();
       initCombos();
       updateTabCounts();
+      renderReports();
     }
 
     function exportJSON() {
