@@ -892,11 +892,12 @@ function exportJSON() { const blob = new Blob([JSON.stringify(state, null, 2)], 
 function importJSON(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { state = Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(reader.result)); saveState(); renderAllViews(); toast('Backup restored'); } catch { toast('Invalid JSON'); } }; reader.readAsText(file); }
 function resetDemoData() { if (!confirm('Reset to default COA and clear vouchers?')) return; state = structuredClone(DEFAULT_STATE); saveState(); renderAllViews(); toast('Reset complete'); }
 
- renderOverviewStrip(); renderNeudra(); renderLoans(); renderInstallmentsView(); renderDashboard(); renderPartiesAndCOA(); renderVoucherLog(); }
+function renderAllViews() { renderOverviewStrip(); renderNeudra(); renderLoans(); renderInstallmentsView(); renderDashboard(); renderPartiesAndCOA(); renderVoucherLog(); }
 document.getElementById('vDate').value = new Date().toISOString().slice(0,10);
 document.getElementById('ipStart').value = new Date().toISOString().slice(0,10);
-nextVoucherNo(); initCombos(); 
-  const FIREBASE_DB_URL = 'https://khata-book-production-default-rtdb.asia-southeast1.firebasedatabase.app';
+nextVoucherNo(); initCombos();
+
+const FIREBASE_DB_URL = 'https://khata-book-production-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FIREBASE_NODE = 'khata_book_v25_state/owner_main.json';
 
 async function pushToFirebase() {
