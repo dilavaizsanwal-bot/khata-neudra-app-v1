@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M. Abbas Talib Expense — V25.3 Core</title>
+  <title>M. Abbas Talib Expense — V25.4 Core</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23ffffff'>AT</text></svg>" />
   <style>
     :root {
@@ -330,7 +330,7 @@
         <div class="logo-fallback" id="logoFallback">AT</div>
         <div>
           <h1>M. Abbas Talib Expense</h1>
-          <p>V24 Pakistan • V25.3 Core</p>
+          <p>V24 Pakistan • V25.4 Core</p>
         </div>
       </div>
       <div class="nav-list" id="navList">
@@ -363,7 +363,8 @@
       <h2 id="pageTitle">Dashboard &amp; Trial Balance</h2>
       <div class="status-pills">
         <span class="pill" id="storageStatus">LocalStorage Synced</span>
-        <span class="pill">Date Format: DD-MM-YYYY</span>
+        <span class="pill">Enter = Next Field</span>
+        <span class="pill">Date: DD-MM-YYYY</span>
         <span class="pill" id="savedTime">Ready</span>
       </div>
     </div>
@@ -446,9 +447,9 @@
     <section class="tab-panel" id="panel-voucher">
       <div class="card">
         <div class="card-head"><strong>Voucher Entry</strong><span id="voucherNoLabel">V-001</span></div>
-        <div class="form-grid">
+        <div class="form-grid enter-flow-group">
           <label class="fld">Voucher Date
-            <input type="date" id="vDate" onchange="updateDateHints()" />
+            <input type="date" id="vDate" onchange="updateDateHints();syncInstallmentStart();" />
             <span class="date-num-hint" id="vDateNumHint">DD-MM-YYYY</span>
           </label>
           <label class="fld">Mode / Folder
@@ -478,7 +479,7 @@
           <label class="fld">Remarks / Narration <input type="text" id="vNote" placeholder="Remarks / details..." /></label>
         </div>
 
-        <div class="extra-box neudra-box" id="neudraExtraBox">
+        <div class="extra-box neudra-box enter-flow-group" id="neudraExtraBox">
           <div style="font-weight:700; color:#15803d; margin-bottom:8px;">Neudrajaat Item / Mode</div>
           <div class="form-grid" style="margin-bottom:0;">
             <label class="fld">Item / Mode (10 Standard Items)
@@ -498,22 +499,22 @@
           </div>
         </div>
 
-        <div class="extra-box const-box" id="constExtraBox">
+        <div class="extra-box const-box enter-flow-group" id="constExtraBox">
           <div style="font-weight:700; color:#6b21a8; margin-bottom:8px;">Construction Billing &amp; Partial Payment</div>
           <div class="form-grid" style="margin-bottom:6px;">
-            <label class="fld">Parent / Bill Ref (پچھلا واؤچر ریفرنس)
+            <label class="fld">Parent / Bill Ref
               <input type="text" id="vConstParentRef" list="constRefList" placeholder="Select or type previous ref..." onchange="onConstRefSelect()" />
               <datalist id="constRefList"></datalist>
             </label>
-            <label class="fld">Qty (مقدار) <input type="number" id="vConstQty" min="0" step="any" oninput="calcConstructionFields()" /></label>
-            <label class="fld">Rate (ریٹ) <input type="number" id="vConstRate" min="0" step="any" oninput="calcConstructionFields()" /></label>
-            <label class="fld">Bill Total (کل رقم) <input type="number" id="vConstTotal" min="0" step="any" oninput="calcConstructionFields()" /></label>
-            <label class="fld">Paid Now (ابھی ادا شدہ) <input type="number" id="vConstPaidNow" min="0" step="any" oninput="calcConstructionFields()" /></label>
+            <label class="fld">Qty <input type="number" id="vConstQty" min="0" step="any" oninput="calcConstructionFields()" /></label>
+            <label class="fld">Rate <input type="number" id="vConstRate" min="0" step="any" oninput="calcConstructionFields()" /></label>
+            <label class="fld">Bill Total <input type="number" id="vConstTotal" min="0" step="any" oninput="calcConstructionFields()" /></label>
+            <label class="fld">Paid Now <input type="number" id="vConstPaidNow" min="0" step="any" oninput="calcConstructionFields()" /></label>
           </div>
           <div id="constPreview" style="font-size:12.5px; color:#581c87; font-weight:600;"></div>
         </div>
 
-        <div class="extra-box" id="instExtraBox">
+        <div class="extra-box enter-flow-group" id="instExtraBox">
           <div style="font-weight:700; color:#1d4ed8; margin-bottom:8px;">Installment / BC Schedule Auto-Generator</div>
           <div class="form-grid" style="margin-bottom:6px;">
             <label class="fld">Item / Plan Name <input type="text" id="vPlanName" placeholder="Battery 17 Plate" /></label>
@@ -553,8 +554,11 @@
     <section class="tab-panel" id="panel-installments">
       <div class="card">
         <div class="card-head"><strong>Installments &amp; BC Plans (Schedule &amp; Tick-to-Post)</strong><button class="btn secondary" onclick="openHeadReport('installment')">Open Printable Report</button></div>
-        <div class="form-grid no-print">
-          <label class="fld">Purchase Date <input type="date" id="ipStart" /></label>
+        <div class="form-grid no-print enter-flow-group">
+          <label class="fld">Purchase Date
+            <input type="date" id="ipStart" onchange="updateDateHints()" />
+            <span class="date-num-hint" id="ipStartNumHint">DD-MM-YYYY</span>
+          </label>
           <label class="fld">COA Account <div class="combo-row"><input type="text" id="ipAccount" list="coaList" placeholder="Search COA..." /><button type="button" class="mini-add" onclick="quickAddCOA('ipAccount')">+</button></div></label>
           <label class="fld">Item / Plan Name <input type="text" id="ipName" placeholder="Battery 17 Plate" /></label>
           <label class="fld">Vendor / Party <div class="combo-row"><input type="text" id="ipVendor" list="partyAndCoaList" placeholder="Search vendor..." /><button type="button" class="mini-add" onclick="quickAddParty('ipVendor')">+</button></div></label>
@@ -621,10 +625,47 @@
     function updateDateHints() {
       const vDate = document.getElementById('vDate')?.value || '';
       const iDate = document.getElementById('vInstStart')?.value || '';
+      const pDate = document.getElementById('ipStart')?.value || '';
       const h1 = document.getElementById('vDateNumHint');
       const h2 = document.getElementById('vInstStartNumHint');
+      const h3 = document.getElementById('ipStartNumHint');
       if (h1) h1.textContent = vDate ? `Numeric: ${formatDateDMY(vDate)}` : 'DD-MM-YYYY';
       if (h2) h2.textContent = iDate ? `Numeric: ${formatDateDMY(iDate)}` : 'DD-MM-YYYY';
+      if (h3) h3.textContent = pDate ? `Numeric: ${formatDateDMY(pDate)}` : 'DD-MM-YYYY';
+    }
+
+    function syncInstallmentStart() {
+      const vDate = document.getElementById('vDate')?.value;
+      const instStart = document.getElementById('vInstStart');
+      if (vDate && instStart) {
+        instStart.value = vDate;
+        updateDateHints();
+        previewInstallmentCalc();
+      }
+    }
+
+    function setupEnterFlow() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const el = e.target;
+        if (!el || !el.matches('input, select')) return;
+        if (el.type === 'file') return;
+
+        const panel = el.closest('.tab-panel');
+        if (!panel) return;
+        const fields = Array.from(panel.querySelectorAll('input:not([type="hidden"]):not([type="file"]), select')).filter(f => f.offsetParent !== null);
+        const idx = fields.indexOf(el);
+        if (idx === -1) return;
+
+        e.preventDefault();
+        if (idx < fields.length - 1) {
+          fields[idx + 1].focus();
+        } else if (panel.id === 'panel-voucher') {
+          addVoucher();
+        } else if (panel.id === 'panel-installments') {
+          addInstallmentPlanFromTab();
+        }
+      });
     }
 
     function repairJsonText(rawText) {
@@ -681,7 +722,8 @@
     function fmt(n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
     function addMonthsISO(dateStr, monthsToAdd) {
-      const d = new Date((dateStr || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
+      const base = dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : new Date().toISOString().slice(0, 10);
+      const d = new Date(base + 'T00:00:00');
       const day = d.getDate();
       d.setMonth(d.getMonth() + monthsToAdd);
       if (d.getDate() < day) d.setDate(0);
@@ -761,7 +803,7 @@
       document.getElementById('neudraExtraBox').classList.toggle('show', t === 'neudra');
       document.getElementById('constExtraBox').classList.toggle('show', t === 'construction');
       document.getElementById('saveVoucherBtn').textContent = t === 'installment' ? 'Save & Create Schedule' : 'Save Voucher';
-      if (t === 'installment') previewInstallmentCalc();
+      if (t === 'installment') { syncInstallmentStart(); previewInstallmentCalc(); }
       if (t === 'construction') { refreshConstRefList(); calcConstructionFields(); }
     }
 
@@ -801,9 +843,7 @@
       const newPaidTotal = prevPaid + paidNow;
       const rem = Math.max(0, billTotal - newPaidTotal);
       const el = document.getElementById('constPreview');
-      if (el) {
-        el.textContent = `Bill Total: PKR ${fmt(billTotal)} | Paid So Far: PKR ${fmt(newPaidTotal)} | Remaining Balance: PKR ${fmt(rem)}`;
-      }
+      if (el) el.textContent = `Bill Total: PKR ${fmt(billTotal)} | Paid So Far: PKR ${fmt(newPaidTotal)} | Remaining Balance: PKR ${fmt(rem)}`;
     }
 
     function previewInstallmentCalc() {
@@ -818,13 +858,14 @@
     }
 
     function createScheduleObject(name, vendor, coaCode, totalAmount, count, firstDate) {
-      const planId = 'PLAN-' + Date.now();
+      const planId = 'PLAN-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const startISO = firstDate && /^\d{4}-\d{2}-\d{2}$/.test(firstDate) ? firstDate : new Date().toISOString().slice(0, 10);
       const per = Number((totalAmount / count).toFixed(2));
       const schedule = [];
       for (let i = 0; i < count; i++) {
-        schedule.push({ idx: i + 1, label: `Qist ${i + 1}/${count}`, dueDate: addMonthsISO(firstDate, i), amount: per, paid: false, paidVoucherNo: '' });
+        schedule.push({ idx: i + 1, label: `Qist ${i + 1}/${count}`, dueDate: addMonthsISO(startISO, i), amount: per, paid: false, paidVoucherNo: '' });
       }
-      return { planId, name, vendor, coaCode, totalAmount, count, startDate: firstDate, schedule };
+      return { planId, name, vendor, coaCode, totalAmount, count, startDate: startISO, schedule };
     }
 
     function addInstallmentPlanFromTab() {
@@ -838,6 +879,56 @@
       state.installments.push(createScheduleObject(name, vendor, coaCode, total, count, start));
       document.getElementById('ipName').value = ''; document.getElementById('ipVendor').value = ''; document.getElementById('ipTotal').value = '';
       saveState(); renderAllViews(); toast('شیڈول تیار ہو گیا');
+    }
+
+    function editInstallmentPlan(planId) {
+      const idx = (state.installments || []).findIndex(p => p.planId === planId);
+      if (idx === -1) return;
+      const plan = state.installments[idx];
+
+      const newName = prompt('Plan / Item Name:', plan.name || '');
+      if (newName === null) return;
+      const newVendor = prompt('Vendor / Party:', plan.vendor || '');
+      if (newVendor === null) return;
+      const newTotalRaw = prompt('Total Amount (PKR):', String(plan.totalAmount || 0));
+      if (newTotalRaw === null) return;
+      const newTotal = Number(newTotalRaw);
+      if (!Number.isFinite(newTotal) || newTotal <= 0) return toast('درست رقم درج کریں');
+      const newCountRaw = prompt('Total Installments:', String(plan.count || 10));
+      if (newCountRaw === null) return;
+      const newCount = Math.max(1, parseInt(newCountRaw, 10) || 1);
+      const newStart = prompt('First Due Date (YYYY-MM-DD):', plan.startDate || new Date().toISOString().slice(0, 10));
+      if (newStart === null) return;
+
+      const oldPaid = Array.isArray(plan.schedule) ? plan.schedule.filter(s => s.paid) : [];
+      const rebuilt = createScheduleObject(
+        newName.trim() || plan.name,
+        newVendor.trim(),
+        plan.coaCode || '30-10-000',
+        newTotal,
+        newCount,
+        newStart.trim() || plan.startDate
+      );
+      rebuilt.planId = plan.planId;
+      oldPaid.forEach(pItem => {
+        const target = rebuilt.schedule.find(s => s.idx === pItem.idx);
+        if (target) {
+          target.paid = true;
+          target.paidVoucherNo = pItem.paidVoucherNo;
+        }
+      });
+
+      state.installments[idx] = rebuilt;
+      saveState(); renderAllViews(); toast('انسٹالمنٹ پلان اپ ڈیٹ ہو گیا');
+    }
+
+    function deleteInstallmentPlan(planId) {
+      const idx = (state.installments || []).findIndex(p => p.planId === planId);
+      if (idx === -1) return;
+      const plan = state.installments[idx];
+      if (!confirm(`کیا آپ پلان "${plan.name || 'Installment Plan'}" ڈیلیٹ کرنا چاہتے ہیں؟`)) return;
+      state.installments.splice(idx, 1);
+      saveState(); renderAllViews(); toast('پلان ڈیلیٹ ہو گیا');
     }
 
     function toggleQistPaid(planId, idx, checked) {
@@ -866,18 +957,21 @@
         container.innerHTML = `<div style="color:#64748b;font-size:13px;">کوئی انسٹالمنٹ پلان موجود نہیں۔</div>`;
         return;
       }
-      container.innerHTML = list.map(p => {
+      container.innerHTML = list.map((p, i) => {
+        const pid = p.planId || `PLAN-IDX-${i}`;
+        p.planId = pid;
+        const actionsHtml = `<div class="no-print"><button type="button" class="act-btn act-edit" onclick="editInstallmentPlan('${pid}')">Edit</button><button type="button" class="act-btn act-del" onclick="deleteInstallmentPlan('${pid}')">Delete</button></div>`;
         if (Array.isArray(p.schedule) && p.schedule.length) {
           const paidCount = p.schedule.filter(s => s.paid).length;
           const rows = p.schedule.map(s => `
             <tr>
-              <td><input type="checkbox" ${s.paid ? 'checked' : ''} onchange="toggleQistPaid('${p.planId}', ${s.idx}, this.checked)" /></td>
+              <td><input type="checkbox" ${s.paid ? 'checked' : ''} onchange="toggleQistPaid('${pid}', ${s.idx}, this.checked)" /></td>
               <td>${s.label}</td><td>${formatDateDMY(s.dueDate)}</td><td class="num">${fmt(s.amount)}</td>
               <td>${s.paid ? `<span class="badge-role paid">Posted: ${s.paidVoucherNo}</span>` : '<span class="badge-role">Pending</span>'}</td>
             </tr>`).join('');
-          return `<div class="plan-card"><div class="plan-head"><div><strong>${p.name}</strong> — ${p.vendor || 'Vendor'}</div><div>Total: <strong>${fmt(p.totalAmount)}</strong> | Paid: <strong>${paidCount}/${p.count}</strong></div></div><table><thead><tr><th>Tick</th><th>Qist</th><th>Due Date</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+          return `<div class="plan-card"><div class="plan-head"><div><strong>${p.name}</strong> — ${p.vendor || 'Vendor'} <small style="color:#64748b;">(Start: ${formatDateDMY(p.startDate || p.schedule[0]?.dueDate)})</small></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span style="font-size:12px;">Total: <strong>${fmt(p.totalAmount)}</strong> | Paid: <strong>${paidCount}/${p.count}</strong></span>${actionsHtml}</div></div><table><thead><tr><th>Tick</th><th>Qist</th><th>Due Date</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
         }
-        return `<div class="plan-card"><strong>${p.name || 'Installment'}</strong> — ${p.vendor || ''}</div>`;
+        return `<div class="plan-card"><div class="plan-head"><strong>${p.name || 'Installment'}</strong> — ${p.vendor || ''}${actionsHtml}</div></div>`;
       }).join('');
     }
 
@@ -1003,9 +1097,7 @@
         return;
       }
 
-      if (type === 'neudra') {
-        mode = document.getElementById('vNeudraItem').value || 'Cash';
-      }
+      if (type === 'neudra') mode = document.getElementById('vNeudraItem').value || 'Cash';
 
       if (type === 'construction') {
         const parentRef = (document.getElementById('vConstParentRef').value || '').trim();
@@ -1018,13 +1110,9 @@
         amount = paidNow;
         const billKey = parentRef || ref || document.getElementById('voucherNoLabel').textContent;
         const prev = state.constBills[billKey] || { qty, rate, total: billTotal || paidNow, paidTotal: 0, partyName };
-        prev.qty = qty || prev.qty;
-        prev.rate = rate || prev.rate;
-        prev.total = billTotal || prev.total || paidNow;
-        prev.paidTotal = Number(prev.paidTotal || 0) + paidNow;
-        prev.balance = Math.max(0, prev.total - prev.paidTotal);
-        prev.partyName = partyName || prev.partyName;
-        state.constBills[billKey] = prev;
+        prev.qty = qty || prev.qty; prev.rate = rate || prev.rate; prev.total = billTotal || prev.total || paidNow;
+        prev.paidTotal = Number(prev.paidTotal || 0) + paidNow; prev.balance = Math.max(0, prev.total - prev.paidTotal);
+        prev.partyName = partyName || prev.partyName; state.constBills[billKey] = prev;
         ref = parentRef ? `${ref || billKey} (Ref:${parentRef})` : billKey;
         note = `${note ? note + ' | ' : ''}Qty:${prev.qty || '-'} Rate:${prev.rate || '-'} Total:${fmt(prev.total)} Bal:${fmt(prev.balance)}`;
         mode = 'Partial Const';
@@ -1195,6 +1283,7 @@
     document.getElementById('vDate').value = today;
     document.getElementById('vInstStart').value = today;
     document.getElementById('ipStart').value = today;
+    setupEnterFlow();
     renderAllViews();
     switchTab('dashboard');
   </script>
