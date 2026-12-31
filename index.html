@@ -523,7 +523,7 @@
       <div class="card">
         <div class="card-head"><strong>Neudrajaat (Event Ledger)</strong><span style="font-size:12px;color:#64748b;">آپ کے نئے اسپیسیمن کے بعد اس کی رپورٹ سیٹ کی جائے گی</span></div>
         <table>
-          <thead><tr><th>Date</th><th>Ref</th><th>Account</th><th>Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th>Remarks</th></tr></thead>
+          <thead><tr><th>Date</th><th>Ref</th><th>Account</th><th>Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="neudraBody"></tbody>
         </table>
       </div>
@@ -536,7 +536,7 @@
           <button class="btn secondary" onclick="openHeadReport('loan')">Open Printable Report</button>
         </div>
         <table>
-          <thead><tr><th>Date</th><th>Voucher / Ref</th><th>Account</th><th>Vendor / Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th class="num">Balance</th><th>Remarks</th></tr></thead>
+          <thead><tr><th>Date</th><th>Voucher / Ref</th><th>Account</th><th>Vendor / Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th class="num">Balance</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="loansBody"></tbody>
         </table>
       </div>
@@ -1168,49 +1168,62 @@
       toast('واؤچر محفوظ ہو گیا');
     }
 
-    function editVoucher(index) {
-      const list = state.vouchers || [];
-      const current = list[index];
-      if (!current) return;
-      const v = normVoucher(current);
+    function sameVoucherItem(a, b) {
+      const na = normVoucher(a);
+      const nb = normVoucher(b);
+      const refA = na.voucherNo || na.sourceRef || '';
+      const refB = nb.voucherNo || nb.sourceRef || '';
+      return refA && refB && refA === refB && (na.date || '') === (nb.date || '') && (na.partyName || '') === (nb.partyName || '');
+    }
 
+    function applyEditedRecord(current) {
+      const v = normVoucher(current);
       const newDate = prompt('تاریخ (YYYY-MM-DD):', v.date);
-      if (newDate === null) return;
+      if (newDate === null) return null;
       const newRef = prompt('ریفرنس / واؤچر نمبر:', v.sourceRef || v.voucherNo);
-      if (newRef === null) return;
+      if (newRef === null) return null;
       const newCoa = prompt('COA کوڈ:', v.accountCode);
-      if (newCoa === null) return;
+      if (newCoa === null) return null;
       const newParty = prompt('پارٹی / وینڈر کا نام:', v.partyName);
-      if (newParty === null) return;
+      if (newParty === null) return null;
       const currentAmt = v.inflow > 0 ? v.inflow : v.outflow;
       const newAmtRaw = prompt('رقم (PKR):', String(currentAmt));
-      if (newAmtRaw === null) return;
+      if (newAmtRaw === null) return null;
       const newAmt = Number(newAmtRaw);
-      if (!Number.isFinite(newAmt) || newAmt < 0) return toast('درست رقم درج کریں');
+      if (!Number.isFinite(newAmt) || newAmt < 0) {
+        toast('درست رقم درج کریں');
+        return null;
+      }
       const newNote = prompt('تفصیل / ریمارکس:', v.narration);
-      if (newNote === null) return;
+      if (newNote === null) return null;
 
       const isIncome = v.type === 'income' || (v.inflow > 0 && v.outflow === 0);
-      const updated = {
+      return {
         ...current,
         date: newDate.trim() || v.date,
         sourceRef: newRef.trim(),
         coaCode: newCoa.trim() || v.accountCode,
+        accountCode: newCoa.trim() || v.accountCode,
         partyName: newParty.trim(),
         inflow: isIncome ? newAmt : 0,
         outflow: isIncome ? 0 : newAmt,
+        received: isIncome ? newAmt : 0,
+        paid: isIncome ? 0 : newAmt,
         amount: newAmt,
         narration: newNote.trim()
       };
+    }
+
+    function editVoucher(index) {
+      const list = state.vouchers || [];
+      const current = list[index];
+      if (!current) return;
+      const updated = applyEditedRecord(current);
+      if (!updated) return;
+
       list[index] = updated;
-
-      const matchSub = (item) =>
-        (v.voucherNo && (item.voucherNo || item.no) === v.voucherNo) &&
-        (item.date || '') === (v.date || '') &&
-        Number(item.amount || item.inflow || item.outflow || 0) === currentAmt;
-
-      state.neudra = (state.neudra || []).map(item => matchSub(item) ? { ...item, ...updated } : item);
-      state.loans = (state.loans || []).map(item => matchSub(item) ? { ...item, ...updated } : item);
+      state.neudra = (state.neudra || []).map(item => sameVoucherItem(item, current) ? { ...item, ...updated } : item);
+      state.loans = (state.loans || []).map(item => sameVoucherItem(item, current) ? { ...item, ...updated } : item);
 
       saveState();
       renderAllViews();
@@ -1225,17 +1238,42 @@
       if (!confirm(`کیا آپ واؤچر ${v.voucherNo || v.sourceRef || '#' + (index + 1)} ڈیلیٹ کرنا چاہتے ہیں؟`)) return;
 
       list.splice(index, 1);
-      const sameEntry = (item) =>
-        (v.voucherNo && (item.voucherNo || item.no) === v.voucherNo) &&
-        (item.date || '') === (v.date || '') &&
-        (item.partyName || item.vendor || '') === v.partyName;
-
-      state.neudra = (state.neudra || []).filter(item => !sameEntry(item));
-      state.loans = (state.loans || []).filter(item => !sameEntry(item));
+      state.neudra = (state.neudra || []).filter(item => !sameVoucherItem(item, target));
+      state.loans = (state.loans || []).filter(item => !sameVoucherItem(item, target));
 
       saveState();
       renderAllViews();
       toast('واؤچر ڈیلیٹ ہو گیا');
+    }
+
+    function editLedgerEntry(bucket, index) {
+      const list = state[bucket] || [];
+      const current = list[index];
+      if (!current) return;
+      const updated = applyEditedRecord(current);
+      if (!updated) return;
+
+      list[index] = updated;
+      state.vouchers = (state.vouchers || []).map(item => sameVoucherItem(item, current) ? { ...item, ...updated } : item);
+
+      saveState();
+      renderAllViews();
+      toast('ریکارڈ اپ ڈیٹ ہو گیا');
+    }
+
+    function deleteLedgerEntry(bucket, index) {
+      const list = state[bucket] || [];
+      const target = list[index];
+      if (!target) return;
+      const v = normVoucher(target);
+      if (!confirm(`کیا آپ ریکارڈ ${v.voucherNo || v.sourceRef || '#' + (index + 1)} ڈیلیٹ کرنا چاہتے ہیں؟`)) return;
+
+      list.splice(index, 1);
+      state.vouchers = (state.vouchers || []).filter(item => !sameVoucherItem(item, target));
+
+      saveState();
+      renderAllViews();
+      toast('ریکارڈ ڈیلیٹ ہو گیا');
     }
 
     function updateTabCounts() {
@@ -1295,16 +1333,43 @@
           </td>
         </tr>`).join('');
 
-      document.getElementById('neudraBody').innerHTML = (state.neudra || []).map(raw => {
+      document.getElementById('neudraBody').innerHTML = (state.neudra || []).map((raw, idx) => {
         const v = normVoucher(raw);
-        return `<tr><td>${v.date || ''}</td><td>${v.voucherNo || v.sourceRef || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td>${v.narration || ''}</td></tr>`;
+        return `<tr>
+          <td>${v.date || ''}</td>
+          <td>${v.voucherNo || v.sourceRef || ''}</td>
+          <td>${getAccountLabel(v)}</td>
+          <td>${v.partyName || ''}</td>
+          <td>${v.mode || ''}</td>
+          <td class="num">${v.inflow ? fmt(v.inflow) : ''}</td>
+          <td class="num">${v.outflow ? fmt(v.outflow) : ''}</td>
+          <td>${v.narration || ''}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button type="button" class="act-btn act-edit" onclick="editLedgerEntry('neudra', ${idx})">Edit</button>
+            <button type="button" class="act-btn act-del" onclick="deleteLedgerEntry('neudra', ${idx})">Delete</button>
+          </td>
+        </tr>`;
       }).join('');
 
       let loanBal = 0;
-      document.getElementById('loansBody').innerHTML = (state.loans || []).map(raw => {
+      document.getElementById('loansBody').innerHTML = (state.loans || []).map((raw, idx) => {
         const v = normVoucher(raw);
         loanBal += (v.inflow - v.outflow);
-        return `<tr><td>${v.date || ''}</td><td>${v.voucherNo || ''}${v.sourceRef ? `<br><small style="color:#64748b">${v.sourceRef}</small>` : ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td class="num">${fmt(loanBal)}</td><td>${v.narration || ''}</td></tr>`;
+        return `<tr>
+          <td>${v.date || ''}</td>
+          <td>${v.voucherNo || ''}${v.sourceRef ? `<br><small style="color:#64748b">${v.sourceRef}</small>` : ''}</td>
+          <td>${getAccountLabel(v)}</td>
+          <td>${v.partyName || ''}</td>
+          <td>${v.mode || ''}</td>
+          <td class="num">${v.inflow ? fmt(v.inflow) : ''}</td>
+          <td class="num">${v.outflow ? fmt(v.outflow) : ''}</td>
+          <td class="num">${fmt(loanBal)}</td>
+          <td>${v.narration || ''}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button type="button" class="act-btn act-edit" onclick="editLedgerEntry('loans', ${idx})">Edit</button>
+            <button type="button" class="act-btn act-del" onclick="deleteLedgerEntry('loans', ${idx})">Delete</button>
+          </td>
+        </tr>`;
       }).join('');
 
       renderInstallments();
