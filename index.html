@@ -27,11 +27,12 @@
     .nav button:hover { background: rgba(255,255,255,0.07); color: #fff; }
     .nav button.active { background: var(--accent); color: #fff; }
     .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .main { flex: 1; padding: 26px 30px; max-width: 1380px; }
+    .main { flex: 1; padding: 26px 30px; max-width: 1420px; }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; }
     .topbar h1 { margin: 0; font-size: 22px; }
     .audit-chip { display: inline-flex; background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-top: 6px; }
-    .btn { border: 1px solid transparent; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn { border: 1px solid transparent; border-radius: 9px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink); }
     .btn-warn { background: #fef3c7; color: #92400e; }
@@ -40,25 +41,29 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
     .card-title { margin: 0; font-size: 15px; font-weight: 700; }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
     th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155; }
     .urdu-box { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", sans-serif; line-height: 1.9; margin-top: 10px; }
-    .lock-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.92); display: flex; align-items: center; justify-content: center; z-index: 60; }
-    .lock-card { width: 380px; max-width: 92vw; background: #fff; border-radius: 18px; padding: 26px; }
+    .lock-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: flex; align-items: center; justify-content: center; z-index: 70; }
+    .lock-card, .modal-card { width: 460px; max-width: 94vw; background: #fff; border-radius: 16px; padding: 24px; max-height: 90vh; overflow: auto; }
     .hidden { display: none !important; }
     .ok { color: var(--emerald); font-weight: 600; }
     .err { color: var(--rose); font-weight: 600; }
     .sub-panel { margin-top: 14px; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; }
-    @media print { .sidebar, .no-print { display: none !important; } .main { padding: 0; } }
+    .stmt-card { border: 1px solid #cbd5e1; border-radius: 14px; padding: 16px; margin-bottom: 16px; background: #fff; direction: rtl; text-align: right; }
+    .stmt-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+    .stmt-meta { font-size: 12.5px; color: #334155; margin-bottom: 10px; }
+    .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    @media print { .sidebar, .no-print, .actions { display: none !important; } .main { padding: 0; } }
   </style>
 </head>
 <body>
@@ -70,6 +75,17 @@
       <input id="pinInput" type="password" value="1234" />
       <button type="button" class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="unlockApp()">Unlock Workspace</button>
       <div id="pinMsg" class="err" style="font-size:12px; margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- VIEW / EDIT VOUCHER MODAL -->
+  <div id="voucherModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 id="vmTitle" class="card-title">Voucher Details</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeVoucherModal()">Close</button>
+      </div>
+      <div id="vmBody"></div>
     </div>
   </div>
 
@@ -113,7 +129,7 @@
         <div class="grid-4" id="kpiCards"></div>
         <div class="grid-2">
           <div class="card">
-            <div class="card-head"><h3 class="card-title">Main Heads Activity (SVG Bar Chart)</h3><span class="badge">7 Core Domains</span></div>
+            <div class="card-head"><h3 class="card-title">Main Heads Activity (SVG Bar Chart)</h3><span class="badge">Event & COA Split</span></div>
             <div id="mainHeadsChart"></div>
           </div>
           <div class="card">
@@ -122,51 +138,43 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h3 class="card-title">Main Heads Breakdown</h3></div>
+          <div class="card-head"><h3 class="card-title">Event & Expense COA Breakdown</h3></div>
           <table>
-            <thead><tr><th>Main Head</th><th>Code Range</th><th>Inflow</th><th>Outflow</th><th>Net</th></tr></thead>
+            <thead><tr><th>COA / Head</th><th>Title</th><th>Inflow</th><th>Outflow</th><th>Net</th></tr></thead>
             <tbody id="headSummaryBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- VOUCHER (WITH DATE + MULTI-LINE) -->
+      <!-- VOUCHER -->
       <section id="tab-voucher" class="hidden">
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title">Voucher Entry (Date + Event + Vendor + Multi-Line Batch)</h3>
+            <h3 class="card-title">Voucher Entry (Date + Event + Host + Vendor + Multi-Line)</h3>
             <span class="badge">Dr = Cr Enforced</span>
           </div>
 
           <div class="grid-form">
-            <div>
-              <label>Voucher Date</label>
-              <input id="vDate" type="date" />
-            </div>
+            <div><label>Voucher Date</label><input id="vDate" type="date" /></div>
             <div>
               <label>1. What Happened? (Main Head)</label>
               <select id="vSector" onchange="onSectorChange()">
                 <option value="neudra_in">Neudra Received (IN)</option>
                 <option value="neudra_out">Neudra Given / Return (OUT)</option>
                 <option value="construction">Construction Voucher (30-10-003)</option>
-                <option value="income">Income (Salary / Bonus / Business / Commission)</option>
-                <option value="daily">Daily Expense (Grocery / Fee / Bill / Fuel)</option>
-                <option value="installment">Installment / BC Committee</option>
-                <option value="property">Property Buy / Sell</option>
-                <option value="vehicle">Vehicle Buy / Sell</option>
-                <option value="card">Credit Card Spend / Bill Payment</option>
+                <option value="income">Income (Salary / Bonus / Business)</option>
+                <option value="daily">Daily Expense</option>
+                <option value="installment">Installment / BC</option>
+                <option value="property">Property</option>
+                <option value="vehicle">Vehicle</option>
+                <option value="card">Credit Card</option>
               </select>
             </div>
+            <div><label>2. Event (Wedding / Function)</label><select id="vEvent"></select></div>
+            <div><label>3. Host / Event Organizer</label><select id="vHost"></select></div>
+            <div><label>4. Party / Vendor (Code, Name, Father, Address)</label><select id="vParty"></select></div>
             <div>
-              <label>2. Event (Wedding / Function / Site)</label>
-              <select id="vEvent"></select>
-            </div>
-            <div>
-              <label>3. Party / Vendor (Code, Name, Parentage, Address)</label>
-              <select id="vParty"></select>
-            </div>
-            <div>
-              <label>4. Settlement Mode</label>
+              <label>5. Settlement Mode</label>
               <select id="vMode">
                 <option value="cash">Cash</option>
                 <option value="bank">Bank / Online</option>
@@ -177,7 +185,6 @@
             </div>
           </div>
 
-          <!-- NEUDRA 10-ITEM PANEL -->
           <div id="neudraPanel" class="sub-panel">
             <div class="grid-form">
               <div>
@@ -203,16 +210,15 @@
             </div>
           </div>
 
-          <!-- CONSTRUCTION PANEL -->
           <div id="constructionPanel" class="sub-panel hidden">
             <div class="grid-form">
               <div>
                 <label>Construction Head</label>
                 <select id="cType">
-                  <option value="Material">Material (Cement, Steel, Bricks, Tiles)</option>
-                  <option value="Labour">Labour / Mistri / Mazdoor</option>
+                  <option value="Material">Material</option>
+                  <option value="Labour">Labour / Mistri</option>
                   <option value="Contractor">Contractor Bill</option>
-                  <option value="Installment">Construction Installment (30-10-003)</option>
+                  <option value="Installment">Installment (30-10-003)</option>
                 </select>
               </div>
               <div><label>Amount (PKR)</label><input id="cAmount" type="number" min="0" step="0.01" placeholder="e.g. 45000" /></div>
@@ -221,14 +227,14 @@
             </div>
           </div>
 
-          <!-- GENERAL AMOUNT -->
           <div id="generalAmountPanel" class="grid-form hidden" style="margin-top:14px;">
             <div><label>Amount (PKR)</label><input id="vAmount" type="number" min="0" step="0.01" placeholder="e.g. 5000" /></div>
           </div>
 
           <div class="grid-form" style="margin-top:14px;">
-            <div><label>New Event (Optional Quick Add)</label><input id="vNewEvent" placeholder="e.g. Wedding Nazia Abbas" /></div>
-            <div><label>Description</label><input id="vDesc" placeholder="Short note" /></div>
+            <div><label>New Event (Quick Add)</label><input id="vNewEvent" placeholder="e.g. شادی نازیہ عباس" /></div>
+            <div><label>New Host / Organizer (Quick Add)</label><input id="vNewHost" placeholder="e.g. محمد عباس طالب" /></div>
+            <div><label>Description / Remarks</label><input id="vDesc" placeholder="Short note" /></div>
             <div><label>Linked COA Code</label><select id="vCOA"></select></div>
           </div>
 
@@ -238,14 +244,13 @@
             <span id="vStatus" style="font-size:13px;"></span>
           </div>
 
-          <!-- MULTI-LINE DRAFT BASKET -->
           <div id="draftBox" class="sub-panel hidden">
             <div class="card-head">
-              <h4 style="margin:0;">Pending Voucher Lines (Same Vendor / Event / Date Batch)</h4>
-              <button type="button" class="btn btn-danger" onclick="clearDraftLines()">Clear Lines</button>
+              <h4 style="margin:0;">Pending Voucher Lines</h4>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearDraftLines()">Clear Lines</button>
             </div>
             <table>
-              <thead><tr><th>Date</th><th>Event</th><th>Vendor</th><th>Head</th><th>Item / Detail</th><th>Amount</th><th>Remove</th></tr></thead>
+              <thead><tr><th>Date</th><th>Event</th><th>Host</th><th>Vendor</th><th>Item / Detail</th><th>Amount</th><th>Remove</th></tr></thead>
               <tbody id="draftBody"></tbody>
             </table>
           </div>
@@ -255,18 +260,23 @@
       <!-- PARTIES -->
       <section id="tab-parties" class="hidden">
         <div class="card" style="margin-bottom:16px;">
-          <h3 class="card-title" style="margin-bottom:12px;">Add Party / Vendor Master</h3>
+          <h3 id="partyFormTitle" class="card-title" style="margin-bottom:12px;">Add / Edit Party & Vendor Master</h3>
+          <input id="pEditIndex" type="hidden" value="-1" />
           <div class="grid-form">
-            <div><label>Code</label><input id="pCode" placeholder="901000101" /></div>
+            <div><label>Code</label><input id="pCode" placeholder="6145" /></div>
             <div><label>Name</label><input id="pName" placeholder="Full Name" /></div>
             <div><label>Parentage (Father Name)</label><input id="pFather" placeholder="Father Name" /></div>
             <div><label>Address</label><input id="pAddress" placeholder="Village / Chak / Tehsil / City" /></div>
+            <div><label>Phone Number</label><input id="pPhone" placeholder="0300-0000000" /></div>
           </div>
-          <button type="button" class="btn btn-primary" style="margin-top:14px;" onclick="addParty()">Save Party</button>
+          <div style="margin-top:14px; display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="saveParty()">Save Party</button>
+            <button type="button" class="btn btn-ghost" onclick="resetPartyForm()">Cancel</button>
+          </div>
         </div>
         <div class="card">
           <table>
-            <thead><tr><th>Code</th><th>Name</th><th>Parentage</th><th>Address</th></tr></thead>
+            <thead><tr><th>Code</th><th>Name</th><th>Parentage</th><th>Address</th><th>Phone</th><th>Actions</th></tr></thead>
             <tbody id="partiesBody"></tbody>
           </table>
         </div>
@@ -274,10 +284,22 @@
 
       <!-- COA -->
       <section id="tab-coa" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3 id="coaFormTitle" class="card-title" style="margin-bottom:12px;">Add / Edit Chart of Accounts</h3>
+          <input id="cEditIndex" type="hidden" value="-1" />
+          <div class="grid-form">
+            <div><label>Account Code</label><input id="cCode" placeholder="50-02-003" /></div>
+            <div><label>Account Title</label><input id="cTitle" placeholder="Wedding Expense — ..." /></div>
+            <div><label>Module / Head</label><input id="cMod" placeholder="wedding / construction / general" /></div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="saveCOA()">Save Account</button>
+            <button type="button" class="btn btn-ghost" onclick="resetCOAForm()">Cancel</button>
+          </div>
+        </div>
         <div class="card">
-          <div class="card-head"><h3 class="card-title">Chart of Accounts (Identification Only — No Balances)</h3><span class="badge">9-Digit / Legacy Mapped</span></div>
           <table>
-            <thead><tr><th>Code</th><th>Account Title</th><th>Module / Head</th></tr></thead>
+            <thead><tr><th>Code</th><th>Account Title</th><th>Module / Head</th><th>Actions</th></tr></thead>
             <tbody id="coaBody"></tbody>
           </table>
         </div>
@@ -288,7 +310,7 @@
         <div class="card">
           <h3 class="card-title" style="margin-bottom:12px;">Vouchers & Double-Entry Audit Log</h3>
           <table>
-            <thead><tr><th>Date</th><th>COA</th><th>Head / Event</th><th>Party (Parentage, Address)</th><th>Item / Detail</th><th>Debit</th><th>Credit</th></tr></thead>
+            <thead><tr><th>Date</th><th>COA</th><th>Event / Host</th><th>Party (Father, Address, Phone)</th><th>Item / Remarks</th><th>Dr / Cr</th><th>Actions</th></tr></thead>
             <tbody id="ledgerBody"></tbody>
           </table>
         </div>
@@ -298,13 +320,24 @@
       <section id="tab-reports" class="hidden">
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
-            <h3 class="card-title">Neudra & Construction Report</h3>
-            <button type="button" class="btn btn-ghost" onclick="toggleUrduReport()"><span id="urduBtnLabel">اردو رپورٹ دیکھیں (Urdu)</span></button>
+            <h3 class="card-title">Neudra & Construction Report (PDF Statement Pattern)</h3>
+            <button type="button" class="btn btn-ghost" onclick="toggleUrduReport()"><span id="urduBtnLabel">اردو خلاصہ دیکھیں (Urdu)</span></button>
           </div>
           <div id="ncReportEN"></div>
           <div id="ncReportUR" class="urdu-box hidden"></div>
         </div>
-        <div class="card">
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3 class="card-title" style="margin-bottom:12px;">Summary Table (لیا / دیا / بیلنس)</h3>
+          <table>
+            <thead><tr><th>Code</th><th>Party (Father, Address, Phone)</th><th>Leya (لیا)</th><th>Deya (دیا)</th><th>Balance</th></tr></thead>
+            <tbody id="stmtSummaryBody"></tbody>
+          </table>
+        </div>
+
+        <div id="partyStatements"></div>
+
+        <div class="card" style="margin-top:16px;">
           <h3 class="card-title" style="margin-bottom:12px;">Trial Balance</h3>
           <table>
             <thead><tr><th>Code</th><th>Account</th><th>Total Debit</th><th>Total Credit</th></tr></thead>
@@ -316,20 +349,8 @@
   </div>
 
   <script>
-    var STORAGE_KEY = "khata_book_pro_ltr_v4";
+    var STORAGE_KEY = "khata_book_pro_ltr_v5";
     var PIN_KEY = "khata_book_pro_ltr_pin";
-
-    var MAIN_HEADS = [
-      { key: "neudra_in", label: "Neudra In", prefix: "50-01-000" },
-      { key: "neudra_out", label: "Neudra Out", prefix: "50-20-000" },
-      { key: "construction", label: "Construction", prefix: "30-10-003" },
-      { key: "income", label: "Income", prefix: "401-xxx-xxx" },
-      { key: "daily", label: "Daily Exp", prefix: "601-xxx-xxx" },
-      { key: "installment", label: "Install/BC", prefix: "30-10-xxx" },
-      { key: "property", label: "Property", prefix: "103-01-xxxx" },
-      { key: "vehicle", label: "Vehicles", prefix: "103-02-xxxx" },
-      { key: "card", label: "Credit Card", prefix: "201-xxx-xxx" }
-    ];
 
     var DEFAULT_COA = [
       { code: "101001001", title: "Cash in Hand", mod: "cash" },
@@ -347,11 +368,15 @@
     ];
 
     function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+
     function seedState() {
       return {
         coa: DEFAULT_COA.slice(),
-        events: ["شادی سعدیہ عباس", "شادی نازیہ عباس", "General Event"],
-        parties: [{ code: "901000001", name: "General / Self", father: "—", address: "Sahjowal Chak 11, Pattoki" }],
+        events: ["شادی سعدیہ عباس", "شادی نازیہ عباس", "شاپنگ سعدیہ عباس", "General Event"],
+        hosts: ["محمد عباس طالب", "محمد عون عثمان", "General Host"],
+        parties: [{ code: "901000001", name: "General / Self", father: "—", address: "Sahjowal Chak 11, Pattoki", phone: "" }],
         vouchers: []
       };
     }
@@ -360,14 +385,14 @@
     var draftLines = [];
     var urduReportVisible = false;
 
-    function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
-
-    function loadState() {
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return seedState();
-        return normalizeImported(JSON.parse(raw));
-      } catch (e) { return seedState(); }
+    function resolveCOA(ev, sector, isIn, explicitCode) {
+      if (explicitCode) return explicitCode;
+      var e = String(ev || "").toLowerCase();
+      if (sector === "construction") return "30-10-003";
+      if (isIn) return "50-01-000";
+      if (e.indexOf("سعدیہ") !== -1 || e.indexOf("sadia") !== -1) return "50-02-001";
+      if (e.indexOf("نازیہ") !== -1 || e.indexOf("nazia") !== -1) return "50-02-002";
+      return "50-20-000";
     }
 
     function normalizeImported(d) {
@@ -375,10 +400,13 @@
       var coa = Array.isArray(d.coa) && d.coa.length ? d.coa.map(function (c) {
         return { code: c.code || "99-99-999", title: c.title || c.name || "Account", mod: c.mod || c.head || "general" };
       }) : base.coa;
-      var parties = Array.isArray(d.parties) && d.parties.length ? d.parties.slice() : base.parties.slice();
+      var parties = Array.isArray(d.parties) && d.parties.length ? d.parties.map(function (p, i) {
+        return { code: p.code || String(901000001 + i), name: p.name || "Party", father: p.father || "—", address: p.address || "—", phone: p.phone || "" };
+      }) : base.parties.slice();
       var events = Array.isArray(d.events) && d.events.length ? d.events.slice() : base.events.slice();
+      var hosts = Array.isArray(d.hosts) && d.hosts.length ? d.hosts.slice() : base.hosts.slice();
       var pIndex = {};
-      parties.forEach(function (p) { pIndex[(p.name || "") + "|" + (p.father || "")] = true; });
+      parties.forEach(function (p) { pIndex[(p.name || "") + "|" + (p.father || "")] = p.code; });
 
       var vouchers = Array.isArray(d.vouchers) ? d.vouchers.map(function (v, idx) {
         var amt = num(v.amount !== undefined ? v.amount : v.amt);
@@ -386,24 +414,41 @@
         var sector = v.sector || (v.mod === "construction" ? "construction" : (isIn ? "neudra_in" : "neudra_out"));
         var ev = v.event || v.ev || "General Event";
         if (events.indexOf(ev) === -1) events.push(ev);
+        var host = v.host || v.organizer || hosts[0];
+        if (hosts.indexOf(host) === -1) hosts.push(host);
+
         var pName = v.partyName || v.pa || "General / Self";
         var pFather = v.father || "—";
         var pAddr = v.address || "—";
-        var pCode = v.partyCode || v.pcode || ("901" + String(100000 + idx));
+        var pPhone = v.phone || "";
         var key = pName + "|" + pFather;
-        if (!pIndex[key]) { pIndex[key] = true; parties.push({ code: pCode, name: pName, father: pFather, address: pAddr }); }
+        var pCode = v.partyCode || v.pcode || pIndex[key] || ("901" + String(100000 + idx));
+        if (!pIndex[key]) { pIndex[key] = pCode; parties.push({ code: pCode, name: pName, father: pFather, address: pAddr, phone: pPhone }); }
+
+        var coaCode = resolveCOA(ev, sector, isIn, v.coaCode);
+        var cashBank = (v.ki === "Cash" || v.mode === "cash") ? "101001001" : "101002001";
         return {
-          id: v.id || ("V-" + idx), date: v.date || todayISO(), sector: sector, event: ev,
-          partyCode: pCode, mode: v.mode || (v.ki === "Cash" ? "cash" : "bank"),
+          id: v.id || ("V-" + idx + "-" + Date.now()),
+          date: v.date || todayISO(),
+          sector: sector, event: ev, host: host, partyCode: pCode,
+          mode: v.mode || (v.ki === "Cash" ? "cash" : "bank"),
           itemLabel: v.itemLabel || v.no || sector,
-          coaCode: v.coaCode || (sector === "construction" ? "30-10-003" : (isIn ? "50-01-000" : "50-20-000")),
-          desc: v.desc || v.meta || "",
-          debitCode: v.debitCode || (isIn ? "101001001" : "50-20-000"),
-          creditCode: v.creditCode || (isIn ? "50-01-000" : "101001001"),
+          coaCode: coaCode, desc: v.desc || v.meta || v.no || "",
+          debitCode: v.debitCode || (isIn ? cashBank : coaCode),
+          creditCode: v.creditCode || (isIn ? coaCode : cashBank),
           amount: amt, inflow: isIn ? amt : 0, outflow: isIn ? 0 : amt
         };
       }) : [];
-      return { coa: coa, events: events, parties: parties, vouchers: vouchers };
+
+      return { coa: coa, events: events, hosts: hosts, parties: parties, vouchers: vouchers };
+    }
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return seedState();
+        return normalizeImported(JSON.parse(raw));
+      } catch (e) { return seedState(); }
     }
 
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -430,12 +475,10 @@
       document.getElementById("neudraPanel").classList.toggle("hidden", !isNeudra);
       document.getElementById("constructionPanel").classList.toggle("hidden", !isConst);
       document.getElementById("generalAmountPanel").classList.toggle("hidden", isNeudra || isConst);
-      var map = {
-        neudra_in: "50-01-000", neudra_out: "50-20-000", construction: "30-10-003",
-        income: "401001001", daily: "601001001", installment: "30-10-003",
-        property: "103001001", vehicle: "103002001", card: "201001001"
-      };
-      if (map[sec]) document.getElementById("vCOA").value = map[sec];
+      var ev = document.getElementById("vEvent").value;
+      var isIn = (sec === "income" || sec === "neudra_in");
+      var map = { income: "401001001", daily: "601001001", installment: "30-10-003", property: "103001001", vehicle: "103002001", card: "201001001" };
+      document.getElementById("vCOA").value = map[sec] || resolveCOA(ev, sec, isIn, "");
       onNeudraItemChange();
     }
 
@@ -456,6 +499,10 @@
       var newEv = document.getElementById("vNewEvent").value.trim();
       var ev = newEv || document.getElementById("vEvent").value || "General Event";
       if (newEv && state.events.indexOf(newEv) === -1) state.events.unshift(newEv);
+
+      var newHost = document.getElementById("vNewHost").value.trim();
+      var host = newHost || document.getElementById("vHost").value || state.hosts[0] || "General Host";
+      if (newHost && state.hosts.indexOf(newHost) === -1) state.hosts.unshift(newHost);
 
       var partyCode = document.getElementById("vParty").value;
       var mode = document.getElementById("vMode").value;
@@ -491,7 +538,7 @@
 
       return {
         id: "V-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-        date: date, sector: sector, event: ev, partyCode: partyCode, mode: mode,
+        date: date, sector: sector, event: ev, host: host, partyCode: partyCode, mode: mode,
         itemLabel: itemLabel, coaCode: coaCode, desc: desc || itemLabel,
         debitCode: debitCode, creditCode: creditCode,
         amount: amount, inflow: isIn ? amount : 0, outflow: isIn ? 0 : amount
@@ -503,29 +550,21 @@
       var status = document.getElementById("vStatus");
       if (!v) { status.textContent = "Enter amount or item details first."; status.className = "err"; return; }
       draftLines.push(v);
-      document.getElementById("nAmount").value = "";
-      document.getElementById("cAmount").value = "";
-      document.getElementById("vAmount").value = "";
-      document.getElementById("nQty").value = "";
-      document.getElementById("nDetail").value = "";
-      document.getElementById("nRemarks").value = "";
+      ["nAmount", "cAmount", "vAmount", "nQty", "nDetail", "nRemarks"].forEach(function (id) { document.getElementById(id).value = ""; });
       status.textContent = "Line added to batch (" + draftLines.length + " lines).";
       status.className = "ok";
       renderDraft();
     }
-
-    function removeDraftLine(idx) { draftLines.splice(idx, 1); renderDraft(); }
+    function removeDraftLine(i) { draftLines.splice(i, 1); renderDraft(); }
     function clearDraftLines() { draftLines = []; renderDraft(); }
-
     function renderDraft() {
       var box = document.getElementById("draftBox");
       box.classList.toggle("hidden", draftLines.length === 0);
-      var pMap = {};
-      state.parties.forEach(function (p) { pMap[p.code] = p.name; });
+      var pMap = {}; state.parties.forEach(function (p) { pMap[p.code] = p.name; });
       document.getElementById("draftBody").innerHTML = draftLines.map(function (v, i) {
-        return '<tr><td>' + v.date + '</td><td>' + v.event + '</td><td>' + (pMap[v.partyCode] || v.partyCode) + '</td>' +
-               '<td>' + v.sector + '</td><td>' + v.itemLabel + '</td><td>' + num(v.amount).toLocaleString() + '</td>' +
-               '<td><button type="button" class="btn btn-danger" onclick="removeDraftLine(' + i + ')">X</button></td></tr>';
+        return '<tr><td>' + esc(v.date) + '</td><td>' + esc(v.event) + '</td><td>' + esc(v.host) + '</td><td>' + esc(pMap[v.partyCode] || v.partyCode) + '</td>' +
+               '<td>' + esc(v.itemLabel) + '</td><td>' + num(v.amount).toLocaleString() + '</td>' +
+               '<td><button type="button" class="btn btn-danger btn-sm" onclick="removeDraftLine(' + i + ')">X</button></td></tr>';
       }).join("");
     }
 
@@ -535,87 +574,164 @@
         var extra = buildVoucherFromForm();
         if (extra) draftLines.push(extra);
         state.vouchers = draftLines.concat(state.vouchers);
-        var count = draftLines.length;
+        var c = draftLines.length;
         draftLines = [];
-        saveState();
-        renderDraft();
-        render();
-        status.textContent = count + " voucher lines posted & balanced.";
-        status.className = "ok";
+        saveState(); renderDraft(); render();
+        status.textContent = c + " voucher lines posted & balanced."; status.className = "ok";
         return;
       }
       var v = buildVoucherFromForm();
-      if (!v) { status.textContent = "Please enter amount or item details."; status.className = "err"; return; }
+      if (!v) { status.textContent = "Enter amount or item details."; status.className = "err"; return; }
       state.vouchers.unshift(v);
       saveState();
-      document.getElementById("vNewEvent").value = "";
-      document.getElementById("vDesc").value = "";
-      document.getElementById("nAmount").value = "";
-      document.getElementById("cAmount").value = "";
-      document.getElementById("vAmount").value = "";
+      ["vNewEvent", "vNewHost", "vDesc", "nAmount", "cAmount", "vAmount"].forEach(function (id) { document.getElementById(id).value = ""; });
       render();
-      status.textContent = "Posted & balanced (Dr = Cr).";
-      status.className = "ok";
+      status.textContent = "Posted & balanced (Dr = Cr)."; status.className = "ok";
     }
 
-    function addParty() {
+    /* PARTIES CRUD */
+    function saveParty() {
       var name = document.getElementById("pName").value.trim();
       if (!name) return;
-      var code = (document.getElementById("pCode").value.trim() || String(901000000 + state.parties.length + 1)).slice(0, 9);
-      state.parties.push({ code: code, name: name, father: document.getElementById("pFather").value.trim() || "—", address: document.getElementById("pAddress").value.trim() || "—" });
-      saveState();
-      ["pCode", "pName", "pFather", "pAddress"].forEach(function (id) { document.getElementById(id).value = ""; });
-      render();
+      var idx = Number(document.getElementById("pEditIndex").value);
+      var obj = {
+        code: (document.getElementById("pCode").value.trim() || String(901000000 + state.parties.length + 1)),
+        name: name,
+        father: document.getElementById("pFather").value.trim() || "—",
+        address: document.getElementById("pAddress").value.trim() || "—",
+        phone: document.getElementById("pPhone").value.trim()
+      };
+      if (idx >= 0 && state.parties[idx]) state.parties[idx] = obj;
+      else state.parties.push(obj);
+      saveState(); resetPartyForm(); render();
     }
+    function editParty(i) {
+      var p = state.parties[i]; if (!p) return;
+      document.getElementById("pEditIndex").value = i;
+      document.getElementById("pCode").value = p.code; document.getElementById("pName").value = p.name;
+      document.getElementById("pFather").value = p.father; document.getElementById("pAddress").value = p.address;
+      document.getElementById("pPhone").value = p.phone || "";
+      document.getElementById("partyFormTitle").textContent = "Edit Party: " + p.name;
+    }
+    function deleteParty(i) {
+      if (!confirm("Delete this party?")) return;
+      state.parties.splice(i, 1); saveState(); render();
+    }
+    function resetPartyForm() {
+      document.getElementById("pEditIndex").value = -1;
+      ["pCode", "pName", "pFather", "pAddress", "pPhone"].forEach(function (id) { document.getElementById(id).value = ""; });
+      document.getElementById("partyFormTitle").textContent = "Add / Edit Party & Vendor Master";
+    }
+
+    /* COA CRUD */
+    function saveCOA() {
+      var code = document.getElementById("cCode").value.trim();
+      var title = document.getElementById("cTitle").value.trim();
+      if (!code || !title) return;
+      var idx = Number(document.getElementById("cEditIndex").value);
+      var obj = { code: code, title: title, mod: document.getElementById("cMod").value.trim() || "general" };
+      if (idx >= 0 && state.coa[idx]) state.coa[idx] = obj;
+      else state.coa.push(obj);
+      saveState(); resetCOAForm(); render();
+    }
+    function editCOA(i) {
+      var c = state.coa[i]; if (!c) return;
+      document.getElementById("cEditIndex").value = i;
+      document.getElementById("cCode").value = c.code; document.getElementById("cTitle").value = c.title; document.getElementById("cMod").value = c.mod;
+      document.getElementById("coaFormTitle").textContent = "Edit COA: " + c.code;
+    }
+    function deleteCOA(i) {
+      if (!confirm("Delete this COA account?")) return;
+      state.coa.splice(i, 1); saveState(); render();
+    }
+    function resetCOAForm() {
+      document.getElementById("cEditIndex").value = -1;
+      ["cCode", "cTitle", "cMod"].forEach(function (id) { document.getElementById(id).value = ""; });
+      document.getElementById("coaFormTitle").textContent = "Add / Edit Chart of Accounts";
+    }
+
+    /* VOUCHER VIEW / EDIT / DELETE */
+    function viewVoucher(id) {
+      var v = state.vouchers.find(function (x) { return x.id === id; }); if (!v) return;
+      var p = state.parties.find(function (x) { return x.code === v.partyCode; }) || { name: "—", father: "—", address: "—", phone: "" };
+      document.getElementById("vmTitle").textContent = "Voucher View • " + v.id;
+      document.getElementById("vmBody").innerHTML =
+        '<p><b>Date:</b> ' + esc(v.date) + '</p>' +
+        '<p><b>Event:</b> ' + esc(v.event) + ' | <b>Host:</b> ' + esc(v.host || "—") + '</p>' +
+        '<p><b>Party:</b> ' + esc(p.name) + ' (Father: ' + esc(p.father) + ', Address: ' + esc(p.address) + ', Phone: ' + esc(p.phone || "—") + ')</p>' +
+        '<p><b>COA:</b> ' + esc(v.coaCode) + ' | <b>Item/Remarks:</b> ' + esc(v.itemLabel || v.desc) + '</p>' +
+        '<p><b>Debit:</b> ' + esc(v.debitCode) + ' • <b>Credit:</b> ' + esc(v.creditCode) + ' • <b>Amount:</b> PKR ' + num(v.amount).toLocaleString() + '</p>';
+      document.getElementById("voucherModal").classList.remove("hidden");
+    }
+    function editVoucher(id) {
+      var v = state.vouchers.find(function (x) { return x.id === id; }); if (!v) return;
+      document.getElementById("vmTitle").textContent = "Edit Voucher • " + v.id;
+      document.getElementById("vmBody").innerHTML =
+        '<label>Date</label><input id="evDate" type="date" value="' + esc(v.date) + '" />' +
+        '<label style="margin-top:8px;">Event</label><input id="evEvent" value="' + esc(v.event) + '" />' +
+        '<label style="margin-top:8px;">Host</label><input id="evHost" value="' + esc(v.host || "") + '" />' +
+        '<label style="margin-top:8px;">COA Code</label><input id="evCOA" value="' + esc(v.coaCode) + '" />' +
+        '<label style="margin-top:8px;">Item / Remarks</label><input id="evItem" value="' + esc(v.itemLabel || v.desc) + '" />' +
+        '<label style="margin-top:8px;">Amount (PKR)</label><input id="evAmt" type="number" value="' + num(v.amount) + '" />' +
+        '<button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="saveEditedVoucher(\'' + esc(id) + '\')">Update Voucher</button>';
+      document.getElementById("voucherModal").classList.remove("hidden");
+    }
+    function saveEditedVoucher(id) {
+      var idx = state.vouchers.findIndex(function (x) { return x.id === id; }); if (idx === -1) return;
+      var v = state.vouchers[idx];
+      var amt = num(document.getElementById("evAmt").value);
+      var isIn = (v.sector === "income" || v.sector === "neudra_in");
+      v.date = document.getElementById("evDate").value || v.date;
+      v.event = document.getElementById("evEvent").value.trim() || v.event;
+      v.host = document.getElementById("evHost").value.trim() || v.host;
+      v.coaCode = document.getElementById("evCOA").value.trim() || v.coaCode;
+      v.itemLabel = document.getElementById("evItem").value.trim() || v.itemLabel;
+      v.amount = amt; v.inflow = isIn ? amt : 0; v.outflow = isIn ? 0 : amt;
+      if (isIn) v.creditCode = v.coaCode; else v.debitCode = v.coaCode;
+      saveState(); closeVoucherModal(); render();
+    }
+    function deleteVoucher(id) {
+      if (!confirm("Delete this voucher?")) return;
+      state.vouchers = state.vouchers.filter(function (x) { return x.id !== id; });
+      saveState(); render();
+    }
+    function closeVoucherModal() { document.getElementById("voucherModal").classList.add("hidden"); }
 
     function exportJSON() {
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "khata-book-pro-backup.json";
-      a.click();
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "khata-book-pro-backup.json"; a.click();
     }
-
     function importJSON(e) {
-      var file = e.target.files[0];
-      if (!file) return;
+      var file = e.target.files[0]; if (!file) return;
       var reader = new FileReader();
       reader.onload = function () {
         try {
           var d = JSON.parse(reader.result);
           if (!Array.isArray(d.vouchers)) { alert("Invalid JSON file."); return; }
-          state = normalizeImported(d);
-          saveState();
-          render();
-          alert("Backup imported safely.");
+          state = normalizeImported(d); saveState(); render(); alert("Backup imported safely.");
         } catch (err) { alert("Invalid JSON file."); }
       };
       reader.readAsText(file);
     }
-
     function toggleUrduReport() {
       urduReportVisible = !urduReportVisible;
       document.getElementById("ncReportUR").classList.toggle("hidden", !urduReportVisible);
-      document.getElementById("urduBtnLabel").textContent = urduReportVisible ? "Hide Urdu Report" : "اردو رپورٹ دیکھیں (Urdu)";
+      document.getElementById("urduBtnLabel").textContent = urduReportVisible ? "Hide Urdu Summary" : "اردو خلاصہ دیکھیں (Urdu)";
     }
 
     function drawMainHeadsSVG(rows) {
       var maxVal = Math.max.apply(null, [1].concat(rows.map(function (r) { return Math.max(r.inflow, r.outflow); })));
-      var bars = rows.map(function (r, i) {
-        var x = 14 + i * 68;
-        var hIn = Math.round((r.inflow / maxVal) * 120);
-        var hOut = Math.round((r.outflow / maxVal) * 120);
+      var bars = rows.slice(0, 8).map(function (r, i) {
+        var x = 14 + i * 76, hIn = Math.round((r.inflow / maxVal) * 120), hOut = Math.round((r.outflow / maxVal) * 120);
         return '<rect x="' + x + '" y="' + (140 - hIn) + '" width="18" height="' + hIn + '" rx="4" fill="#0f766e" />' +
                '<rect x="' + (x + 22) + '" y="' + (140 - hOut) + '" width="18" height="' + hOut + '" rx="4" fill="#2563eb" />' +
-               '<text x="' + (x + 20) + '" y="158" font-size="9" text-anchor="middle" fill="#475569">' + r.label.split(" ")[0] + '</text>';
+               '<text x="' + (x + 20) + '" y="158" font-size="9" text-anchor="middle" fill="#475569">' + esc(r.code) + '</text>';
       }).join("");
-      return '<svg viewBox="0 0 630 175" style="width:100%; height:auto;"><line x1="10" y1="140" x2="620" y2="140" stroke="#cbd5e1" stroke-width="1" />' + bars + '</svg>';
+      return '<svg viewBox="0 0 640 175" style="width:100%; height:auto;"><line x1="10" y1="140" x2="630" y2="140" stroke="#cbd5e1" />' + bars + '</svg>';
     }
 
     function drawTrendSVG(inflow, outflow) {
-      var total = Math.max(1, inflow + outflow);
-      var inPct = Math.round((inflow / total) * 100);
-      var outPct = 100 - inPct;
+      var total = Math.max(1, inflow + outflow), inPct = Math.round((inflow / total) * 100), outPct = 100 - inPct;
       return '<svg viewBox="0 0 520 175" style="width:100%; height:auto;">' +
              '<rect x="20" y="34" width="' + (inPct * 4.6) + '" height="28" rx="8" fill="#059669" />' +
              '<text x="20" y="24" font-size="12" fill="#0f172a">Inflow: PKR ' + inflow.toLocaleString() + ' (' + inPct + '%)</text>' +
@@ -626,9 +742,10 @@
     function render() {
       if (!document.getElementById("vDate").value) document.getElementById("vDate").value = todayISO();
       var prevCOA = document.getElementById("vCOA").value;
-      document.getElementById("vEvent").innerHTML = state.events.map(function (ev) { return '<option value="' + ev + '">' + ev + '</option>'; }).join("");
-      document.getElementById("vParty").innerHTML = state.parties.map(function (p) { return '<option value="' + p.code + '">' + p.code + ' • ' + p.name + ' (' + p.father + ')</option>'; }).join("");
-      document.getElementById("vCOA").innerHTML = state.coa.map(function (c) { return '<option value="' + c.code + '">' + c.code + ' • ' + c.title + '</option>'; }).join("");
+      document.getElementById("vEvent").innerHTML = state.events.map(function (ev) { return '<option value="' + esc(ev) + '">' + esc(ev) + '</option>'; }).join("");
+      document.getElementById("vHost").innerHTML = state.hosts.map(function (h) { return '<option value="' + esc(h) + '">' + esc(h) + '</option>'; }).join("");
+      document.getElementById("vParty").innerHTML = state.parties.map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.code) + ' • ' + esc(p.name) + ' (' + esc(p.father) + ')</option>'; }).join("");
+      document.getElementById("vCOA").innerHTML = state.coa.map(function (c) { return '<option value="' + esc(c.code) + '">' + esc(c.code) + ' • ' + esc(c.title) + '</option>'; }).join("");
       if (prevCOA) document.getElementById("vCOA").value = prevCOA; else onSectorChange();
 
       var totalIn = state.vouchers.reduce(function (s, v) { return s + num(v.inflow); }, 0);
@@ -637,53 +754,94 @@
 
       document.getElementById("auditChip").textContent = "Audit Balanced • Dr = Cr = " + totalDr.toLocaleString();
       document.getElementById("kpiCards").innerHTML =
-        '<div class="card"><div class="kpi-label">Total Inflow</div><div class="kpi-val">PKR ' + totalIn.toLocaleString() + '</div><div class="kpi-sub">Income & Neudra In</div></div>' +
-        '<div class="card"><div class="kpi-label">Total Outflow</div><div class="kpi-val">PKR ' + totalOut.toLocaleString() + '</div><div class="kpi-sub">Construction, Cards & Assets</div></div>' +
-        '<div class="card"><div class="kpi-label">Net Position</div><div class="kpi-val">PKR ' + (totalIn - totalOut).toLocaleString() + '</div><div class="kpi-sub">Across 7 Domains</div></div>' +
-        '<div class="card"><div class="kpi-label">Posted Vouchers</div><div class="kpi-val">' + state.vouchers.length + '</div><div class="kpi-sub">Double-Entry Verified</div></div>';
+        '<div class="card"><div class="kpi-label">Total Inflow</div><div class="kpi-val">PKR ' + totalIn.toLocaleString() + '</div><div class="kpi-sub">Neudra & Income</div></div>' +
+        '<div class="card"><div class="kpi-label">Total Outflow</div><div class="kpi-val">PKR ' + totalOut.toLocaleString() + '</div><div class="kpi-sub">Events & Expenses</div></div>' +
+        '<div class="card"><div class="kpi-label">Net Position</div><div class="kpi-val">PKR ' + (totalIn - totalOut).toLocaleString() + '</div><div class="kpi-sub">Live Balance</div></div>' +
+        '<div class="card"><div class="kpi-label">Posted Vouchers</div><div class="kpi-val">' + state.vouchers.length + '</div><div class="kpi-sub">View / Edit / Delete Ready</div></div>';
 
-      var headRows = MAIN_HEADS.map(function (h) {
-        var list = state.vouchers.filter(function (v) { return v.sector === h.key; });
-        var inf = list.reduce(function (s, v) { return s + num(v.inflow); }, 0);
-        var out = list.reduce(function (s, v) { return s + num(v.outflow); }, 0);
-        return { key: h.key, label: h.label, prefix: h.prefix, inflow: inf, outflow: out, net: inf - out };
+      var coaStats = {};
+      state.coa.forEach(function (c) { coaStats[c.code] = { code: c.code, title: c.title, inflow: 0, outflow: 0 }; });
+      state.vouchers.forEach(function (v) {
+        if (!coaStats[v.coaCode]) coaStats[v.coaCode] = { code: v.coaCode, title: v.coaCode, inflow: 0, outflow: 0 };
+        coaStats[v.coaCode].inflow += num(v.inflow);
+        coaStats[v.coaCode].outflow += num(v.outflow);
       });
-
-      document.getElementById("mainHeadsChart").innerHTML = drawMainHeadsSVG(headRows);
+      var coaRows = Object.keys(coaStats).map(function (k) { return coaStats[k]; });
+      document.getElementById("mainHeadsChart").innerHTML = drawMainHeadsSVG(coaRows);
       document.getElementById("trendChart").innerHTML = drawTrendSVG(totalIn, totalOut);
-      document.getElementById("headSummaryBody").innerHTML = headRows.map(function (r) {
-        return '<tr><td><strong>' + r.label + '</strong></td><td><span class="badge">' + r.prefix + '</span></td><td>' + r.inflow.toLocaleString() + '</td><td>' + r.outflow.toLocaleString() + '</td><td>' + r.net.toLocaleString() + '</td></tr>';
+      document.getElementById("headSummaryBody").innerHTML = coaRows.map(function (r) {
+        return '<tr><td><span class="badge">' + esc(r.code) + '</span></td><td>' + esc(r.title) + '</td><td>' + r.inflow.toLocaleString() + '</td><td>' + r.outflow.toLocaleString() + '</td><td>' + (r.inflow - r.outflow).toLocaleString() + '</td></tr>';
       }).join("");
 
-      document.getElementById("partiesBody").innerHTML = state.parties.map(function (p) {
-        return '<tr><td>' + p.code + '</td><td>' + p.name + '</td><td>' + p.father + '</td><td>' + p.address + '</td></tr>';
+      document.getElementById("partiesBody").innerHTML = state.parties.map(function (p, i) {
+        return '<tr><td>' + esc(p.code) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.father) + '</td><td>' + esc(p.address) + '</td><td>' + esc(p.phone || "—") + '</td>' +
+               '<td class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="editParty(' + i + ')">Edit</button>' +
+               '<button type="button" class="btn btn-danger btn-sm" onclick="deleteParty(' + i + ')">Delete</button></td></tr>';
       }).join("");
 
-      document.getElementById("coaBody").innerHTML = state.coa.map(function (c) {
-        return '<tr><td>' + c.code + '</td><td>' + c.title + '</td><td><span class="badge">' + c.mod + '</span></td></tr>';
+      document.getElementById("coaBody").innerHTML = state.coa.map(function (c, i) {
+        return '<tr><td>' + esc(c.code) + '</td><td>' + esc(c.title) + '</td><td><span class="badge">' + esc(c.mod) + '</span></td>' +
+               '<td class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="editCOA(' + i + ')">Edit</button>' +
+               '<button type="button" class="btn btn-danger btn-sm" onclick="deleteCOA(' + i + ')">Delete</button></td></tr>';
       }).join("");
 
-      var pMap = {};
-      state.parties.forEach(function (p) { pMap[p.code] = p; });
+      var pMap = {}; state.parties.forEach(function (p) { pMap[p.code] = p; });
       document.getElementById("ledgerBody").innerHTML = state.vouchers.map(function (v) {
-        var p = pMap[v.partyCode] || { name: "—", father: "—", address: "—" };
-        return '<tr><td>' + v.date + '</td><td>' + v.coaCode + '</td><td><span class="badge">' + v.sector + '</span> ' + (v.event || "") + '</td>' +
-               '<td>' + p.name + ' <span style="color:var(--muted);">(' + p.father + ', ' + p.address + ')</span></td>' +
-               '<td>' + (v.itemLabel || v.desc) + '</td><td>' + v.debitCode + ': ' + num(v.amount).toLocaleString() + '</td><td>' + v.creditCode + ': ' + num(v.amount).toLocaleString() + '</td></tr>';
+        var p = pMap[v.partyCode] || { name: "—", father: "—", address: "—", phone: "" };
+        return '<tr><td>' + esc(v.date) + '</td><td><span class="badge">' + esc(v.coaCode) + '</span></td>' +
+               '<td><b>' + esc(v.event) + '</b><br><span style="color:var(--muted);">Host: ' + esc(v.host || "—") + '</span></td>' +
+               '<td>' + esc(p.name) + '<br><span style="color:var(--muted);">' + esc(p.father) + ' • ' + esc(p.address) + (p.phone ? ' • ' + esc(p.phone) : '') + '</span></td>' +
+               '<td>' + esc(v.itemLabel || v.desc) + '</td><td>' + num(v.amount).toLocaleString() + '</td>' +
+               '<td class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="viewVoucher(\'' + esc(v.id) + '\')">View</button>' +
+               '<button type="button" class="btn btn-ghost btn-sm" onclick="editVoucher(\'' + esc(v.id) + '\')">Edit</button>' +
+               '<button type="button" class="btn btn-danger btn-sm" onclick="deleteVoucher(\'' + esc(v.id) + '\')">Delete</button></td></tr>';
       }).join("");
 
-      var neudraIn = headRows.find(function (r) { return r.key === "neudra_in"; }).inflow;
-      var neudraOut = headRows.find(function (r) { return r.key === "neudra_out"; }).outflow;
-      var constExp = headRows.find(function (r) { return r.key === "construction"; }).outflow;
+      var nIn = (coaStats["50-01-000"] || { inflow: 0 }).inflow;
+      var sExp = (coaStats["50-02-001"] || { outflow: 0 }).outflow;
+      var nExp = (coaStats["50-02-002"] || { outflow: 0 }).outflow;
+      var rExp = (coaStats["50-20-000"] || { outflow: 0 }).outflow;
+      var cExp = (coaStats["30-10-003"] || { outflow: 0 }).outflow;
 
       document.getElementById("ncReportEN").innerHTML =
-        '<p style="margin:0;"><strong>Neudra Received:</strong> PKR ' + neudraIn.toLocaleString() +
-        ' &nbsp;|&nbsp; <strong>Neudra Given:</strong> PKR ' + neudraOut.toLocaleString() +
-        ' &nbsp;|&nbsp; <strong>Construction (30-10-003):</strong> PKR ' + constExp.toLocaleString() + '</p>';
+        '<p style="margin:0;"><b>Neudra In:</b> ' + nIn.toLocaleString() +
+        ' | <b>Sadia (50-02-001):</b> ' + sExp.toLocaleString() +
+        ' | <b>Nazia (50-02-002):</b> ' + nExp.toLocaleString() +
+        ' | <b>Return/Exp (50-20-000):</b> ' + rExp.toLocaleString() +
+        ' | <b>Construction (30-10-003):</b> ' + cExp.toLocaleString() + '</p>';
       document.getElementById("ncReportUR").innerHTML =
-        '<strong>نیوندرا جات و تعمیرات کی رپورٹ:</strong> وصول شدہ نیوندرا: <b>' + neudraIn.toLocaleString() +
-        ' روپے</b> • دیا گیا نیوندرا / سامان: <b>' + neudraOut.toLocaleString() +
-        ' روپے</b> • تعمیراتی اخراجات (30-10-003): <b>' + constExp.toLocaleString() + ' روپے</b>';
+        '<strong>خلاصہ رپورٹ:</strong> وصولی: <b>' + nIn.toLocaleString() + '</b> • شادی سعدیہ عباس: <b>' + sExp.toLocaleString() +
+        '</b> • شادی نازیہ عباس: <b>' + nExp.toLocaleString() + '</b> • واپسی/خرچ: <b>' + rExp.toLocaleString() +
+        '</b> • تعمیرات: <b>' + cExp.toLocaleString() + '</b>';
+
+      var byParty = {};
+      state.vouchers.forEach(function (v) {
+        var code = v.partyCode || "901000001";
+        if (!byParty[code]) byParty[code] = { leya: 0, deya: 0, rows: [] };
+        byParty[code].leya += num(v.inflow);
+        byParty[code].deya += num(v.outflow);
+        byParty[code].rows.push(v);
+      });
+
+      document.getElementById("stmtSummaryBody").innerHTML = Object.keys(byParty).map(function (code) {
+        var p = pMap[code] || { name: code, father: "—", address: "—", phone: "" };
+        var b = byParty[code];
+        return '<tr><td>' + esc(code) + '</td><td><b>' + esc(p.name) + '</b> (' + esc(p.father) + ', ' + esc(p.address) + (p.phone ? ', ' + esc(p.phone) : '') + ')</td>' +
+               '<td>' + b.leya.toLocaleString() + '</td><td>' + b.deya.toLocaleString() + '</td><td>' + (b.leya - b.deya).toLocaleString() + '</td></tr>';
+      }).join("");
+
+      document.getElementById("partyStatements").innerHTML = Object.keys(byParty).map(function (code) {
+        var p = pMap[code] || { name: code, father: "—", address: "—", phone: "" };
+        var b = byParty[code];
+        var rowsHTML = b.rows.map(function (r) {
+          return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.event) + '</td><td>' + (num(r.inflow) ? num(r.inflow).toLocaleString() : '') + '</td>' +
+                 '<td>' + (num(r.outflow) ? num(r.outflow).toLocaleString() : '') + '</td><td>' + esc(r.itemLabel || r.desc) + '</td></tr>';
+        }).join("");
+        return '<div class="stmt-card"><div class="stmt-head"><b>' + esc(code) + ' ' + esc(p.name) + '</b><span>میزبان: ' + esc(b.rows[0].host || "—") + '</span></div>' +
+               '<div class="stmt-meta">ولدیت: ' + esc(p.father) + ' • پتا: ' + esc(p.address) + (p.phone ? ' • فون: ' + esc(p.phone) : '') + '</div>' +
+               '<table><thead><tr><th>تاریخ</th><th>تقریب</th><th>لیا</th><th>دیا</th><th>ریمارکس</th></tr></thead><tbody>' + rowsHTML +
+               '<tr><td colspan="2"><b>میزان</b></td><td><b>' + b.leya.toLocaleString() + '</b></td><td><b>' + b.deya.toLocaleString() + '</b></td><td><b>بیلنس: ' + (b.leya - b.deya).toLocaleString() + '</b></td></tr></tbody></table></div>';
+      }).join("");
 
       var tb = {};
       state.coa.forEach(function (c) { tb[c.code] = { title: c.title, dr: 0, cr: 0 }; });
@@ -691,12 +849,11 @@
         var a = num(v.amount);
         if (!tb[v.debitCode]) tb[v.debitCode] = { title: v.debitCode, dr: 0, cr: 0 };
         if (!tb[v.creditCode]) tb[v.creditCode] = { title: v.creditCode, dr: 0, cr: 0 };
-        tb[v.debitCode].dr += a;
-        tb[v.creditCode].cr += a;
+        tb[v.debitCode].dr += a; tb[v.creditCode].cr += a;
       });
       document.getElementById("trialBody").innerHTML = Object.keys(tb).map(function (code) {
         var t = tb[code];
-        return '<tr><td>' + code + '</td><td>' + t.title + '</td><td>' + t.dr.toLocaleString() + '</td><td>' + t.cr.toLocaleString() + '</td></tr>';
+        return '<tr><td>' + esc(code) + '</td><td>' + esc(t.title) + '</td><td>' + t.dr.toLocaleString() + '</td><td>' + t.cr.toLocaleString() + '</td></tr>';
       }).join("");
     }
 
