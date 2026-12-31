@@ -50,14 +50,22 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-    .brand img {
+    .brand img, .brand .logo-fallback {
       width: 48px;
       height: 48px;
       border-radius: 10px;
-      object-fit: cover;
       border: 2px solid rgba(255,255,255,0.35);
       background: #0b2545;
       flex-shrink: 0;
+    }
+    .brand img { object-fit: cover; }
+    .brand .logo-fallback {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
     }
     .brand h1 { margin: 0; font-size: 14px; letter-spacing: 0.2px; line-height: 1.25; }
     .brand p { margin: 3px 0 0; font-size: 11px; color: #cbd5e1; }
@@ -284,6 +292,7 @@
       transition: all 0.25s ease;
       z-index: 9999;
       pointer-events: none;
+      max-width: 90vw;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -300,7 +309,8 @@
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <img src="logo.jpg" alt="Logo" onerror="this.style.display='none'" />
+        <img src="logo.jpg" alt="Logo" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex';" />
+        <div class="logo-fallback" id="logoFallback">AT</div>
         <div>
           <h1>M. Abbas Talib Expense</h1>
           <p>V24 Pakistan • V25.2 Core</p>
@@ -388,11 +398,9 @@
       <div class="kpi bg-navy"><div class="lbl">Saved Vouchers</div><div class="val" id="kpiCount">0</div></div>
     </div>
 
-    <!-- SHARED DATALISTS FOR FULL SEARCH -->
     <datalist id="coaList"></datalist>
     <datalist id="partyList"></datalist>
 
-    <!-- DASHBOARD -->
     <section class="tab-panel active" id="panel-dashboard">
       <div class="card">
         <div class="card-head"><strong>Trial Balance Summary (COA)</strong></div>
@@ -403,7 +411,6 @@
       </div>
     </section>
 
-    <!-- REPORTS & STATEMENTS -->
     <section class="tab-panel" id="panel-reports">
       <div class="card">
         <div class="no-print">
@@ -451,7 +458,6 @@
       </div>
     </section>
 
-    <!-- VOUCHER ENTRY -->
     <section class="tab-panel" id="panel-voucher">
       <div class="card">
         <div class="card-head"><strong>Voucher Entry</strong><span id="voucherNoLabel">V-001</span></div>
@@ -484,7 +490,6 @@
           <label class="fld">Narration / Details <input type="text" id="vNote" placeholder="نقد / کپڑا / سوٹ / قسط" /></label>
         </div>
 
-        <!-- INSTALLMENT SCHEDULE GENERATOR IN VOUCHER ENTRY -->
         <div class="inst-extra" id="instExtraBox">
           <div style="font-weight:700; color:#1d4ed8; margin-bottom:8px;">Installment / BC Schedule Auto-Generator</div>
           <div class="form-grid" style="margin-bottom:6px;">
@@ -499,7 +504,6 @@
       </div>
     </section>
 
-    <!-- NEUDRA -->
     <section class="tab-panel" id="panel-neudra">
       <div class="card">
         <div class="card-head"><strong>Neudrajaat (Event Ledger)</strong><span style="font-size:12px;color:#64748b;">آپ کے نئے اسپیسیمن کے بعد اس کی رپورٹ سیٹ کی جائے گی</span></div>
@@ -510,7 +514,6 @@
       </div>
     </section>
 
-    <!-- LOANS -->
     <section class="tab-panel" id="panel-loans">
       <div class="card">
         <div class="card-head">
@@ -524,7 +527,6 @@
       </div>
     </section>
 
-    <!-- INSTALLMENTS & BC PLANS WITH TICK-TO-POST SCHEDULE -->
     <section class="tab-panel" id="panel-installments">
       <div class="card">
         <div class="card-head">
@@ -555,7 +557,6 @@
       </div>
     </section>
 
-    <!-- PARTIES -->
     <section class="tab-panel" id="panel-parties">
       <div class="card">
         <div class="card-head"><strong>Parties, Vendors &amp; Items</strong></div>
@@ -566,7 +567,6 @@
       </div>
     </section>
 
-    <!-- COA -->
     <section class="tab-panel" id="panel-coa">
       <div class="card">
         <div class="card-head"><strong>Chart of Accounts (COA)</strong></div>
@@ -577,7 +577,6 @@
       </div>
     </section>
 
-    <!-- VOUCHERS LOG -->
     <section class="tab-panel" id="panel-vouchers">
       <div class="card">
         <div class="card-head">
@@ -648,7 +647,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+      toast._t = setTimeout(() => el.classList.remove('show'), 4200);
     }
 
     function fmt(n) {
@@ -860,7 +859,7 @@
         return;
       }
 
-      container.innerHTML = list.map((p, i) => {
+      container.innerHTML = list.map((p) => {
         if (Array.isArray(p.schedule) && p.schedule.length) {
           const paidCount = p.schedule.filter(s => s.paid).length;
           const rows = p.schedule.map(s => `
@@ -885,7 +884,6 @@
             </div>
           `;
         }
-        // Backward compatibility for imported single-line installments
         return `
           <div class="plan-card">
             <div class="plan-head">
@@ -903,8 +901,8 @@
       const folder = String(v.folder || v.type || '').trim();
       const t = String(v.type || '').toLowerCase();
       const amt = Number(v.amount || 0);
-      let inflow = v.inflow !== undefined ? Number(v.inflow || 0) : 0;
-      let outflow = v.outflow !== undefined ? Number(v.outflow || 0) : 0;
+      let inflow = v.inflow !== undefined ? Number(v.inflow || 0) : Number(v.received || 0);
+      let outflow = v.outflow !== undefined ? Number(v.outflow || 0) : Number(v.paid || 0);
       if (inflow === 0 && outflow === 0 && amt > 0) {
         if (t === 'income' || folder.toUpperCase() === 'NDI') inflow = amt;
         else outflow = amt;
@@ -1212,7 +1210,8 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
+          const cleanText = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+          const parsed = JSON.parse(cleanText);
           const payload = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
           const nextCOA = normalizeCOA(payload.coa || payload.accounts || [], state.coa || DEFAULT_COA);
           const rawVouchers = payload.vouchers || payload.voucherLog || [];
@@ -1222,12 +1221,22 @@
             nextCOA.push({ code: suspenseCode, name: 'Unmapped / Suspense Account', category: 'Suspense', normalSide: 'Debit' });
           }
 
-          state = Object.assign(structuredClone(DEFAULT_STATE), payload, { coa: nextCOA, vouchers: mapped });
+          state = Object.assign(structuredClone(DEFAULT_STATE), payload, {
+            coa: nextCOA,
+            vouchers: mapped,
+            parties: Array.isArray(payload.parties) ? payload.parties : (state.parties || []),
+            neudra: Array.isArray(payload.neudra) ? payload.neudra : (state.neudra || []),
+            loans: Array.isArray(payload.loans) ? payload.loans : (state.loans || []),
+            installments: Array.isArray(payload.installments) ? payload.installments : (state.installments || [])
+          });
           saveState();
           renderAllViews();
           toast(needsSuspense ? 'JSON میپ ہوا (کچھ واؤچرز Suspense میں گئے)' : 'JSON کامیابی سے میپ اور لوڈ ہو گیا');
-        } catch {
-          toast('Invalid JSON');
+        } catch (err) {
+          console.error('importJSON error:', err);
+          toast('JSON Error: ' + err.message);
+        } finally {
+          e.target.value = '';
         }
       };
       reader.readAsText(file);
