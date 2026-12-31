@@ -894,6 +894,46 @@ function renderAllViews() { renderOverviewStrip(); renderNeudra(); renderLoans()
 document.getElementById('vDate').value = new Date().toISOString().slice(0,10);
 document.getElementById('ipStart').value = new Date().toISOString().slice(0,10);
 nextVoucherNo(); initCombos(); renderAllViews();
+  const FIREBASE_DB_URL = 'https://YOUR-PROJECT-default-rtdb.firebaseio.com';
+const FIREBASE_NODE = 'khata_book_v25_state/owner_main.json';
+
+async function pushToFirebase() {
+  if (!FIREBASE_DB_URL.startsWith('https://') || FIREBASE_DB_URL.includes('YOUR-PROJECT')) {
+    return toast('پہلے Firebase DB URL درج کریں');
+  }
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updatedAt: new Date().toISOString(), data: state })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    document.getElementById('storageStatus').textContent = 'Cloud Synced ' + new Date().toLocaleTimeString();
+    toast('ڈیٹا فائربیس پر محفوظ ہو گیا');
+  } catch (err) {
+    toast('سنک میں مسئلہ: ' + err.message);
+  }
+}
+
+async function pullFromFirebase() {
+  if (!FIREBASE_DB_URL.startsWith('https://') || FIREBASE_DB_URL.includes('YOUR-PROJECT')) {
+    return toast('پہلے Firebase DB URL درج کریں');
+  }
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const payload = await res.json();
+    if (!payload || !payload.data) return toast('کلاؤڈ پر کوئی بیک اپ نہیں ملا');
+    state = Object.assign(structuredClone(DEFAULT_STATE), payload.data);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    nextVoucherNo();
+    initCombos();
+    renderAllViews();
+    toast('تازہ ڈیٹا لوڈ ہو گیا');
+  } catch (err) {
+    toast('لوڈ میں مسئلہ: ' + err.message);
+  }
+}
 </script>
 </body>
 </html>
