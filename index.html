@@ -196,4 +196,396 @@
               <div><label>Father / Waldiyat</label><input id="vFather" /></div>
               <div><label>Address</label><input id="vAddr" /></div>
               <div><label>Kind / Item</label><input id="vKi" value="نقد" /></div>
-              <div><label>Remarks</label><input id="vNo" />
+              <div><label>Remarks</label><input id="vNo" /></div>
+            </div>
+            <button class="btn p" type="submit">Save &amp; Sync Voucher</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="sec-list" class="sec">
+        <div class="card">
+          <div class="grid4" style="margin-bottom:10px;">
+            <input id="qInp" placeholder="Search name, event, item..." />
+            <select id="fMod"><option value="ALL">All Modules</option><option value="construction">Construction</option><option value="wedding">Wedding</option></select>
+            <select id="fSt"><option value="ALL">All Status</option><option value="APPROVED">APPROVED</option><option value="PENDING_ADMIN">PENDING_ADMIN</option></select>
+            <button class="btn g" id="clrBtn">Clear</button>
+          </div>
+          <div class="twrap"><table><thead><tr><th>Date</th><th>ID</th><th>Module</th><th>Type</th><th>Event</th><th>Party</th><th>COA</th><th>Item</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div>
+          <div class="mcards" id="mc"></div>
+        </div>
+      </section>
+
+      <section id="sec-coa" class="sec">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">Chart of Accounts (COA)</h3>
+              <div class="title-sub">30-10-xxx Installments • 50-01 Neudra Income • 50-02 Wedding Expenses • 50-20 Neudra Expense</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="coaCodeInp" placeholder="Code (e.g. 30-10-004)" style="width:160px;" />
+              <input id="coaTitleInp" placeholder="Account Title" style="width:180px;" />
+              <select id="coaModInp" style="width:auto;"><option value="construction">Construction</option><option value="wedding">Wedding</option></select>
+              <button class="btn p" id="addCoaBtn" type="button">+ Add COA</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="coaSearch" placeholder="Search code, party, event..." style="max-width:260px;" oninput="renderCOA()" />
+            <select id="coaTab" style="width:auto;" onchange="renderCOA()">
+              <option value="ALL">All</option>
+              <option value="COA">COA Heads</option>
+              <option value="PARTY">Parties</option>
+              <option value="EVENT">Events</option>
+            </select>
+          </div>
+          <div class="twrap">
+            <table>
+              <thead><tr><th>Type</th><th>Code</th><th>Title</th><th>Module</th><th>IN</th><th>OUT</th><th>Balance</th></tr></thead>
+              <tbody id="coaTb"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-rep" class="sec">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="margin:0;">Reports &amp; Print Center</h3>
+            <select id="rLang" style="width:auto;"><option value="ur">اردو (SS 2 Format)</option><option value="en">English</option></select>
+          </div>
+          <div class="rep-grid">
+            <div class="rep-tile">
+              <h4>Party Detailed Cards (SS-2)</h4>
+              <p>Separate card per party with IN, OUT, Remarks &amp; Balance.</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn ok" onclick="openRep('party_wedding','ur')">Neudrajaat (اردو)</button>
+                <button class="btn b" onclick="openRep('party_construction','ur')">Construction (اردو)</button>
+              </div>
+            </div>
+            <div class="rep-tile">
+              <h4>Party Balance Summary</h4>
+              <p>Single-sheet trial balance by party.</p>
+              <button class="btn p" style="margin-top:auto;" onclick="openRep('party_balance','en')">Open Balance</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bnav">
+    <button data-s="dash" class="active">Home</button>
+    <button data-s="entry">Entry</button>
+    <button data-s="list">List</button>
+    <button data-s="rep">Reports</button>
+  </nav>
+
+  <div id="repModal" class="modal">
+    <div class="mbox">
+      <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <strong>Print Preview</strong>
+        <div style="display:flex;gap:8px;">
+          <select id="mLang" style="width:auto;" onchange="renderRep()"><option value="ur">اردو</option><option value="en">English</option></select>
+          <button class="btn p" onclick="window.print()">Print / PDF</button>
+          <button class="btn g" onclick="document.getElementById('repModal').classList.remove('open')">Close</button>
+        </div>
+      </div>
+      <div id="printArea"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCdmNH21TaV9T-uN1a3G3w-X4WT6nvX708",
+      authDomain: "khata-book-production.firebaseapp.com",
+      databaseURL: "https://khata-book-production-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "khata-book-production",
+      storageBucket: "khata-book-production.firebasestorage.app",
+      messagingSenderId: "80295458298",
+      appId: "1:80295458298:web:d3f8914fdd490be276e043"
+    };
+    const ADMIN_UID = "vml6umbqCT635hy3fBAdjan6pm1";
+    const DB_PATH = "khata_neudra_app_v1/ledger_state";
+
+    const DEFAULT_COA = [
+      { code:"30-10-003", title:"Installment Expense (تعمیراتی قسط خرچ)", mod:"construction" },
+      { code:"50-01-000", title:"Neudra Income (نیوندرا وصولی)", mod:"wedding" },
+      { code:"50-02-001", title:"Wedding Expense — Sadia Abbas", mod:"wedding" },
+      { code:"50-02-002", title:"Wedding Expense — Nazia Abbas", mod:"wedding" },
+      { code:"50-20-000", title:"Neudra Expense (نیوندرا واپسی / خرچ)", mod:"wedding" }
+    ];
+
+    const K = { u:"KB_U1", s:"KB_S1", v:"KB_V1", c:"KB_COA1" };
+    const getJ = (k,d)=>{ try{return JSON.parse(localStorage.getItem(k)||"null") ?? d;}catch{return d;} };
+    const setJ = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
+    const fmt = n => Number(n||0).toLocaleString("en-US");
+
+    let users = getJ(K.u, {});
+    let vouchers = getJ(K.v, []);
+    let coaList = getJ(K.c, DEFAULT_COA);
+    let sess = JSON.parse(sessionStorage.getItem(K.s) || "null");
+    let firebaseUser = null, db = null, auth = null, suppressPush = false, pushTimer = null, repKind = "party_wedding";
+
+    const hasConfig = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_");
+    if (hasConfig) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
+      db = getDatabase(app);
+    }
+
+    const setSyncPill = (txt, ok=false) => {
+      const el = document.getElementById("syncBadge");
+      el.textContent = txt;
+      el.className = "sync-pill " + (ok ? "sync-ok" : "sync-warn");
+    };
+
+    const normalizeVoucher = (raw, i=0) => {
+      const d = raw || {};
+      const tRaw = String(d.type || "").toUpperCase();
+      const type = (tRaw.includes("OUT") || String(d.type).includes("دیا")) ? "OUT" : "IN";
+      const mod = String(d.mod || "").toLowerCase().includes("wed") ? "wedding" : "construction";
+      const amt = Number(String(d.amt ?? d.amount ?? 0).replace(/,/g,"")) || 0;
+      const st = String(d.st || "APPROVED").toUpperCase();
+      return {
+        id: String(d.id || ("V-" + (100000 + i))),
+        mod, date: String(d.date || new Date().toISOString().slice(0,10)),
+        type, amt, ev: String(d.ev || "General"), pa: String(d.pa || "Unknown"),
+        pcode: String(d.pcode || ""), father: String(d.father || ""),
+        address: String(d.address || ""), phone: String(d.phone || ""),
+        ki: String(d.ki || "نقد"), no: String(d.no || ""), st
+      };
+    };
+
+    const persistLocal = () => { setJ(K.v, vouchers); setJ(K.c, coaList); };
+
+    const pushCloudNow = async () => {
+      if (!db || !firebaseUser) return;
+      try {
+        setSyncPill("Cloud: Syncing...", false);
+        await set(ref(db, DB_PATH), {
+          updatedAt: Date.now(),
+          updatedBy: firebaseUser.uid,
+          ledger: {
+            schema: "khata-book-pro-v1",
+            coaVersion: "2026-coa-v1",
+            exportedAt: new Date().toISOString(),
+            coa: coaList,
+            vouchers
+          }
+        });
+        setSyncPill("Cloud: Synced", true);
+      } catch (e) {
+        setSyncPill("Cloud: Rule/Auth Error", false);
+      }
+    };
+
+    const scheduleCloudPush = () => {
+      persistLocal();
+      if (!db || !firebaseUser) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushCloudNow, 400);
+    };
+
+    const bindCloudListener = () => {
+      if (!db || !firebaseUser) return;
+      onValue(ref(db, DB_PATH), snap => {
+        const val = snap.val();
+        if (!val || !val.ledger) return;
+        suppressPush = true;
+        if (Array.isArray(val.ledger.vouchers)) vouchers = val.ledger.vouchers.map(normalizeVoucher);
+        if (Array.isArray(val.ledger.coa) && val.ledger.coa.length) coaList = val.ledger.coa;
+        persistLocal();
+        suppressPush = false;
+        setSyncPill("Cloud: Live", true);
+        render();
+      });
+    };
+
+    if (auth) {
+      onAuthStateChanged(auth, u => {
+        firebaseUser = u;
+        if (u) {
+          const isAdmin = u.uid === ADMIN_UID;
+          sess = { u: u.email, role: isAdmin ? "admin" : "user", uid: u.uid };
+          sessionStorage.setItem(K.s, JSON.stringify(sess));
+          gate.style.display = "none";
+          uBadge.textContent = `User: ${u.email} (${sess.role})`;
+          bindCloudListener();
+          render();
+        } else {
+          setSyncPill(hasConfig ? "Cloud: Signed Out" : "Cloud: Config Needed", false);
+        }
+      });
+    } else {
+      setSyncPill("Cloud: Config Needed", false);
+    }
+
+    tabCloud.onclick = () => { tabCloud.className="btn p"; tabLocal.className="btn g"; cloudBox.style.display="block"; localBox.style.display="none"; };
+    tabLocal.onclick  = () => { tabLocal.className="btn p"; tabCloud.className="btn g"; localBox.style.display="block"; cloudBox.style.display="none"; };
+
+    cLoginBtn.onclick = async () => {
+      gMsg.textContent = "";
+      if (!auth) { gMsg.textContent = "Add FIREBASE_CONFIG keys first; Local PIN still works."; return; }
+      try {
+        await signInWithEmailAndPassword(auth, cEmail.value.trim(), cPass.value);
+      } catch (e) {
+        gMsg.textContent = e.message || "Sign-in failed.";
+      }
+    };
+
+    let lMode = Object.keys(users).length ? "login" : "create";
+    roleBox.style.display = lMode === "create" ? "block" : "none";
+    gBtn.onclick = () => {
+      const u = (gUser.value||"").trim().toLowerCase(), p = (gPin.value||"").trim(), r = gRole.value;
+      if (u.length < 2 || !/^\d{4,7}$/.test(p)) { gMsg.textContent = "Enter valid username & 4-7 digit PIN."; return; }
+      if (lMode === "create") { users[u] = { role:r, pin:p }; setJ(K.u, users); }
+      else if (!users[u] || users[u].pin !== p) { gMsg.textContent = "Invalid credentials."; return; }
+      sess = { u, role: users[u].role };
+      sessionStorage.setItem(K.s, JSON.stringify(sess));
+      gate.style.display = "none";
+      uBadge.textContent = `User: ${u} (${sess.role})`;
+      render();
+    };
+
+    const doLock = async () => {
+      if (auth && firebaseUser) { try { await signOut(auth); } catch {} }
+      sessionStorage.removeItem(K.s); sess = null; gate.style.display = "flex";
+    };
+    lockTop.onclick = doLock; lockSide.onclick = doLock;
+    pushCloudBtn.onclick = pushCloudNow;
+
+    const go = s => {
+      document.querySelectorAll(".sec").forEach(x=>x.classList.remove("active"));
+      document.getElementById("sec-"+s).classList.add("active");
+      document.querySelectorAll(".nav,.bnav button").forEach(b=>b.classList.toggle("active",b.dataset.s===s));
+    };
+    document.querySelectorAll("[data-s]").forEach(el=>el.onclick=()=>go(el.dataset.s));
+
+    vDate.valueAsDate = new Date();
+    vForm.onsubmit = e => {
+      e.preventDefault(); if (!sess) return;
+      vouchers.unshift(normalizeVoucher({
+        id:"V-"+Date.now().toString().slice(-6),
+        mod:vMod.value, date:vDate.value, type:vType.value, amt:+vAmt.value||0,
+        ev:vEv.value.trim(), pa:vPa.value.trim(), pcode:vPcode.value.trim(),
+        father:vFather.value.trim(), address:vAddr.value.trim(), phone:vPhone.value.trim(),
+        ki:vKi.value.trim(), no:vNo.value.trim(),
+        st:sess.role==="admin"?"APPROVED":"PENDING_ADMIN"
+      }));
+      e.target.reset(); vDate.valueAsDate = new Date(); vKi.value="نقد";
+      if (!suppressPush) scheduleCloudPush();
+      render(); go("list");
+    };
+
+    window.setSt = (id, st) => {
+      if (sess?.role !== "admin") return;
+      const x = vouchers.find(v=>v.id===id);
+      if (x) { x.st = st; scheduleCloudPush(); render(); }
+    };
+
+    addCoaBtn.onclick = () => {
+      const code = (coaCodeInp.value||"").trim(), title = (coaTitleInp.value||"").trim(), mod = coaModInp.value;
+      if (!code || !title) return;
+      if (!coaList.some(c=>c.code===code)) coaList.push({ code, title, mod });
+      coaCodeInp.value = ""; coaTitleInp.value = "";
+      scheduleCloudPush(); renderCOA();
+    };
+
+    function renderCOA(){
+      const q = (coaSearch.value||"").trim().toLowerCase(), tab = coaTab.value;
+      const rows = [];
+      coaList.forEach(c => {
+        const hit = vouchers.filter(v => v.pcode === c.code || (c.code==="30-10-003" && !v.pcode && v.mod==="construction"));
+        const inA = hit.filter(v=>v.type==="IN").reduce((a,b)=>a+b.amt,0);
+        const outA = hit.filter(v=>v.type==="OUT").reduce((a,b)=>a+b.amt,0);
+        rows.push({ grp:"COA", code:c.code, title:c.title, mod:c.mod, inA, outA });
+      });
+      const pm = {};
+      vouchers.forEach(v=>{ const k=v.pa||"Unknown"; if(!pm[k]) pm[k]={grp:"PARTY",code:v.pcode||"PARTY",title:k,mod:v.mod,inA:0,outA:0}; if(v.type==="IN") pm[k].inA+=v.amt; else pm[k].outA+=v.amt; });
+      Object.values(pm).forEach(x=>rows.push(x));
+      const em = {};
+      vouchers.forEach(v=>{ const k=v.ev||"General"; if(!em[k]) em[k]={grp:"EVENT",code:"EVT",title:k,mod:v.mod,inA:0,outA:0}; if(v.type==="IN") em[k].inA+=v.amt; else em[k].outA+=v.amt; });
+      Object.values(em).forEach(x=>rows.push(x));
+      coaTb.innerHTML = rows.filter(r=>(tab==="ALL"||r.grp===tab)&&(!q||`${r.code} ${r.title} ${r.mod}`.toLowerCase().includes(q))).slice(0,400)
+        .map(r=>`<tr><td><b>${r.grp}</b></td><td><span class="num">${r.code}</span></td><td>${r.title}</td><td>${r.mod}</td><td class="c-in"><span class="num">${fmt(r.inA)}</span></td><td class="c-out"><span class="num">${fmt(r.outA)}</span></td><td class="c-bal"><span class="num">${fmt(r.inA-r.outA)}</span></td></tr>`).join("");
+    }
+
+    function render(){
+      const isA = sess?.role === "admin";
+      const sum = t => vouchers.filter(v=>v.type===t).reduce((a,b)=>a+b.amt,0);
+      kTot.textContent=fmt(vouchers.length); kIn.textContent=fmt(sum("IN")); kOut.textContent=fmt(sum("OUT"));
+      kApp.textContent=fmt(vouchers.filter(v=>v.st==="APPROVED").length); kPen.textContent=fmt(vouchers.filter(v=>v.st==="PENDING_ADMIN").length);
+      const net = sum("IN") - sum("OUT"); netBalTxt.textContent = `Net: ${fmt(net)}`;
+      const max = Math.max(sum("IN"), sum("OUT"), 1);
+      flowBars.innerHTML = [["Total IN",sum("IN"),"#0f766e"],["Total OUT",sum("OUT"),"#d97706"]].map(([l,v,c])=>`
+        <div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:.84rem;"><span>${l}</span><strong>${fmt(v)}</strong></div>
+        <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;"><div style="height:100%;width:${(v/max)*100}%;background:${c};"></div></div></div>`).join("");
+      recentBox.innerHTML = vouchers.slice(0,5).map(v=>`<div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;"><b>${v.pa}</b> • ${v.ki} • <span class="num">${fmt(v.amt)}</span></div>`).join("") || "No vouchers yet.";
+      const q=(qInp.value||"").toLowerCase(), fm=fMod.value, fs=fSt.value;
+      const rows = vouchers.filter(v=>(fm==="ALL"||v.mod===fm)&&(fs==="ALL"||v.st===fs)&&(!q||`${v.id} ${v.ev} ${v.pa} ${v.pcode} ${v.ki}`.toLowerCase().includes(q)));
+      tb.innerHTML = ""; mc.innerHTML = "";
+      rows.forEach(v=>{
+        const act = isA ? `<button class="btn ok" onclick="setSt('${v.id}','APPROVED')">Approve</button> <button class="btn bad" onclick="setSt('${v.id}','REJECTED')">Reject</button>` : "Admin only";
+        tb.innerHTML += `<tr><td>${v.date}</td><td>${v.id}</td><td>${v.mod}</td><td>${v.type}</td><td>${v.ev}</td><td>${v.pa}</td><td>${v.pcode}</td><td>${v.ki}</td><td>${fmt(v.amt)}</td><td>${v.st}</td><td>${act}</td></tr>`;
+        mc.innerHTML += `<div class="card"><b>${v.pa}</b> • ${v.ki} • ${v.st}<br>${v.date} | ${v.type}: <b>${fmt(v.amt)}</b><div style="margin-top:6px;">${act}</div></div>`;
+      });
+      renderCOA();
+    }
+    [qInp,fMod,fSt].forEach(el=>el.oninput=el.onchange=render);
+    clrBtn.onclick = ()=>{qInp.value="";fMod.value="ALL";fSt.value="ALL";render();};
+
+    window.openRep = (k,l)=>{ repKind=k; mLang.value=l||rLang.value; renderRep(); repModal.classList.add("open"); };
+    window.renderRep = ()=>{
+      const ur = mLang.value==="ur";
+      printArea.className = ur ? "rtl" : "";
+      const base = repKind==="party_wedding" ? vouchers.filter(v=>v.mod==="wedding") : repKind==="party_construction" ? vouchers.filter(v=>v.mod==="construction") : vouchers;
+      if (repKind==="party_balance") {
+        const g={}; base.forEach(v=>{ const k=v.pa||"Unknown"; if(!g[k])g[k]={inA:0,outA:0}; if(v.type==="IN")g[k].inA+=v.amt; else g[k].outA+=v.amt; });
+        printArea.innerHTML = `<h3>Party Balance Summary</h3><table><thead><tr><th>Party</th><th>IN</th><th>OUT</th><th>Balance</th></tr></thead><tbody>${Object.entries(g).map(([k,d])=>`<tr><td>${k}</td><td>${fmt(d.inA)}</td><td>${fmt(d.outA)}</td><td><b>${fmt(d.inA-d.outA)}</b></td></tr>`).join("")}</tbody></table>`;
+        return;
+      }
+      const g={}; base.forEach(v=>{ const k=v.pa||"Unknown"; if(!g[k])g[k]=[]; g[k].push(v); });
+      printArea.innerHTML = Object.entries(g).map(([party,rows])=>{
+        const inA=rows.filter(r=>r.type==="IN").reduce((a,b)=>a+b.amt,0), outA=rows.filter(r=>r.type==="OUT").reduce((a,b)=>a+b.amt,0);
+        return `<div class="card"><h4>${party} <small>(${rows[0]?.pcode||""})</small></h4><table><thead><tr><th>${ur?"تاریخ":"Date"}</th><th>${ur?"تقریب":"Event"}</th><th>IN</th><th>OUT</th><th>${ur?"ریمارکس":"Remarks"}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.date}</td><td>${r.ev}</td><td class="c-in">${r.type==="IN"?fmt(r.amt):""}</td><td class="c-out">${r.type==="OUT"?fmt(r.amt):""}</td><td>${r.no||""}</td></tr>`).join("")}</tbody></table><div style="margin-top:8px;"><b>IN: ${fmt(inA)} | OUT: ${fmt(outA)} | Bal: ${fmt(inA-outA)}</b></div></div>`;
+      }).join("");
+    };
+
+    const exp = ()=>{
+      const blob = new Blob([JSON.stringify({ coa:coaList, vouchers }, null, 2)], { type:"application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "khata-backup.json"; a.click();
+    };
+    expBtn.onclick = exp; expMob.onclick = exp;
+
+    impFile.onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const raw = JSON.parse(r.result);
+          const arr = Array.isArray(raw) ? raw : (raw.vouchers || raw.ledger?.vouchers || []);
+          if (!arr.length) return alert("JSON میں کوئی واؤچر نہیں ملا۔");
+          vouchers = arr.map(normalizeVoucher);
+          if (Array.isArray(raw.coa)) coaList = raw.coa;
+          scheduleCloudPush(); render();
+          alert(`Restore مکمل: ${vouchers.length} واؤچرز لوڈ ہو گئے۔`);
+        } catch { alert("Invalid JSON file."); }
+      };
+      r.readAsText(f);
+    };
+
+    if (sess && users[sess.u]) { gate.style.display="none"; uBadge.textContent=`User: ${sess.u} (${sess.role})`; render(); }
+  </script>
+</body>
+</html>
+```[cite: 14]
+
+### اگر لاگ ان میں اب بھی `auth/api-key-not-valid` آئے
+یہ کوڈ کی غلطی نہیں بلکہ **Firebase / Google Cloud کی طرف سے API Key کی توثیق رکنے** کا معاملہ ہے[cite: 13]۔ اس صورت میں:
+1. GitHub پر یہ نیا `index.html` کمٹ کر کے `Ctrl+Shift+R` سے ریفریش کریں۔
+2. اگر ایرر برقرار رہے تو **Google Cloud Console → APIs & Services → Credentials** میں ویب API Key کھولیں اور چیک کریں کہ **Application restrictions** میں `[https://dilavaizsanwal-bot.github.io/](https://dilavaizsanwal-bot.github.io/)*` درست لکھا ہو یا عارضی طور پر `None` کر کے ٹیسٹ کریں؛ ساتھ ہی **API restrictions** میں **Identity Toolkit API** فعال ہونا ضروری ہے۔
