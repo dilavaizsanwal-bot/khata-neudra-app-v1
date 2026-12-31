@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M. Abbas Talib Expense — V25.4 Core</title>
+  <title>M. Abbas Talib Expense — V25.5 Core</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23ffffff'>AT</text></svg>" />
   <style>
     :root {
@@ -330,7 +330,7 @@
         <div class="logo-fallback" id="logoFallback">AT</div>
         <div>
           <h1>M. Abbas Talib Expense</h1>
-          <p>V24 Pakistan • V25.4 Core</p>
+          <p>V24 Pakistan • V25.5 Core</p>
         </div>
       </div>
       <div class="nav-list" id="navList">
@@ -418,8 +418,8 @@
             <button class="r-pill" data-head="journal" onclick="setReportHead('journal', this)">Journal Vouchers (Audit / Mirror)</button>
           </div>
           <div class="form-grid">
-            <label class="fld">Search (Party / Ref / Account / Remarks)
-              <input type="text" id="repSearch" placeholder="Search party, ref, remarks..." oninput="renderReports()" />
+            <label class="fld">Search (Party / Ref / Account / Event / Remarks)
+              <input type="text" id="repSearch" placeholder="Search party, ref, event, remarks..." oninput="renderReports()" />
             </label>
             <label class="fld">From Date <input type="date" id="repFrom" onchange="renderReports()" /></label>
             <label class="fld">To Date <input type="date" id="repTo" onchange="renderReports()" /></label>
@@ -435,7 +435,7 @@
         <table>
           <thead>
             <tr>
-              <th>Date</th><th>Voucher / Ref</th><th>Folder</th><th>Account</th><th>Vendor / Party</th><th>Mode</th>
+              <th>Date</th><th>Voucher / Ref</th><th>Folder</th><th>Account</th><th>Vendor / Party</th><th>Mode / Event</th>
               <th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th class="num">Balance</th><th>Remarks</th>
             </tr>
           </thead>
@@ -480,8 +480,11 @@
         </div>
 
         <div class="extra-box neudra-box enter-flow-group" id="neudraExtraBox">
-          <div style="font-weight:700; color:#15803d; margin-bottom:8px;">Neudrajaat Item / Mode</div>
+          <div style="font-weight:700; color:#15803d; margin-bottom:8px;">Neudrajaat Event &amp; Item / Mode</div>
           <div class="form-grid" style="margin-bottom:0;">
+            <label class="fld">Event / Occasion (شادی / تقریب / کس کا ایونٹ)
+              <input type="text" id="vNeudraEvent" placeholder="مثلاً: شادی نازیہ عباس، ولیمہ، فوتگی" />
+            </label>
             <label class="fld">Item / Mode (10 Standard Items)
               <select id="vNeudraItem">
                 <option value="Cash">Cash</option>
@@ -535,7 +538,7 @@
       <div class="card">
         <div class="card-head"><strong>Neudrajaat (Event Ledger)</strong></div>
         <table>
-          <thead><tr><th>Date</th><th>Ref</th><th>Account</th><th>Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
+          <thead><tr><th>Date</th><th>Ref</th><th>Account</th><th>Party</th><th>Event</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="neudraBody"></tbody>
         </table>
       </div>
@@ -588,7 +591,7 @@
       <div class="card">
         <div class="card-head"><strong>Vouchers &amp; Print Log</strong><button class="btn secondary" onclick="openHeadReport('all')">Open Full Report</button></div>
         <table>
-          <thead><tr><th>Voucher / Ref</th><th>Date</th><th>Folder</th><th>Account</th><th>Vendor / Party</th><th>Mode</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
+          <thead><tr><th>Voucher / Ref</th><th>Date</th><th>Folder</th><th>Account</th><th>Vendor / Party</th><th>Mode / Event</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="vouchersBody"></tbody>
         </table>
       </div>
@@ -886,36 +889,20 @@
       if (idx === -1) return;
       const plan = state.installments[idx];
 
-      const newName = prompt('Plan / Item Name:', plan.name || '');
-      if (newName === null) return;
-      const newVendor = prompt('Vendor / Party:', plan.vendor || '');
-      if (newVendor === null) return;
-      const newTotalRaw = prompt('Total Amount (PKR):', String(plan.totalAmount || 0));
-      if (newTotalRaw === null) return;
-      const newTotal = Number(newTotalRaw);
+      const newName = prompt('Plan / Item Name:', plan.name || ''); if (newName === null) return;
+      const newVendor = prompt('Vendor / Party:', plan.vendor || ''); if (newVendor === null) return;
+      const newTotal = Number(prompt('Total Amount (PKR):', String(plan.totalAmount || 0)));
       if (!Number.isFinite(newTotal) || newTotal <= 0) return toast('درست رقم درج کریں');
-      const newCountRaw = prompt('Total Installments:', String(plan.count || 10));
-      if (newCountRaw === null) return;
-      const newCount = Math.max(1, parseInt(newCountRaw, 10) || 1);
+      const newCount = Math.max(1, parseInt(prompt('Total Installments:', String(plan.count || 10)) || '10', 10));
       const newStart = prompt('First Due Date (YYYY-MM-DD):', plan.startDate || new Date().toISOString().slice(0, 10));
       if (newStart === null) return;
 
       const oldPaid = Array.isArray(plan.schedule) ? plan.schedule.filter(s => s.paid) : [];
-      const rebuilt = createScheduleObject(
-        newName.trim() || plan.name,
-        newVendor.trim(),
-        plan.coaCode || '30-10-000',
-        newTotal,
-        newCount,
-        newStart.trim() || plan.startDate
-      );
+      const rebuilt = createScheduleObject(newName.trim() || plan.name, newVendor.trim(), plan.coaCode || '30-10-000', newTotal, newCount, newStart.trim() || plan.startDate);
       rebuilt.planId = plan.planId;
       oldPaid.forEach(pItem => {
         const target = rebuilt.schedule.find(s => s.idx === pItem.idx);
-        if (target) {
-          target.paid = true;
-          target.paidVoucherNo = pItem.paidVoucherNo;
-        }
+        if (target) { target.paid = true; target.paidVoucherNo = pItem.paidVoucherNo; }
       });
 
       state.installments[idx] = rebuilt;
@@ -925,8 +912,7 @@
     function deleteInstallmentPlan(planId) {
       const idx = (state.installments || []).findIndex(p => p.planId === planId);
       if (idx === -1) return;
-      const plan = state.installments[idx];
-      if (!confirm(`کیا آپ پلان "${plan.name || 'Installment Plan'}" ڈیلیٹ کرنا چاہتے ہیں؟`)) return;
+      if (!confirm(`کیا آپ پلان "${state.installments[idx].name || 'Installment Plan'}" ڈیلیٹ کرنا چاہتے ہیں؟`)) return;
       state.installments.splice(idx, 1);
       saveState(); renderAllViews(); toast('پلان ڈیلیٹ ہو گیا');
     }
@@ -988,9 +974,9 @@
       return {
         voucherNo: v.voucherNo || v.no || '', sourceRef: v.sourceRef || '', date: v.date || '', folder: folder || t,
         type: t, accountCode: code || '99-99-999', oldAccountCode: String(v.oldAccountCode || '').trim(),
-        partyName: v.partyName || v.vendor || '', mode: v.mode || 'Cash', inflow, outflow,
-        amount: amt || inflow || outflow, postingRole: String(v.postingRole || 'primary').trim(),
-        narration: v.narration || v.note || v.remarks || ''
+        partyName: v.partyName || v.vendor || '', eventName: v.eventName || v.event || v.occasion || '',
+        mode: v.mode || 'Cash', inflow, outflow, amount: amt || inflow || outflow,
+        postingRole: String(v.postingRole || 'primary').trim(), narration: v.narration || v.note || v.remarks || ''
       };
     }
 
@@ -1051,14 +1037,15 @@
       const rows = (state.vouchers || []).map(normVoucher)
         .filter(v => filterByHead(v, currentReportHead))
         .filter(v => (!from || (v.date && v.date >= from)) && (!to || (v.date && v.date <= to)))
-        .filter(v => !q || `${v.voucherNo} ${v.sourceRef} ${v.folder} ${v.accountCode} ${v.partyName} ${v.mode} ${v.narration}`.toLowerCase().includes(q))
+        .filter(v => !q || `${v.voucherNo} ${v.sourceRef} ${v.folder} ${v.accountCode} ${v.partyName} ${v.eventName} ${v.mode} ${v.narration}`.toLowerCase().includes(q))
         .sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
       let balance = 0, totalIn = 0, totalOut = 0;
       const bodyHtml = rows.map(v => {
         const isMirror = v.postingRole === 'mirror_jv';
         if (!isMirror || includeMirror) { totalIn += v.inflow; totalOut += v.outflow; balance += (v.inflow - v.outflow); }
-        return `<tr><td>${formatDateDMY(v.date)}</td><td>${v.voucherNo || '-'}${v.sourceRef ? `<br><small>${v.sourceRef}</small>` : ''}</td><td>${v.folder || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td class="num">${(!isMirror || includeMirror) ? fmt(balance) : 'excl.'}</td><td>${v.narration || ''}</td></tr>`;
+        const modeEvent = v.eventName ? `${v.mode || ''} (${v.eventName})` : (v.mode || '');
+        return `<tr><td>${formatDateDMY(v.date)}</td><td>${v.voucherNo || '-'}${v.sourceRef ? `<br><small>${v.sourceRef}</small>` : ''}</td><td>${v.folder || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${modeEvent}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td class="num">${(!isMirror || includeMirror) ? fmt(balance) : 'excl.'}</td><td>${v.narration || ''}</td></tr>`;
       }).join('');
       const grand = `<tr class="grand-total"><td colspan="6">GRAND TOTAL (${rows.length})</td><td class="num">${fmt(totalIn)}</td><td class="num">${fmt(totalOut)}</td><td class="num">${fmt(totalIn - totalOut)}</td><td></td></tr>`;
       document.getElementById('reportTableBody').innerHTML = rows.length ? bodyHtml + grand : `<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں</td></tr>`;
@@ -1086,6 +1073,7 @@
       let amount = Number(document.getElementById('vAmount').value || 0);
       let note = document.getElementById('vNote').value.trim();
       let mode = 'Cash';
+      let eventName = '';
 
       if (type === 'installment') {
         const planName = document.getElementById('vPlanName').value.trim() || note || 'Installment Plan';
@@ -1097,7 +1085,10 @@
         return;
       }
 
-      if (type === 'neudra') mode = document.getElementById('vNeudraItem').value || 'Cash';
+      if (type === 'neudra') {
+        mode = document.getElementById('vNeudraItem').value || 'Cash';
+        eventName = document.getElementById('vNeudraEvent').value.trim();
+      }
 
       if (type === 'construction') {
         const parentRef = (document.getElementById('vConstParentRef').value || '').trim();
@@ -1122,7 +1113,7 @@
 
       const v = {
         voucherNo: document.getElementById('voucherNoLabel').textContent,
-        sourceRef: ref, date, folder: type, type, coaCode, partyName, mode,
+        sourceRef: ref, date, folder: type, type, coaCode, partyName, eventName, mode,
         inflow: type === 'income' ? amount : 0, outflow: type === 'income' ? 0 : amount,
         amount, postingRole: 'primary', narration: note
       };
@@ -1132,6 +1123,7 @@
 
       document.getElementById('vAmount').value = ''; document.getElementById('vNote').value = '';
       document.getElementById('vParty').value = ''; document.getElementById('vRef').value = '';
+      if (document.getElementById('vNeudraEvent')) document.getElementById('vNeudraEvent').value = '';
       if (document.getElementById('vConstPaidNow')) document.getElementById('vConstPaidNow').value = '';
       saveState(); renderAllViews(); toast('واؤچر محفوظ ہو گیا');
     }
@@ -1147,11 +1139,13 @@
       const newRef = prompt('Ref:', v.sourceRef || v.voucherNo); if (newRef === null) return null;
       const newCoa = prompt('COA Code:', v.accountCode); if (newCoa === null) return null;
       const newParty = prompt('Party / Vendor:', v.partyName); if (newParty === null) return null;
+      const newEvent = v.type === 'neudra' || v.folder === 'neudra' ? prompt('Event / Occasion:', v.eventName || '') : v.eventName;
+      if (newEvent === null) return null;
       const currentAmt = v.inflow > 0 ? v.inflow : v.outflow;
       const newAmt = Number(prompt('Amount (PKR):', String(currentAmt))); if (!Number.isFinite(newAmt) || newAmt < 0) return null;
       const newNote = prompt('Remarks:', v.narration); if (newNote === null) return null;
       const isIncome = v.type === 'income' || (v.inflow > 0 && v.outflow === 0);
-      return { ...current, date: newDate.trim() || v.date, sourceRef: newRef.trim(), coaCode: newCoa.trim() || v.accountCode, partyName: newParty.trim(), inflow: isIncome ? newAmt : 0, outflow: isIncome ? 0 : newAmt, amount: newAmt, narration: newNote.trim() };
+      return { ...current, date: newDate.trim() || v.date, sourceRef: newRef.trim(), coaCode: newCoa.trim() || v.accountCode, partyName: newParty.trim(), eventName: String(newEvent || '').trim(), inflow: isIncome ? newAmt : 0, outflow: isIncome ? 0 : newAmt, amount: newAmt, narration: newNote.trim() };
     }
 
     function editVoucher(index) {
@@ -1220,10 +1214,19 @@
       }).join('') || `<tr><td colspan="7" style="text-align:center;color:#64748b;">No postings yet</td></tr>`;
 
       const actBtns = (fnEdit, fnDel, idx) => `<td class="no-print" style="white-space:nowrap;"><button type="button" class="act-btn act-edit" onclick="${fnEdit}(${idx})">Edit</button><button type="button" class="act-btn act-del" onclick="${fnDel}(${idx})">Delete</button></td>`;
-      document.getElementById('vouchersBody').innerHTML = vouchers.map((v, i) => `<tr><td>${v.voucherNo || ''}${v.sourceRef ? `<br><small>${v.sourceRef}</small>` : ''}</td><td>${formatDateDMY(v.date)}</td><td>${v.folder || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td>${v.narration || ''}</td>${actBtns('editVoucher','deleteVoucher',i)}</tr>`).join('');
-      document.getElementById('neudraBody').innerHTML = (state.neudra || []).map((raw, i) => { const v = normVoucher(raw); return `<tr><td>${formatDateDMY(v.date)}</td><td>${v.voucherNo || v.sourceRef || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td>${v.narration || ''}</td><td class="no-print" style="white-space:nowrap;"><button type="button" class="act-btn act-edit" onclick="editLedgerEntry('neudra',${i})">Edit</button><button type="button" class="act-btn act-del" onclick="deleteLedgerEntry('neudra',${i})">Delete</button></td></tr>`; }).join('');
+      document.getElementById('vouchersBody').innerHTML = vouchers.map((v, i) => {
+        const modeEvent = v.eventName ? `${v.mode || ''} (${v.eventName})` : (v.mode || '');
+        return `<tr><td>${v.voucherNo || ''}${v.sourceRef ? `<br><small>${v.sourceRef}</small>` : ''}</td><td>${formatDateDMY(v.date)}</td><td>${v.folder || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${modeEvent}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td>${v.narration || ''}</td>${actBtns('editVoucher','deleteVoucher',i)}</tr>`;
+      }).join('');
+      document.getElementById('neudraBody').innerHTML = (state.neudra || []).map((raw, i) => {
+        const v = normVoucher(raw);
+        return `<tr><td>${formatDateDMY(v.date)}</td><td>${v.voucherNo || v.sourceRef || ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.eventName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td>${v.narration || ''}</td><td class="no-print" style="white-space:nowrap;"><button type="button" class="act-btn act-edit" onclick="editLedgerEntry('neudra',${i})">Edit</button><button type="button" class="act-btn act-del" onclick="deleteLedgerEntry('neudra',${i})">Delete</button></td></tr>`;
+      }).join('');
       let loanBal = 0;
-      document.getElementById('loansBody').innerHTML = (state.loans || []).map((raw, i) => { const v = normVoucher(raw); loanBal += (v.inflow - v.outflow); return `<tr><td>${formatDateDMY(v.date)}</td><td>${v.voucherNo || ''}${v.sourceRef ? `<br><small>${v.sourceRef}</small>` : ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td class="num">${fmt(loanBal)}</td><td>${v.narration || ''}</td><td class="no-print" style="white-space:nowrap;"><button type="button" class="act-btn act-edit" onclick="editLedgerEntry('loans',${i})">Edit</button><button type="button" class="act-btn act-del" onclick="deleteLedgerEntry('loans',${i})">Delete</button></td></tr>`; }).join('');
+      document.getElementById('loansBody').innerHTML = (state.loans || []).map((raw, i) => {
+        const v = normVoucher(raw); loanBal += (v.inflow - v.outflow);
+        return `<tr><td>${formatDateDMY(v.date)}</td><td>${v.voucherNo || ''}${v.sourceRef ? `<br><small>${v.sourceRef}</small>` : ''}</td><td>${getAccountLabel(v)}</td><td>${v.partyName || ''}</td><td>${v.mode || ''}</td><td class="num">${v.inflow ? fmt(v.inflow) : ''}</td><td class="num">${v.outflow ? fmt(v.outflow) : ''}</td><td class="num">${fmt(loanBal)}</td><td>${v.narration || ''}</td><td class="no-print" style="white-space:nowrap;"><button type="button" class="act-btn act-edit" onclick="editLedgerEntry('loans',${i})">Edit</button><button type="button" class="act-btn act-del" onclick="deleteLedgerEntry('loans',${i})">Delete</button></td></tr>`;
+      }).join('');
 
       renderInstallments();
       document.getElementById('partiesBody').innerHTML = (state.parties || []).map(p => `<tr><td>${p.partyId || p.code || ''}</td><td>${p.name || ''}</td><td>${p.role || ''}</td><td>${p.phone || ''}</td><td>${p.address || ''}</td></tr>`).join('');
