@@ -3,98 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khata Book Pro — Executive Accounting Suite</title>
+  <title>Khata Book Suite — V24 Pakistan Branding</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #eef4f2; --surface: rgba(255,255,255,0.96); --ink: #0f172a; --muted: #64748b;
-      --line: #dbe4e8; --accent: #0f766e; --accent-soft: #ccfbf1;
-      --navy: #0f172a; --blue: #1d4ed8; --emerald: #047857; --rose: #be123c;
+      --bg: #eef2f7; --surface: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --line: #dbe3ee; --navy: #0c192c; --navy-2: #162844; --blue: #1d63ed;
+      --green: #16a34a; --red: #dc2626; --amber: #d97706; --purple: #7c3aed; --teal: #0d9488;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink);
-      background-color: var(--bg);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%230f766e' stroke-opacity='0.07' stroke-width='1.5'%3E%3Crect x='24' y='28' width='56' height='74' rx='8'/%3E%3Cpath d='M36 46h32M36 62h10M54 62h14M36 78h10M54 78h14'/%3E%3Ccircle cx='210' cy='72' r='34'/%3E%3Cpath d='M196 72h28M210 58v28'/%3E%3Crect x='155' y='190' width='86' height='52' rx='6'/%3E%3Ccircle cx='198' cy='216' r='13'/%3E%3Crect x='36' y='196' width='68' height='42' rx='4'/%3E%3Crect x='36' y='196' width='22' height='42' fill='%2314532d' fill-opacity='0.08'/%3E%3Ccircle cx='68' cy='217' r='9'/%3E%3C/g%3E%3C/svg%3E");
-    }
+    body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
     .shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
     .sidebar {
-      width: 260px; background: var(--navy); color: #f8fafc; padding: 20px 16px;
-      display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; height: 100vh;
+      width: 248px; background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #f8fafc; padding: 16px 14px; display: flex; flex-direction: column; gap: 6px;
+      position: sticky; top: 0; height: 100vh;
     }
-    .brand { padding: 8px 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 6px; }
-    .brand-title { font-size: 17px; font-weight: 700; }
-    .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+    .brand-box {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    }
+    .brand-box svg { width: 46px; height: 46px; flex-shrink: 0; border-radius: 10px; }
+    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-tag { font-size: 11px; color: #94a3b8; }
+    .nav-group { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; padding: 8px 10px 4px; font-weight: 700; }
     .nav button {
-      width: 100%; border: 0; background: transparent; color: #cbd5e1;
-      padding: 10px 12px; border-radius: 10px; text-align: left; font-size: 14px; cursor: pointer;
+      width: 100%; border: 0; background: transparent; color: #cbd5e1; padding: 10px 12px;
+      border-radius: 10px; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .nav button:hover { background: rgba(255,255,255,0.07); color: #fff; }
-    .nav button.active { background: var(--accent); color: #fff; }
-    .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .main { flex: 1; padding: 26px 30px; max-width: 1420px; }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; }
-    .topbar h1 { margin: 0; font-size: 22px; }
-    .audit-chip { display: inline-flex; background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-top: 6px; }
-    .btn { border: 1px solid transparent; border-radius: 9px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .nav button:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav button.active { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(29,99,237,0.35); }
+    .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 7px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+    /* Main */
+    .main { flex: 1; padding: 18px 24px 36px; max-width: 1460px; }
+    .topbar {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .chip { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .btn { border: 1px solid transparent; border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .btn-sm { padding: 5px 9px; font-size: 11.5px; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
     .btn-warn { background: #fef3c7; color: #92400e; }
-    .btn-danger { background: #ffe4e6; color: #9f1239; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+
+    /* Quick Actions */
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .quick-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 13px 15px;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .quick-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,0.07); }
+    .quick-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .quick-sub { font-size: 11px; color: var(--muted); }
+
+    /* Hero Banner */
+    .hero-banner {
+      border-radius: 16px; padding: 20px 24px; color: #fff; margin-bottom: 16px;
+      background: linear-gradient(105deg, #0b192c 0%, #133b6e 55%, #0f766e 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      box-shadow: 0 10px 24px rgba(19,59,110,0.18);
+    }
+    .hero-banner h2 { margin: 0; font-size: 24px; font-weight: 800; }
+    .hero-banner p { margin: 4px 0 0; color: #dbeafe; font-size: 13px; }
+    .hero-badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 13px; }
+
+    /* Colored KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-box { border-radius: 14px; padding: 16px 18px; color: #fff; box-shadow: 0 6px 16px rgba(15,23,42,0.1); }
+    .kpi-box .lbl { font-size: 11.5px; opacity: 0.92; font-weight: 700; }
+    .kpi-box .val { font-size: 23px; font-weight: 800; margin-top: 6px; }
+    .kpi-box .sub { font-size: 11px; opacity: 0.85; margin-top: 4px; }
+    .c-green { background: linear-gradient(135deg, #15803d, #22c55e); }
+    .c-red { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+    .c-blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .c-amber { background: linear-gradient(135deg, #b45309, #f59e0b); }
+    .c-purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+    .c-teal { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 18px; margin-bottom: 16px; }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .card-title { margin: 0; font-size: 15px; font-weight: 700; }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; background: #fff; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; font-size: 13px; background: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155; }
-    .urdu-font, .urdu-box, .stmt-card {
-      direction: rtl; text-align: right;
-      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", sans-serif;
-      line-height: 2;
-    }
-    .amt-leya { color: var(--emerald); font-weight: 700; }
-    .amt-deya { color: var(--blue); font-weight: 700; }
-    .bal-pos { color: var(--emerald); font-weight: 700; }
-    .bal-neg { color: var(--rose); font-weight: 700; }
-    .lock-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: flex; align-items: center; justify-content: center; z-index: 70; }
-    .lock-card, .modal-card { width: 460px; max-width: 94vw; background: #fff; border-radius: 16px; padding: 24px; max-height: 90vh; overflow: auto; }
-    .hidden { display: none !important; }
-    .ok { color: var(--emerald); font-weight: 600; }
-    .err { color: var(--rose); font-weight: 600; }
-    .sub-panel { margin-top: 14px; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; }
+    th { font-size: 10.5px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1d4ed8; }
+    .sub-panel { margin-top: 12px; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; }
+    .urdu-font, .urdu-box, .stmt-card { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", sans-serif; line-height: 2; }
+    .amt-leya { color: #15803d; font-weight: 800; }
+    .amt-deya { color: #1d4ed8; font-weight: 800; }
+    .bal-pos { color: #15803d; font-weight: 800; }
+    .bal-neg { color: #b91c1c; font-weight: 800; }
     .stmt-card { border: 1px solid #cbd5e1; border-radius: 14px; padding: 16px; margin-bottom: 16px; background: #fff; page-break-inside: avoid; }
-    .stmt-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+    .stmt-head { display: flex; justify-content: space-between; flex-wrap: wrap; border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 8px; }
     .stmt-meta { font-size: 12.5px; color: #334155; margin-bottom: 10px; }
     .actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .theme-preview { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: flex; align-items: center; justify-content: center; z-index: 80; }
+    .modal-card { width: 470px; max-width: 94vw; background: #fff; border-radius: 16px; padding: 22px; max-height: 90vh; overflow: auto; }
+    .hidden { display: none !important; }
+    .ok { color: #15803d; font-weight: 700; }
+    .err { color: #b91c1c; font-weight: 700; }
     @media print {
-      .sidebar, .no-print, .actions, .print-hide { display: none !important; }
-      body { background: #fff; background-image: none; }
+      .sidebar, .topbar .no-print, .quick-grid, .hero-banner, .actions, .print-hide { display: none !important; }
+      body { background: #fff; }
       .main { padding: 0; max-width: 100%; }
       .card { border: 0; padding: 0; }
     }
   </style>
 </head>
 <body>
-  <div id="lockScreen" class="lock-backdrop hidden">
-    <div class="lock-card">
-      <h2 style="margin:0 0 4px;">Khata Book Pro</h2>
-      <p style="margin:0 0 16px; color:var(--muted); font-size:13px;">Owner: Muhammad Abbas Talib • Local PIN Access</p>
-      <label>Local PIN (Default: 1234)</label>
+  <div id="lockScreen" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin:0 0 4px;">Khata Book Suite</h2>
+      <p style="margin:0 0 14px; color:var(--muted); font-size:13px;">Owner: Muhammad Abbas Talib • PIN Lock</p>
+      <label>PIN (Default: 1234)</label>
       <input id="pinInput" type="password" value="1234" />
-      <button type="button" class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="unlockApp()">Unlock Workspace</button>
+      <button type="button" class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="unlockApp()">Unlock</button>
       <div id="pinMsg" class="err" style="font-size:12px; margin-top:8px;"></div>
     </div>
   </div>
@@ -102,8 +139,8 @@
   <div id="voucherModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="card-head">
-        <h3 id="vmTitle" class="card-title">Voucher Details</h3>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="closeVoucherModal()">Close</button>
+        <h3 id="vmTitle" class="card-title">Voucher</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">Close</button>
       </div>
       <div id="vmBody"></div>
     </div>
@@ -111,22 +148,36 @@
 
   <div class="shell">
     <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-title">Khata Book Pro</div>
-        <div class="brand-sub">9-Digit COA • Double Entry</div>
+      <div class="brand-box">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="14" fill="#0f766e"/>
+          <rect x="6" y="10" width="16" height="44" rx="4" fill="#14532d"/>
+          <circle cx="14" cy="32" r="5" fill="#fff"/>
+          <rect x="26" y="10" width="32" height="20" rx="5" fill="#fff"/>
+          <rect x="26" y="34" width="32" height="20" rx="5" fill="#fef08a"/>
+          <text x="42" y="24" font-size="11" font-weight="800" text-anchor="middle" fill="#0f172a">PKR</text>
+          <text x="42" y="48" font-size="11" font-weight="800" text-anchor="middle" fill="#0f172a">+ / -</text>
+        </svg>
+        <div>
+          <div class="brand-name">KHATA BOOK</div>
+          <div class="brand-tag">Accounting Suite • PKR</div>
+        </div>
       </div>
+
+      <div class="nav-group">Main Menu</div>
       <nav class="nav">
-        <button type="button" class="active" data-tab="dash" onclick="switchTab('dash', this)">Overview & Graphs</button>
-        <button type="button" data-tab="voucher" onclick="switchTab('voucher', this)">Quick Voucher (Multi-Line)</button>
+        <button type="button" class="active" data-tab="dash" onclick="switchTab('dash', this)">Dashboard & Summary</button>
+        <button type="button" data-tab="voucher" onclick="switchTab('voucher', this)">Unified Voucher Entry</button>
         <button type="button" data-tab="parties" onclick="switchTab('parties', this)">Parties & Vendors</button>
-        <button type="button" data-tab="coa" onclick="switchTab('coa', this)">Chart of Accounts</button>
-        <button type="button" data-tab="ledger" onclick="switchTab('ledger', this)">Vouchers & Audit</button>
-        <button type="button" data-tab="reports" onclick="switchTab('reports', this)">Reports & Trial Balance</button>
+        <button type="button" data-tab="coa" onclick="switchTab('coa', this)">Chart of Accounts (COA)</button>
+        <button type="button" data-tab="ledger" onclick="switchTab('ledger', this)">Vouchers & Audit Log</button>
+        <button type="button" data-tab="reports" onclick="switchTab('reports', this)">Reports (PDF / Urdu)</button>
       </nav>
+
       <div class="side-footer">
         <button type="button" class="btn btn-ghost" onclick="exportJSON()">Export JSON Backup</button>
         <label class="btn btn-warn" style="text-align:center; cursor:pointer;">
-          Import JSON
+          Restore / Import JSON
           <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
         </label>
         <button type="button" class="btn btn-primary" onclick="lockApp()">Lock Screen</button>
@@ -135,35 +186,44 @@
 
     <main class="main">
       <div class="topbar">
-        <div>
-          <h1 id="pageTitle">Overview & Graphs</h1>
-          <div id="auditChip" class="audit-chip">Audit Balanced • Dr = Cr = 0</div>
+        <div class="topbar-left">
+          <h1 id="pageTitle">Dashboard & Overall Financial Summary</h1>
+          <span id="auditChip" class="chip">Audit Balanced • Dr = Cr = 0</span>
         </div>
         <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost" onclick="downloadDesktopIconSVG()">Download Desktop Icon (SVG)</button>
+          <button type="button" class="btn btn-teal" onclick="downloadIconSVG()">Download Desktop Icon (SVG)</button>
           <button type="button" class="btn btn-ghost" onclick="window.print()">Print Statements</button>
         </div>
       </div>
 
-      <!-- OVERVIEW -->
+      <div class="quick-grid no-print">
+        <button type="button" class="quick-card" onclick="openQuick('neudra_in')"><div><div class="quick-title">+ New Voucher</div><div class="quick-sub">Neudra / Multi-Line</div></div><span>→</span></button>
+        <button type="button" class="quick-card" onclick="openTabByKey('parties')"><div><div class="quick-title">Party Ledger</div><div class="quick-sub">Father, Address, Phone</div></div><span>→</span></button>
+        <button type="button" class="quick-card" onclick="openQuick('construction')"><div><div class="quick-title">Construction</div><div class="quick-sub">30-10-003 Entry</div></div><span>→</span></button>
+        <button type="button" class="quick-card" onclick="openTabByKey('reports')"><div><div class="quick-title">View Reports</div><div class="quick-sub">PDF Statements & Urdu</div></div><span>→</span></button>
+      </div>
+
+      <div class="hero-banner">
+        <div>
+          <h2>Business Overview</h2>
+          <p class="urdu-font" style="margin:2px 0 0; color:#e2e8f0;">اپنے روزمرہ حسابات، نیوندرا وصولی و واپسی، تعمیرات اور رپورٹس ایک ہی جگہ دیکھیں</p>
+        </div>
+        <div class="hero-badge">PKR • Double-Entry Verified</div>
+      </div>
+
+      <!-- DASHBOARD -->
       <section id="tab-dash">
-        <div class="grid-4" id="kpiCards"></div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h3 class="card-title">Main Heads Activity (SVG Bar Chart)</h3><span class="badge">Head Headings</span></div>
-            <div id="mainHeadsChart"></div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Head-Wise Income, Events & Outflow Breakdown</h3>
+            <span class="badge">Colored Bar Chart</span>
           </div>
-          <div class="card">
-            <div class="card-head"><h3 class="card-title">Cashflow vs Outflow Trend</h3><span class="badge">Live Ledger</span></div>
-            <div id="trendChart"></div>
-          </div>
+          <div id="headBarChart"></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3 class="card-title">Event & Expense COA Breakdown</h3></div>
-          <table>
-            <thead><tr><th>COA / Head</th><th>Title</th><th>Inflow</th><th>Outflow</th><th>Net</th></tr></thead>
-            <tbody id="headSummaryBody"></tbody>
-          </table>
+          <div class="card-head"><h3 class="card-title">COA Summary Table</h3></div>
+          <table><thead><tr><th>Code</th><th>Account Title</th><th>Inflow (لیا)</th><th>Outflow (دیا)</th><th>Balance</th></tr></thead><tbody id="headSummaryBody"></tbody></table>
         </div>
       </section>
 
@@ -171,17 +231,17 @@
       <section id="tab-voucher" class="hidden">
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title">Voucher Entry (Date + Event + Host + Vendor + Multi-Line)</h3>
+            <h3 class="card-title">Unified Voucher Entry (Date + Event + Host + Vendor + Multi-Line)</h3>
             <span class="badge">Dr = Cr Enforced</span>
           </div>
           <div class="grid-form">
             <div><label>Voucher Date</label><input id="vDate" type="date" /></div>
             <div>
-              <label>1. What Happened? (Main Head)</label>
+              <label>Main Head</label>
               <select id="vSector" onchange="onSectorChange()">
                 <option value="neudra_in">Neudra Received (IN)</option>
                 <option value="neudra_out">Neudra Given / Return (OUT)</option>
-                <option value="construction">Construction Voucher (30-10-003)</option>
+                <option value="construction">Construction (30-10-003)</option>
                 <option value="income">Income</option>
                 <option value="daily">Daily Expense</option>
                 <option value="installment">Installment / BC</option>
@@ -190,11 +250,11 @@
                 <option value="card">Credit Card</option>
               </select>
             </div>
-            <div><label>2. Event</label><select id="vEvent"></select></div>
-            <div><label>3. Host / Event Organizer</label><select id="vHost"></select></div>
-            <div><label>4. Party / Vendor</label><select id="vParty"></select></div>
+            <div><label>Event</label><select id="vEvent"></select></div>
+            <div><label>Host / Organizer</label><select id="vHost"></select></div>
+            <div><label>Party / Vendor</label><select id="vParty"></select></div>
             <div>
-              <label>5. Settlement Mode</label>
+              <label>Settlement Mode</label>
               <select id="vMode">
                 <option value="cash">Cash</option>
                 <option value="bank">Bank / Online</option>
@@ -239,25 +299,25 @@
             </div>
           </div>
 
-          <div id="generalAmountPanel" class="grid-form hidden" style="margin-top:14px;">
+          <div id="generalAmountPanel" class="grid-form hidden" style="margin-top:12px;">
             <div><label>Amount (PKR)</label><input id="vAmount" type="number" min="0" step="0.01" /></div>
           </div>
 
-          <div class="grid-form" style="margin-top:14px;">
+          <div class="grid-form" style="margin-top:12px;">
             <div><label>New Event</label><input id="vNewEvent" /></div>
-            <div><label>New Host / Organizer</label><input id="vNewHost" /></div>
-            <div><label>Description / Remarks</label><input id="vDesc" /></div>
-            <div><label>Linked COA Code</label><select id="vCOA"></select></div>
+            <div><label>New Host</label><input id="vNewHost" /></div>
+            <div><label>Remarks / Description</label><input id="vDesc" /></div>
+            <div><label>COA Code</label><select id="vCOA"></select></div>
           </div>
 
-          <div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-            <button type="button" class="btn btn-ghost" onclick="addDraftLine()">+ Add Line to Voucher</button>
+          <div style="margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <button type="button" class="btn btn-ghost" onclick="addDraftLine()">+ Add Line (Multi-Entry)</button>
             <button type="button" class="btn btn-primary" onclick="postDraftOrSingle()">Post Voucher(s)</button>
             <span id="vStatus" style="font-size:13px;"></span>
           </div>
 
           <div id="draftBox" class="sub-panel hidden">
-            <div class="card-head"><h4 style="margin:0;">Pending Voucher Lines</h4><button type="button" class="btn btn-danger btn-sm" onclick="clearDraftLines()">Clear Lines</button></div>
+            <div class="card-head"><h4 style="margin:0;">Pending Batch Lines</h4><button type="button" class="btn btn-danger btn-sm" onclick="clearDraftLines()">Clear</button></div>
             <table><thead><tr><th>Date</th><th>Event</th><th>Host</th><th>Vendor</th><th>Item</th><th>Amount</th><th>Remove</th></tr></thead><tbody id="draftBody"></tbody></table>
           </div>
         </div>
@@ -265,17 +325,17 @@
 
       <!-- PARTIES -->
       <section id="tab-parties" class="hidden">
-        <div class="card" style="margin-bottom:16px;">
-          <h3 id="partyFormTitle" class="card-title" style="margin-bottom:12px;">Add / Edit Party & Vendor Master</h3>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">Add / Edit Party & Vendor Master</h3>
           <input id="pEditIndex" type="hidden" value="-1" />
           <div class="grid-form">
             <div><label>Code</label><input id="pCode" /></div>
             <div><label>Name</label><input id="pName" /></div>
-            <div><label>Parentage (Father Name)</label><input id="pFather" /></div>
+            <div><label>Parentage (Father)</label><input id="pFather" /></div>
             <div><label>Address</label><input id="pAddress" /></div>
-            <div><label>Phone Number</label><input id="pPhone" /></div>
+            <div><label>Phone</label><input id="pPhone" /></div>
           </div>
-          <div style="margin-top:14px; display:flex; gap:8px;">
+          <div style="margin-top:12px; display:flex; gap:8px;">
             <button type="button" class="btn btn-primary" onclick="saveParty()">Save Party</button>
             <button type="button" class="btn btn-ghost" onclick="resetPartyForm()">Cancel</button>
           </div>
@@ -287,56 +347,54 @@
 
       <!-- COA -->
       <section id="tab-coa" class="hidden">
-        <div class="card" style="margin-bottom:16px;">
-          <h3 id="coaFormTitle" class="card-title" style="margin-bottom:12px;">Add / Edit Chart of Accounts</h3>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">Add / Edit Chart of Accounts</h3>
           <input id="cEditIndex" type="hidden" value="-1" />
           <div class="grid-form">
-            <div><label>Account Code</label><input id="cCode" /></div>
-            <div><label>Account Title</label><input id="cTitle" /></div>
-            <div><label>Module / Head</label><input id="cMod" /></div>
+            <div><label>Code</label><input id="cCode" /></div>
+            <div><label>Title</label><input id="cTitle" /></div>
+            <div><label>Module</label><input id="cMod" /></div>
           </div>
-          <div style="margin-top:14px; display:flex; gap:8px;">
+          <div style="margin-top:12px; display:flex; gap:8px;">
             <button type="button" class="btn btn-primary" onclick="saveCOA()">Save Account</button>
             <button type="button" class="btn btn-ghost" onclick="resetCOAForm()">Cancel</button>
           </div>
         </div>
         <div class="card">
-          <table><thead><tr><th>Code</th><th>Account Title</th><th>Module</th><th>Actions</th></tr></thead><tbody id="coaBody"></tbody></table>
+          <table><thead><tr><th>Code</th><th>Title</th><th>Module</th><th>Actions</th></tr></thead><tbody id="coaBody"></tbody></table>
         </div>
       </section>
 
       <!-- LEDGER -->
       <section id="tab-ledger" class="hidden">
         <div class="card">
-          <h3 class="card-title" style="margin-bottom:12px;">Vouchers & Double-Entry Audit Log</h3>
-          <table><thead><tr><th>Date</th><th>COA</th><th>Event / Host</th><th>Party (Father, Address, Phone)</th><th>Item / Remarks</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="ledgerBody"></tbody></table>
+          <h3 class="card-title" style="margin-bottom:10px;">Vouchers & Audit Log</h3>
+          <table><thead><tr><th>Date</th><th>COA</th><th>Event / Host</th><th>Party (Father, Address, Phone)</th><th>Item</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="ledgerBody"></tbody></table>
         </div>
       </section>
 
       <!-- REPORTS -->
       <section id="tab-reports" class="hidden">
-        <div class="card print-hide" style="margin-bottom:16px;">
+        <div class="card print-hide">
           <div class="card-head">
             <h3 class="card-title">Neudra & Construction Summary (Screen Only)</h3>
-            <button type="button" class="btn btn-ghost" onclick="toggleUrduReport()"><span id="urduBtnLabel">اردو خلاصہ دیکھیں</span></button>
+            <button type="button" class="btn btn-ghost" onclick="toggleUrdu()"><span id="urduBtnLabel">اردو خلاصہ دیکھیں</span></button>
           </div>
           <div id="ncReportEN"></div>
           <div id="ncReportUR" class="urdu-box hidden"></div>
         </div>
-
         <div id="partyStatements"></div>
-
-        <div class="card print-hide" style="margin-top:16px;">
-          <h3 class="card-title" style="margin-bottom:12px;">Trial Balance</h3>
-          <table><thead><tr><th>Code</th><th>Account</th><th>Total Debit</th><th>Total Credit</th></tr></thead><tbody id="trialBody"></tbody></table>
+        <div class="card print-hide">
+          <h3 class="card-title" style="margin-bottom:10px;">Trial Balance</h3>
+          <table><thead><tr><th>Code</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody id="trialBody"></tbody></table>
         </div>
       </section>
     </main>
   </div>
 
   <script>
-    var STORAGE_KEY = "khata_book_pro_ltr_v6";
-    var PIN_KEY = "khata_book_pro_ltr_pin";
+    var STORAGE_KEY = "khata_book_suite_v24";
+    var PIN_KEY = "khata_book_suite_pin";
     var DEFAULT_COA = [
       { code: "101001001", title: "Cash in Hand", mod: "cash" },
       { code: "101002001", title: "Bank Accounts", mod: "bank" },
@@ -355,8 +413,8 @@
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
     function esc(s) { return String(s || "").replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
-    function displayFather(v) { return (v && v.trim() && v.trim() !== "—") ? v.trim() : "ولدیت درج نہیں"; }
-    function displayAddr(v) { return (v && v.trim() && v.trim() !== "—") ? v.trim() : "پتا درج نہیں"; }
+    function dFather(v) { return (v && v.trim() && v.trim() !== "—") ? v.trim() : "ولدیت درج نہیں"; }
+    function dAddr(v) { return (v && v.trim() && v.trim() !== "—") ? v.trim() : "پتا درج نہیں"; }
 
     function seedState() {
       return {
@@ -368,12 +426,10 @@
       };
     }
 
-    var state = loadState();
-    var draftLines = [];
-    var urduReportVisible = false;
+    var state = loadState(), draftLines = [], urduVis = false;
 
-    function resolveCOA(ev, sector, isIn, explicitCode) {
-      if (explicitCode) return explicitCode;
+    function resolveCOA(ev, sector, isIn, explicit) {
+      if (explicit) return explicit;
       var e = String(ev || "").toLowerCase();
       if (sector === "construction") return "30-10-003";
       if (isIn) return "50-01-000";
@@ -385,43 +441,38 @@
     function normalizeImported(d) {
       var base = seedState();
       var coa = Array.isArray(d.coa) && d.coa.length ? d.coa.map(function (c) { return { code: c.code || "99-99-999", title: c.title || c.name || "Account", mod: c.mod || c.head || "general" }; }) : base.coa;
-      var parties = Array.isArray(d.parties) && d.parties.length ? d.parties.map(function (p, i) { return { code: p.code || String(901000001 + i), name: p.name || "Party", father: displayFather(p.father), address: displayAddr(p.address), phone: p.phone || "" }; }) : base.parties.slice();
+      var parties = Array.isArray(d.parties) && d.parties.length ? d.parties.map(function (p, i) { return { code: p.code || String(901000001 + i), name: p.name || "Party", father: dFather(p.father), address: dAddr(p.address), phone: p.phone || "" }; }) : base.parties.slice();
       var events = Array.isArray(d.events) && d.events.length ? d.events.slice() : base.events.slice();
       var hosts = Array.isArray(d.hosts) && d.hosts.length ? d.hosts.slice() : base.hosts.slice();
-      var pIndex = {};
-      parties.forEach(function (p) { pIndex[(p.name || "") + "|" + (p.father || "")] = p.code; });
-
+      var pIdx = {}; parties.forEach(function (p) { pIdx[(p.name || "") + "|" + (p.father || "")] = p.code; });
       var vouchers = Array.isArray(d.vouchers) ? d.vouchers.map(function (v, idx) {
-        var amt = num(v.amount !== undefined ? v.amount : v.amt);
-        var isIn = (v.type === "IN") || (v.inflow > 0);
+        var amt = num(v.amount !== undefined ? v.amount : v.amt), isIn = (v.type === "IN") || (v.inflow > 0);
         var sector = v.sector || (v.mod === "construction" ? "construction" : (isIn ? "neudra_in" : "neudra_out"));
-        var ev = v.event || v.ev || "General Event";
-        if (events.indexOf(ev) === -1) events.push(ev);
-        var host = v.host || v.organizer || hosts[0];
-        if (hosts.indexOf(host) === -1) hosts.push(host);
-        var pName = v.partyName || v.pa || "General / Self";
-        var pFather = displayFather(v.father);
-        var pAddr = displayAddr(v.address);
-        var pPhone = v.phone || "";
-        var key = pName + "|" + pFather;
-        var pCode = v.partyCode || v.pcode || pIndex[key] || ("901" + String(100000 + idx));
-        if (!pIndex[key]) { pIndex[key] = pCode; parties.push({ code: pCode, name: pName, father: pFather, address: pAddr, phone: pPhone }); }
-        var coaCode = resolveCOA(ev, sector, isIn, v.coaCode);
-        var cashBank = (v.ki === "Cash" || v.mode === "cash") ? "101001001" : "101002001";
-        return {
-          id: v.id || ("V-" + idx + "-" + Date.now()), date: v.date || todayISO(), sector: sector, event: ev, host: host, partyCode: pCode,
-          mode: v.mode || (v.ki === "Cash" ? "cash" : "bank"), itemLabel: v.itemLabel || v.no || sector, coaCode: coaCode,
-          desc: v.desc || v.meta || v.no || "", debitCode: v.debitCode || (isIn ? cashBank : coaCode), creditCode: v.creditCode || (isIn ? coaCode : cashBank),
-          amount: amt, inflow: isIn ? amt : 0, outflow: isIn ? 0 : amt
-        };
+        var ev = v.event || v.ev || "General Event"; if (events.indexOf(ev) === -1) events.push(ev);
+        var host = v.host || v.organizer || hosts[0]; if (hosts.indexOf(host) === -1) hosts.push(host);
+        var pName = v.partyName || v.pa || "General / Self", pFather = dFather(v.father), pAddr = dAddr(v.address), pPhone = v.phone || "";
+        var key = pName + "|" + pFather, pCode = v.partyCode || v.pcode || pIdx[key] || ("901" + String(100000 + idx));
+        if (!pIdx[key]) { pIdx[key] = pCode; parties.push({ code: pCode, name: pName, father: pFather, address: pAddr, phone: pPhone }); }
+        var coaCode = resolveCOA(ev, sector, isIn, v.coaCode), cashBank = (v.ki === "Cash" || v.mode === "cash") ? "101001001" : "101002001";
+        return { id: v.id || ("V-" + idx + "-" + Date.now()), date: v.date || todayISO(), sector: sector, event: ev, host: host, partyCode: pCode, mode: v.mode || (v.ki === "Cash" ? "cash" : "bank"), itemLabel: v.itemLabel || v.no || sector, coaCode: coaCode, desc: v.desc || v.meta || v.no || "", debitCode: v.debitCode || (isIn ? cashBank : coaCode), creditCode: v.creditCode || (isIn ? coaCode : cashBank), amount: amt, inflow: isIn ? amt : 0, outflow: isIn ? 0 : amt };
       }) : [];
       return { coa: coa, events: events, hosts: hosts, parties: parties, vouchers: vouchers };
     }
 
-    function loadState() { try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? normalizeImported(JSON.parse(raw)) : seedState(); } catch (e) { return seedState(); } }
+    function loadState() { try { var r = localStorage.getItem(STORAGE_KEY); return r ? normalizeImported(JSON.parse(r)) : seedState(); } catch (e) { return seedState(); } }
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
-    function unlockApp() { var pin = localStorage.getItem(PIN_KEY) || "1234"; if (document.getElementById("pinInput").value.trim() === pin) { document.getElementById("lockScreen").classList.add("hidden"); render(); } else { document.getElementById("pinMsg").textContent = "Invalid PIN (default: 1234)"; } }
+    function unlockApp() { if (document.getElementById("pinInput").value.trim() === (localStorage.getItem(PIN_KEY) || "1234")) { document.getElementById("lockScreen").classList.add("hidden"); render(); } else { document.getElementById("pinMsg").textContent = "Invalid PIN"; } }
     function lockApp() { document.getElementById("lockScreen").classList.remove("hidden"); }
+
+    function openTabByKey(key) {
+      var btn = document.querySelector('.nav button[data-tab="' + key + '"]');
+      switchTab(key, btn);
+    }
+    function openQuick(sector) {
+      openTabByKey("voucher");
+      document.getElementById("vSector").value = sector;
+      onSectorChange();
+    }
     function switchTab(tab, btn) {
       document.querySelectorAll("main section").forEach(function (s) { s.classList.add("hidden"); });
       var t = document.getElementById("tab-" + tab); if (t) t.classList.remove("hidden");
@@ -431,50 +482,33 @@
     }
 
     function onSectorChange() {
-      var sec = document.getElementById("vSector").value;
-      var isNeudra = (sec === "neudra_in" || sec === "neudra_out");
-      var isConst = (sec === "construction");
-      document.getElementById("neudraPanel").classList.toggle("hidden", !isNeudra);
-      document.getElementById("constructionPanel").classList.toggle("hidden", !isConst);
-      document.getElementById("generalAmountPanel").classList.toggle("hidden", isNeudra || isConst);
-      var ev = document.getElementById("vEvent").value;
-      var isIn = (sec === "income" || sec === "neudra_in");
+      var sec = document.getElementById("vSector").value, isN = (sec === "neudra_in" || sec === "neudra_out"), isC = (sec === "construction");
+      document.getElementById("neudraPanel").classList.toggle("hidden", !isN);
+      document.getElementById("constructionPanel").classList.toggle("hidden", !isC);
+      document.getElementById("generalAmountPanel").classList.toggle("hidden", isN || isC);
       var map = { income: "401001001", daily: "601001001", installment: "30-10-003", property: "103001001", vehicle: "103002001", card: "201001001" };
-      document.getElementById("vCOA").value = map[sec] || resolveCOA(ev, sec, isIn, "");
+      document.getElementById("vCOA").value = map[sec] || resolveCOA(document.getElementById("vEvent").value, sec, sec === "income" || sec === "neudra_in", "");
       onNeudraItemChange();
     }
-
     function onNeudraItemChange() {
-      var item = document.getElementById("nItem").value;
-      var amtItems = ["Salami", "Neudra", "Mala", "Gana", "Sehra", "Mehndi"];
-      var qtyItems = ["Cheene", "Dresses"];
-      document.getElementById("nAmtWrap").classList.toggle("hidden", amtItems.indexOf(item) === -1);
-      document.getElementById("nQtyWrap").classList.toggle("hidden", qtyItems.indexOf(item) === -1);
-      document.getElementById("nUomWrap").classList.toggle("hidden", qtyItems.indexOf(item) === -1);
+      var item = document.getElementById("nItem").value, amt = ["Salami", "Neudra", "Mala", "Gana", "Sehra", "Mehndi"], qty = ["Cheene", "Dresses"];
+      document.getElementById("nAmtWrap").classList.toggle("hidden", amt.indexOf(item) === -1);
+      document.getElementById("nQtyWrap").classList.toggle("hidden", qty.indexOf(item) === -1);
+      document.getElementById("nUomWrap").classList.toggle("hidden", qty.indexOf(item) === -1);
       document.getElementById("nDetailWrap").classList.toggle("hidden", item !== "Gift" && item !== "Other");
-      document.getElementById("nRemarksWrap").classList.toggle("hidden", amtItems.indexOf(item) !== -1);
+      document.getElementById("nRemarksWrap").classList.toggle("hidden", amt.indexOf(item) !== -1);
     }
 
-    function buildVoucherFromForm() {
-      var date = document.getElementById("vDate").value || todayISO();
-      var sector = document.getElementById("vSector").value;
-      var newEv = document.getElementById("vNewEvent").value.trim();
-      var ev = newEv || document.getElementById("vEvent").value || "General Event";
-      if (newEv && state.events.indexOf(newEv) === -1) state.events.unshift(newEv);
-      var newHost = document.getElementById("vNewHost").value.trim();
-      var host = newHost || document.getElementById("vHost").value || state.hosts[0] || "General Host";
-      if (newHost && state.hosts.indexOf(newHost) === -1) state.hosts.unshift(newHost);
-      var partyCode = document.getElementById("vParty").value;
-      var mode = document.getElementById("vMode").value;
-      var coaCode = document.getElementById("vCOA").value;
-      var desc = document.getElementById("vDesc").value.trim();
+    function buildVoucher() {
+      var date = document.getElementById("vDate").value || todayISO(), sector = document.getElementById("vSector").value;
+      var nEv = document.getElementById("vNewEvent").value.trim(), ev = nEv || document.getElementById("vEvent").value || "General Event";
+      if (nEv && state.events.indexOf(nEv) === -1) state.events.unshift(nEv);
+      var nH = document.getElementById("vNewHost").value.trim(), host = nH || document.getElementById("vHost").value || state.hosts[0];
+      if (nH && state.hosts.indexOf(nH) === -1) state.hosts.unshift(nH);
+      var partyCode = document.getElementById("vParty").value, mode = document.getElementById("vMode").value, coaCode = document.getElementById("vCOA").value, desc = document.getElementById("vDesc").value.trim();
       var amount = 0, itemLabel = sector;
       if (sector === "neudra_in" || sector === "neudra_out") {
-        var nItem = document.getElementById("nItem").value;
-        var qty = num(document.getElementById("nQty").value);
-        var uom = document.getElementById("nUom").value.trim();
-        var detail = document.getElementById("nDetail").value.trim();
-        var rem = document.getElementById("nRemarks").value.trim();
+        var nItem = document.getElementById("nItem").value, qty = num(document.getElementById("nQty").value), uom = document.getElementById("nUom").value.trim(), detail = document.getElementById("nDetail").value.trim(), rem = document.getElementById("nRemarks").value.trim();
         amount = num(document.getElementById("nAmount").value);
         itemLabel = nItem + (qty ? " (" + qty + " " + uom + ")" : "") + (detail ? " - " + detail : "") + (rem ? " [" + rem + "]" : "");
       } else if (sector === "construction") {
@@ -482,20 +516,18 @@
         itemLabel = "Construction: " + document.getElementById("cType").value + (document.getElementById("cSite").value.trim() ? " (" + document.getElementById("cSite").value.trim() + ")" : "") + (document.getElementById("cRemarks").value.trim() ? " [" + document.getElementById("cRemarks").value.trim() + "]" : "");
       } else { amount = num(document.getElementById("vAmount").value); }
       if (amount <= 0 && itemLabel === sector) return null;
-      var cashBank = mode === "bank" ? "101002001" : "101001001";
-      var isIn = (sector === "income" || sector === "neudra_in");
-      var debitCode = isIn ? cashBank : coaCode;
-      var creditCode = isIn ? coaCode : (mode === "card" ? "201001001" : cashBank);
+      var cashBank = mode === "bank" ? "101002001" : "101001001", isIn = (sector === "income" || sector === "neudra_in");
+      var debitCode = isIn ? cashBank : coaCode, creditCode = isIn ? coaCode : (mode === "card" ? "201001001" : cashBank);
       if (sector === "card" && mode === "bank") { debitCode = "201001001"; creditCode = "101002001"; }
       return { id: "V-" + Date.now() + "-" + Math.floor(Math.random() * 1000), date: date, sector: sector, event: ev, host: host, partyCode: partyCode, mode: mode, itemLabel: itemLabel, coaCode: coaCode, desc: desc || itemLabel, debitCode: debitCode, creditCode: creditCode, amount: amount, inflow: isIn ? amount : 0, outflow: isIn ? 0 : amount };
     }
 
     function addDraftLine() {
-      var v = buildVoucherFromForm(); var st = document.getElementById("vStatus");
-      if (!v) { st.textContent = "Enter amount or item details first."; st.className = "err"; return; }
+      var v = buildVoucher(), st = document.getElementById("vStatus");
+      if (!v) { st.textContent = "Enter amount or item."; st.className = "err"; return; }
       draftLines.push(v);
       ["nAmount", "cAmount", "vAmount", "nQty", "nDetail", "nRemarks"].forEach(function (id) { document.getElementById(id).value = ""; });
-      st.textContent = "Line added (" + draftLines.length + ")."; st.className = "ok"; renderDraft();
+      st.textContent = "Added (" + draftLines.length + " lines)."; st.className = "ok"; renderDraft();
     }
     function removeDraftLine(i) { draftLines.splice(i, 1); renderDraft(); }
     function clearDraftLines() { draftLines = []; renderDraft(); }
@@ -509,11 +541,11 @@
     function postDraftOrSingle() {
       var st = document.getElementById("vStatus");
       if (draftLines.length > 0) {
-        var extra = buildVoucherFromForm(); if (extra) draftLines.push(extra);
+        var extra = buildVoucher(); if (extra) draftLines.push(extra);
         state.vouchers = draftLines.concat(state.vouchers); var c = draftLines.length; draftLines = [];
         saveState(); renderDraft(); render(); st.textContent = c + " lines posted."; st.className = "ok"; return;
       }
-      var v = buildVoucherFromForm(); if (!v) { st.textContent = "Enter amount or item details."; st.className = "err"; return; }
+      var v = buildVoucher(); if (!v) { st.textContent = "Enter amount or item."; st.className = "err"; return; }
       state.vouchers.unshift(v); saveState();
       ["vNewEvent", "vNewHost", "vDesc", "nAmount", "cAmount", "vAmount"].forEach(function (id) { document.getElementById(id).value = ""; });
       render(); st.textContent = "Posted & balanced."; st.className = "ok";
@@ -522,12 +554,12 @@
     function saveParty() {
       var name = document.getElementById("pName").value.trim(); if (!name) return;
       var idx = Number(document.getElementById("pEditIndex").value);
-      var obj = { code: document.getElementById("pCode").value.trim() || String(901000000 + state.parties.length + 1), name: name, father: displayFather(document.getElementById("pFather").value), address: displayAddr(document.getElementById("pAddress").value), phone: document.getElementById("pPhone").value.trim() };
+      var obj = { code: document.getElementById("pCode").value.trim() || String(901000000 + state.parties.length + 1), name: name, father: dFather(document.getElementById("pFather").value), address: dAddr(document.getElementById("pAddress").value), phone: document.getElementById("pPhone").value.trim() };
       if (idx >= 0 && state.parties[idx]) state.parties[idx] = obj; else state.parties.push(obj);
       saveState(); resetPartyForm(); render();
     }
     function editParty(i) { var p = state.parties[i]; if (!p) return; document.getElementById("pEditIndex").value = i; document.getElementById("pCode").value = p.code; document.getElementById("pName").value = p.name; document.getElementById("pFather").value = p.father; document.getElementById("pAddress").value = p.address; document.getElementById("pPhone").value = p.phone || ""; }
-    function deleteParty(i) { if (!confirm("Delete this party?")) return; state.parties.splice(i, 1); saveState(); render(); }
+    function deleteParty(i) { if (!confirm("Delete party?")) return; state.parties.splice(i, 1); saveState(); render(); }
     function resetPartyForm() { document.getElementById("pEditIndex").value = -1; ["pCode", "pName", "pFather", "pAddress", "pPhone"].forEach(function (id) { document.getElementById(id).value = ""; }); }
 
     function saveCOA() {
@@ -538,20 +570,20 @@
       saveState(); resetCOAForm(); render();
     }
     function editCOA(i) { var c = state.coa[i]; if (!c) return; document.getElementById("cEditIndex").value = i; document.getElementById("cCode").value = c.code; document.getElementById("cTitle").value = c.title; document.getElementById("cMod").value = c.mod; }
-    function deleteCOA(i) { if (!confirm("Delete this COA account?")) return; state.coa.splice(i, 1); saveState(); render(); }
+    function deleteCOA(i) { if (!confirm("Delete COA?")) return; state.coa.splice(i, 1); saveState(); render(); }
     function resetCOAForm() { document.getElementById("cEditIndex").value = -1; ["cCode", "cTitle", "cMod"].forEach(function (id) { document.getElementById(id).value = ""; }); }
 
     function viewVoucher(id) {
       var v = state.vouchers.find(function (x) { return x.id === id; }); if (!v) return;
       var p = state.parties.find(function (x) { return x.code === v.partyCode; }) || { name: "—", father: "ولدیت درج نہیں", address: "پتا درج نہیں", phone: "" };
-      document.getElementById("vmTitle").textContent = "Voucher View • " + v.id;
-      document.getElementById("vmBody").innerHTML = '<p><b>Date:</b> ' + esc(v.date) + '</p><p><b>Event:</b> ' + esc(v.event) + ' | <b>Host:</b> ' + esc(v.host || "—") + '</p><p><b>Party:</b> ' + esc(p.name) + ' (' + esc(displayFather(p.father)) + ', ' + esc(displayAddr(p.address)) + (p.phone ? ', ' + esc(p.phone) : '') + ')</p><p><b>COA:</b> ' + esc(v.coaCode) + ' | <b>Amount:</b> ' + num(v.amount).toLocaleString() + '</p>';
+      document.getElementById("vmTitle").textContent = "Voucher • " + v.id;
+      document.getElementById("vmBody").innerHTML = '<p><b>Date:</b> ' + esc(v.date) + '</p><p><b>Event:</b> ' + esc(v.event) + ' | <b>Host:</b> ' + esc(v.host) + '</p><p><b>Party:</b> ' + esc(p.name) + ' (' + esc(dFather(p.father)) + ', ' + esc(dAddr(p.address)) + (p.phone ? ', ' + esc(p.phone) : '') + ')</p><p><b>COA:</b> ' + esc(v.coaCode) + ' | <b>Amount:</b> ' + num(v.amount).toLocaleString() + '</p>';
       document.getElementById("voucherModal").classList.remove("hidden");
     }
     function editVoucher(id) {
       var v = state.vouchers.find(function (x) { return x.id === id; }); if (!v) return;
-      document.getElementById("vmTitle").textContent = "Edit Voucher • " + v.id;
-      document.getElementById("vmBody").innerHTML = '<label>Date</label><input id="evDate" type="date" value="' + esc(v.date) + '" /><label style="margin-top:8px;">Event</label><input id="evEvent" value="' + esc(v.event) + '" /><label style="margin-top:8px;">Host</label><input id="evHost" value="' + esc(v.host || "") + '" /><label style="margin-top:8px;">COA</label><input id="evCOA" value="' + esc(v.coaCode) + '" /><label style="margin-top:8px;">Item / Remarks</label><input id="evItem" value="' + esc(v.itemLabel || v.desc) + '" /><label style="margin-top:8px;">Amount</label><input id="evAmt" type="number" value="' + num(v.amount) + '" /><button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="saveEditedVoucher(\'' + esc(id) + '\')">Update</button>';
+      document.getElementById("vmTitle").textContent = "Edit • " + v.id;
+      document.getElementById("vmBody").innerHTML = '<label>Date</label><input id="evDate" type="date" value="' + esc(v.date) + '" /><label style="margin-top:8px;">Event</label><input id="evEvent" value="' + esc(v.event) + '" /><label style="margin-top:8px;">Host</label><input id="evHost" value="' + esc(v.host) + '" /><label style="margin-top:8px;">COA</label><input id="evCOA" value="' + esc(v.coaCode) + '" /><label style="margin-top:8px;">Item</label><input id="evItem" value="' + esc(v.itemLabel || v.desc) + '" /><label style="margin-top:8px;">Amount</label><input id="evAmt" type="number" value="' + num(v.amount) + '" /><button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="saveEditedVoucher(\'' + esc(id) + '\')">Update</button>';
       document.getElementById("voucherModal").classList.remove("hidden");
     }
     function saveEditedVoucher(id) {
@@ -559,43 +591,37 @@
       var v = state.vouchers[idx], amt = num(document.getElementById("evAmt").value), isIn = (v.sector === "income" || v.sector === "neudra_in");
       v.date = document.getElementById("evDate").value || v.date; v.event = document.getElementById("evEvent").value.trim() || v.event; v.host = document.getElementById("evHost").value.trim() || v.host; v.coaCode = document.getElementById("evCOA").value.trim() || v.coaCode; v.itemLabel = document.getElementById("evItem").value.trim() || v.itemLabel;
       v.amount = amt; v.inflow = isIn ? amt : 0; v.outflow = isIn ? 0 : amt;
-      saveState(); closeVoucherModal(); render();
+      saveState(); closeModal(); render();
     }
-    function deleteVoucher(id) { if (!confirm("Delete this voucher?")) return; state.vouchers = state.vouchers.filter(function (x) { return x.id !== id; }); saveState(); render(); }
-    function closeVoucherModal() { document.getElementById("voucherModal").classList.add("hidden"); }
+    function deleteVoucher(id) { if (!confirm("Delete voucher?")) return; state.vouchers = state.vouchers.filter(function (x) { return x.id !== id; }); saveState(); render(); }
+    function closeModal() { document.getElementById("voucherModal").classList.add("hidden"); }
 
-    function exportJSON() { var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "khata-book-pro-backup.json"; a.click(); }
-    function importJSON(e) { var file = e.target.files[0]; if (!file) return; var r = new FileReader(); r.onload = function () { try { var d = JSON.parse(r.result); if (!Array.isArray(d.vouchers)) { alert("Invalid JSON file."); return; } state = normalizeImported(d); saveState(); render(); alert("Backup imported safely."); } catch (err) { alert("Invalid JSON file."); } }; r.readAsText(file); }
-    function toggleUrduReport() { urduReportVisible = !urduReportVisible; document.getElementById("ncReportUR").classList.toggle("hidden", !urduReportVisible); document.getElementById("urduBtnLabel").textContent = urduReportVisible ? "Hide Urdu Summary" : "اردو خلاصہ دیکھیں"; }
+    function exportJSON() { var b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "khata-book-backup.json"; a.click(); }
+    function importJSON(e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { try { var d = JSON.parse(r.result); if (!Array.isArray(d.vouchers)) { alert("Invalid JSON."); return; } state = normalizeImported(d); saveState(); render(); alert("Backup imported safely."); } catch (err) { alert("Invalid JSON."); } }; r.readAsText(f); }
+    function toggleUrdu() { urduVis = !urduVis; document.getElementById("ncReportUR").classList.toggle("hidden", !urduVis); document.getElementById("urduBtnLabel").textContent = urduVis ? "Hide Urdu Summary" : "اردو خلاصہ دیکھیں"; }
 
-    function downloadDesktopIconSVG() {
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0f172a"/><rect x="44" y="44" width="424" height="424" rx="76" fill="#0f766e"/><rect x="74" y="138" width="110" height="236" rx="18" fill="#14532d"/><circle cx="129" cy="256" r="30" fill="#ffffff"/><rect x="212" y="138" width="226" height="110" rx="18" fill="#ffffff"/><rect x="212" y="264" width="226" height="110" rx="18" fill="#f8fafc"/><text x="325" y="210" font-size="54" font-weight="700" text-anchor="middle" fill="#0f172a">PKR</text><text x="325" y="338" font-size="44" font-weight="700" text-anchor="middle" fill="#047857">+ / -</text></svg>';
-      var blob = new Blob([svg], { type: "image/svg+xml" });
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "khata-book-pro-icon.svg"; a.click();
+    function downloadIconSVG() {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0c192c"/><rect x="38" y="38" width="436" height="436" rx="76" fill="#0f766e"/><rect x="70" y="130" width="112" height="252" rx="18" fill="#14532d"/><circle cx="126" cy="256" r="30" fill="#fff"/><rect x="206" y="130" width="236" height="116" rx="18" fill="#fff"/><rect x="206" y="266" width="236" height="116" rx="18" fill="#fef08a"/><text x="324" y="206" font-size="56" font-weight="800" text-anchor="middle" fill="#0c192c">PKR</text><text x="324" y="342" font-size="46" font-weight="800" text-anchor="middle" fill="#0f766e">+ / -</text></svg>';
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); a.download = "khata-book-icon.svg"; a.click();
     }
 
-    function drawMainHeadsSVG(rows) {
-      var maxVal = Math.max.apply(null, [1].concat(rows.map(function (r) { return Math.max(r.inflow, r.outflow); })));
-      var bars = rows.map(function (r, i) {
-        var x = 18 + i * 116, hIn = Math.round((r.inflow / maxVal) * 115), hOut = Math.round((r.outflow / maxVal) * 115);
-        return '<rect x="' + x + '" y="' + (135 - hIn) + '" width="26" height="' + hIn + '" rx="5" fill="#047857" />' +
-               '<rect x="' + (x + 32) + '" y="' + (135 - hOut) + '" width="26" height="' + hOut + '" rx="5" fill="#1d4ed8" />' +
-               '<text x="' + (x + 29) + '" y="156" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">' + esc(r.label) + '</text>';
+    function drawHeadBars(items) {
+      var maxV = Math.max.apply(null, [1].concat(items.map(function (x) { return x.val; })));
+      var bars = items.map(function (x, i) {
+        var bw = 88, gap = 24, xPos = 24 + i * (bw + gap), h = Math.round((x.val / maxV) * 140), y = 162 - h;
+        return '<rect x="' + xPos + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="8" fill="' + x.color + '" />' +
+               '<text x="' + (xPos + bw / 2) + '" y="' + (y - 6) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">' + x.val.toLocaleString() + '</text>' +
+               '<text x="' + (xPos + bw / 2) + '" y="182" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">' + esc(x.label) + '</text>';
       }).join("");
-      return '<svg viewBox="0 0 620 175" style="width:100%; height:auto;"><line x1="10" y1="135" x2="610" y2="135" stroke="#cbd5e1" />' + bars + '</svg>';
-    }
-
-    function drawTrendSVG(inflow, outflow) {
-      var total = Math.max(1, inflow + outflow), inPct = Math.round((inflow / total) * 100), outPct = 100 - inPct;
-      return '<svg viewBox="0 0 520 175" style="width:100%; height:auto;"><rect x="20" y="34" width="' + (inPct * 4.6) + '" height="28" rx="8" fill="#047857" /><text x="20" y="24" font-size="12" fill="#047857">Leya / Inflow: PKR ' + inflow.toLocaleString() + ' (' + inPct + '%)</text><rect x="20" y="102" width="' + (outPct * 4.6) + '" height="28" rx="8" fill="#1d4ed8" /><text x="20" y="92" font-size="12" fill="#1d4ed8">Deya / Outflow: PKR ' + outflow.toLocaleString() + ' (' + outPct + '%)</text></svg>';
+      return '<svg viewBox="0 0 ' + (48 + items.length * 112) + ' 200" style="width:100%; height:auto;"><line x1="12" y1="162" x2="' + (36 + items.length * 112) + '" y2="162" stroke="#cbd5e1" />' + bars + '</svg>';
     }
 
     function render() {
       if (!document.getElementById("vDate").value) document.getElementById("vDate").value = todayISO();
       var prevCOA = document.getElementById("vCOA").value;
-      document.getElementById("vEvent").innerHTML = state.events.map(function (ev) { return '<option value="' + esc(ev) + '">' + esc(ev) + '</option>'; }).join("");
+      document.getElementById("vEvent").innerHTML = state.events.map(function (e) { return '<option value="' + esc(e) + '">' + esc(e) + '</option>'; }).join("");
       document.getElementById("vHost").innerHTML = state.hosts.map(function (h) { return '<option value="' + esc(h) + '">' + esc(h) + '</option>'; }).join("");
-      document.getElementById("vParty").innerHTML = state.parties.map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.code) + ' • ' + esc(p.name) + ' (' + esc(displayFather(p.father)) + ')</option>'; }).join("");
+      document.getElementById("vParty").innerHTML = state.parties.map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.code) + ' • ' + esc(p.name) + ' (' + esc(dFather(p.father)) + ')</option>'; }).join("");
       document.getElementById("vCOA").innerHTML = state.coa.map(function (c) { return '<option value="' + esc(c.code) + '">' + esc(c.code) + ' • ' + esc(c.title) + '</option>'; }).join("");
       if (prevCOA) document.getElementById("vCOA").value = prevCOA; else onSectorChange();
 
@@ -604,37 +630,43 @@
       var totalDr = state.vouchers.reduce(function (s, v) { return s + num(v.amount); }, 0);
       var net = totalIn - totalOut;
 
-      document.getElementById("auditChip").textContent = "Audit Balanced • Dr = Cr = " + totalDr.toLocaleString();
-      document.getElementById("kpiCards").innerHTML =
-        '<div class="card"><div class="kpi-label">Total Inflow (لیا)</div><div class="kpi-val amt-leya">PKR ' + totalIn.toLocaleString() + '</div><div class="kpi-sub">Neudra & Income</div></div>' +
-        '<div class="card"><div class="kpi-label">Total Outflow (دیا)</div><div class="kpi-val amt-deya">PKR ' + totalOut.toLocaleString() + '</div><div class="kpi-sub">Events & Expenses</div></div>' +
-        '<div class="card"><div class="kpi-label">Net Position</div><div class="kpi-val ' + (net >= 0 ? 'bal-pos' : 'bal-neg') + '">PKR ' + net.toLocaleString() + '</div><div class="kpi-sub">Live Balance</div></div>' +
-        '<div class="card"><div class="kpi-label">Posted Vouchers</div><div class="kpi-val">' + state.vouchers.length + '</div><div class="kpi-sub">View / Edit / Delete Ready</div></div>';
-
       var coaStats = {};
       state.coa.forEach(function (c) { coaStats[c.code] = { code: c.code, title: c.title, inflow: 0, outflow: 0 }; });
       state.vouchers.forEach(function (v) {
         if (!coaStats[v.coaCode]) coaStats[v.coaCode] = { code: v.coaCode, title: v.coaCode, inflow: 0, outflow: 0 };
         coaStats[v.coaCode].inflow += num(v.inflow); coaStats[v.coaCode].outflow += num(v.outflow);
       });
-      var headChartRows = [
-        { label: "Neudra In", inflow: (coaStats["50-01-000"] || { inflow: 0 }).inflow, outflow: 0 },
-        { label: "Sadia Exp", inflow: 0, outflow: (coaStats["50-02-001"] || { outflow: 0 }).outflow },
-        { label: "Nazia Exp", inflow: 0, outflow: (coaStats["50-02-002"] || { outflow: 0 }).outflow },
-        { label: "Return/Exp", inflow: 0, outflow: (coaStats["50-20-000"] || { outflow: 0 }).outflow },
-        { label: "Construction", inflow: 0, outflow: (coaStats["30-10-003"] || { outflow: 0 }).outflow }
-      ];
-      document.getElementById("mainHeadsChart").innerHTML = drawMainHeadsSVG(headChartRows);
-      document.getElementById("trendChart").innerHTML = drawTrendSVG(totalIn, totalOut);
 
-      var coaRows = Object.keys(coaStats).map(function (k) { return coaStats[k]; });
-      document.getElementById("headSummaryBody").innerHTML = coaRows.map(function (r) {
-        var d = r.inflow - r.outflow;
-        return '<tr><td><span class="badge">' + esc(r.code) + '</span></td><td>' + esc(r.title) + '</td><td class="amt-leya">' + r.inflow.toLocaleString() + '</td><td class="amt-deya">' + r.outflow.toLocaleString() + '</td><td class="' + (d >= 0 ? 'bal-pos' : 'bal-neg') + '">' + d.toLocaleString() + '</td></tr>';
+      var nIn = (coaStats["50-01-000"] || { inflow: 0 }).inflow;
+      var sExp = (coaStats["50-02-001"] || { outflow: 0 }).outflow;
+      var nExp = (coaStats["50-02-002"] || { outflow: 0 }).outflow;
+      var rExp = (coaStats["50-20-000"] || { outflow: 0 }).outflow;
+      var cExp = (coaStats["30-10-003"] || { outflow: 0 }).outflow;
+
+      document.getElementById("auditChip").textContent = "Audit Balanced • Dr = Cr = " + totalDr.toLocaleString();
+      document.getElementById("kpiGrid").innerHTML =
+        '<div class="kpi-box c-green"><div class="lbl">Total Income / Inflow (لیا)</div><div class="val">' + totalIn.toLocaleString() + '</div><div class="sub">Neudra & Cash In</div></div>' +
+        '<div class="kpi-box c-red"><div class="lbl">Total Expense / Outflow (دیا)</div><div class="val">' + totalOut.toLocaleString() + '</div><div class="sub">Events & Return</div></div>' +
+        '<div class="kpi-box c-blue"><div class="lbl">Net Cash & Balance</div><div class="val">' + net.toLocaleString() + '</div><div class="sub">PKR Position</div></div>' +
+        '<div class="kpi-box c-amber"><div class="lbl">Sadia Wedding (50-02-001)</div><div class="val">' + sExp.toLocaleString() + '</div><div class="sub">Event Outflow</div></div>' +
+        '<div class="kpi-box c-purple"><div class="lbl">Nazia Wedding (50-02-002)</div><div class="val">' + nExp.toLocaleString() + '</div><div class="sub">Event Outflow</div></div>' +
+        '<div class="kpi-box c-teal"><div class="lbl">Construction (30-10-003)</div><div class="val">' + cExp.toLocaleString() + '</div><div class="sub">' + state.vouchers.length + ' Vouchers</div></div>';
+
+      document.getElementById("headBarChart").innerHTML = drawHeadBars([
+        { label: "Neudra In", val: nIn, color: "#16a34a" },
+        { label: "Sadia Exp", val: sExp, color: "#d97706" },
+        { label: "Nazia Exp", val: nExp, color: "#7c3aed" },
+        { label: "Return/Exp", val: rExp, color: "#dc2626" },
+        { label: "Construction", val: cExp, color: "#0d9488" }
+      ]);
+
+      document.getElementById("headSummaryBody").innerHTML = Object.keys(coaStats).map(function (k) {
+        var r = coaStats[k], b = r.inflow - r.outflow;
+        return '<tr><td><span class="badge">' + esc(r.code) + '</span></td><td>' + esc(r.title) + '</td><td class="amt-leya">' + r.inflow.toLocaleString() + '</td><td class="amt-deya">' + r.outflow.toLocaleString() + '</td><td class="' + (b >= 0 ? 'bal-pos' : 'bal-neg') + '">' + b.toLocaleString() + '</td></tr>';
       }).join("");
 
       document.getElementById("partiesBody").innerHTML = state.parties.map(function (p, i) {
-        return '<tr><td>' + esc(p.code) + '</td><td>' + esc(p.name) + '</td><td>' + esc(displayFather(p.father)) + '</td><td>' + esc(displayAddr(p.address)) + '</td><td>' + esc(p.phone || "—") + '</td><td class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="editParty(' + i + ')">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteParty(' + i + ')">Delete</button></td></tr>';
+        return '<tr><td>' + esc(p.code) + '</td><td>' + esc(p.name) + '</td><td>' + esc(dFather(p.father)) + '</td><td>' + esc(dAddr(p.address)) + '</td><td>' + esc(p.phone || "—") + '</td><td class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="editParty(' + i + ')">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteParty(' + i + ')">Delete</button></td></tr>';
       }).join("");
 
       document.getElementById("coaBody").innerHTML = state.coa.map(function (c, i) {
@@ -644,12 +676,11 @@
       var pMap = {}; state.parties.forEach(function (p) { pMap[p.code] = p; });
       document.getElementById("ledgerBody").innerHTML = state.vouchers.map(function (v) {
         var p = pMap[v.partyCode] || { name: "—", father: "ولدیت درج نہیں", address: "پتا درج نہیں", phone: "" };
-        return '<tr><td>' + esc(v.date) + '</td><td><span class="badge">' + esc(v.coaCode) + '</span></td><td><b>' + esc(v.event) + '</b><br><span style="color:var(--muted);">Host: ' + esc(v.host || "—") + '</span></td><td>' + esc(p.name) + '<br><span style="color:var(--muted);">' + esc(displayFather(p.father)) + ' • ' + esc(displayAddr(p.address)) + (p.phone ? ' • ' + esc(p.phone) : '') + '</span></td><td>' + esc(v.itemLabel || v.desc) + '</td><td class="' + (num(v.inflow) ? 'amt-leya' : 'amt-deya') + '">' + num(v.amount).toLocaleString() + '</td><td class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="viewVoucher(\'' + esc(v.id) + '\')">View</button><button type="button" class="btn btn-ghost btn-sm" onclick="editVoucher(\'' + esc(v.id) + '\')">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteVoucher(\'' + esc(v.id) + '\')">Delete</button></td></tr>';
+        return '<tr><td>' + esc(v.date) + '</td><td><span class="badge">' + esc(v.coaCode) + '</span></td><td><b>' + esc(v.event) + '</b><br><span style="color:var(--muted);">Host: ' + esc(v.host) + '</span></td><td>' + esc(p.name) + '<br><span style="color:var(--muted);">' + esc(dFather(p.father)) + ' • ' + esc(dAddr(p.address)) + (p.phone ? ' • ' + esc(p.phone) : '') + '</span></td><td>' + esc(v.itemLabel || v.desc) + '</td><td class="' + (num(v.inflow) ? 'amt-leya' : 'amt-deya') + '">' + num(v.amount).toLocaleString() + '</td><td class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="viewVoucher(\'' + esc(v.id) + '\')">View</button><button type="button" class="btn btn-ghost btn-sm" onclick="editVoucher(\'' + esc(v.id) + '\')">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteVoucher(\'' + esc(v.id) + '\')">Delete</button></td></tr>';
       }).join("");
 
-      var nIn = (coaStats["50-01-000"] || { inflow: 0 }).inflow, sExp = (coaStats["50-02-001"] || { outflow: 0 }).outflow, nExp = (coaStats["50-02-002"] || { outflow: 0 }).outflow, rExp = (coaStats["50-20-000"] || { outflow: 0 }).outflow, cExp = (coaStats["30-10-003"] || { outflow: 0 }).outflow;
       document.getElementById("ncReportEN").innerHTML = '<p style="margin:0;"><b class="amt-leya">Neudra In: ' + nIn.toLocaleString() + '</b> | <b class="amt-deya">Sadia: ' + sExp.toLocaleString() + '</b> | <b class="amt-deya">Nazia: ' + nExp.toLocaleString() + '</b> | <b class="amt-deya">Return/Exp: ' + rExp.toLocaleString() + '</b> | <b>Construction: ' + cExp.toLocaleString() + '</b></p>';
-      document.getElementById("ncReportUR").innerHTML = '<strong>خلاصہ رپورٹ:</strong> لیا: <b class="amt-leya">' + nIn.toLocaleString() + '</b> • شادی سعدیہ عباس: <b class="amt-deya">' + sExp.toLocaleString() + '</b> • شادی نازیہ عباس: <b class="amt-deya">' + nExp.toLocaleString() + '</b> • واپسی/خرچ: <b class="amt-deya">' + rExp.toLocaleString() + '</b> • تعمیرات: <b>' + cExp.toLocaleString() + '</b>';
+      document.getElementById("ncReportUR").innerHTML = '<strong>خلاصہ:</strong> لیا: <b class="amt-leya">' + nIn.toLocaleString() + '</b> • شادی سعدیہ عباس: <b class="amt-deya">' + sExp.toLocaleString() + '</b> • شادی نازیہ عباس: <b class="amt-deya">' + nExp.toLocaleString() + '</b> • واپسی/خرچ: <b class="amt-deya">' + rExp.toLocaleString() + '</b> • تعمیرات: <b>' + cExp.toLocaleString() + '</b>';
 
       var byParty = {};
       state.vouchers.forEach(function (v) {
@@ -663,7 +694,7 @@
         var rowsHTML = b.rows.map(function (r) {
           return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.event) + '</td><td class="amt-leya">' + (num(r.inflow) ? num(r.inflow).toLocaleString() : '') + '</td><td class="amt-deya">' + (num(r.outflow) ? num(r.outflow).toLocaleString() : '') + '</td><td>' + esc(r.itemLabel || r.desc) + '</td></tr>';
         }).join("");
-        return '<div class="stmt-card"><div class="stmt-head"><b>' + esc(code) + ' ' + esc(p.name) + '</b><span>میزبان: ' + esc(b.rows[0].host || "—") + '</span></div><div class="stmt-meta">ولدیت: ' + esc(displayFather(p.father)) + ' • پتا: ' + esc(displayAddr(p.address)) + (p.phone ? ' • فون: ' + esc(p.phone) : '') + '</div><table><thead><tr><th>تاریخ</th><th>تقریب</th><th>لیا</th><th>دیا</th><th>ریمارکس</th></tr></thead><tbody>' + rowsHTML + '<tr><td colspan="2"><b>میزان</b></td><td class="amt-leya">' + b.leya.toLocaleString() + '</td><td class="amt-deya">' + b.deya.toLocaleString() + '</td><td class="' + (bal >= 0 ? 'bal-pos' : 'bal-neg') + '">بیلنس: ' + bal.toLocaleString() + '</td></tr></tbody></table></div>';
+        return '<div class="stmt-card"><div class="stmt-head"><b>' + esc(code) + ' ' + esc(p.name) + '</b><span>میزبان: ' + esc(b.rows[0].host) + '</span></div><div class="stmt-meta">ولدیت: ' + esc(dFather(p.father)) + ' • پتا: ' + esc(dAddr(p.address)) + (p.phone ? ' • فون: ' + esc(p.phone) : '') + '</div><table><thead><tr><th>تاریخ</th><th>تقریب</th><th>لیا</th><th>دیا</th><th>ریمارکس</th></tr></thead><tbody>' + rowsHTML + '<tr><td colspan="2"><b>میزان</b></td><td class="amt-leya">' + b.leya.toLocaleString() + '</td><td class="amt-deya">' + b.deya.toLocaleString() + '</td><td class="' + (bal >= 0 ? 'bal-pos' : 'bal-neg') + '">بیلنس: ' + bal.toLocaleString() + '</td></tr></tbody></table></div>';
       }).join("");
 
       var tb = {};
