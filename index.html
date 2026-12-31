@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khata Book Suite — V24.1 Searchable Voucher</title>
+  <title>Khata Book Suite — V24.2 Smooth Search & Add Event</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -50,12 +50,9 @@
     .kpi-box { border-radius: 14px; padding: 16px 18px; color: #fff; }
     .kpi-box .lbl { font-size: 11.5px; opacity: 0.92; font-weight: 700; }
     .kpi-box .val { font-size: 23px; font-weight: 800; margin-top: 6px; }
-    .kpi-box .sub { font-size: 11px; opacity: 0.85; margin-top: 4px; }
     .c-green { background: linear-gradient(135deg, #15803d, #22c55e); }
     .c-red { background: linear-gradient(135deg, #b91c1c, #ef4444); }
     .c-blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
-    .c-amber { background: linear-gradient(135deg, #b45309, #f59e0b); }
-    .c-purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
     .c-teal { background: linear-gradient(135deg, #0f766e, #14b8a6); }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 18px; margin-bottom: 16px; }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -63,7 +60,8 @@
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
     .search-box-wrap { display: flex; flex-direction: column; gap: 5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 11px; padding: 9px 10px; }
     .search-input { border: 1px solid #94a3b8 !important; background: #fff !important; font-size: 12.5px !important; padding: 7px 9px !important; }
-    .search-meta { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .search-meta { font-size: 11px; color: #0f172a; font-weight: 600; }
+    .inline-add { display: flex; gap: 6px; align-items: center; }
     label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; font-size: 13px; background: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -71,14 +69,9 @@
     th { font-size: 10.5px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1d4ed8; }
     .sub-panel { margin-top: 12px; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; }
-    .urdu-font, .urdu-box, .stmt-card { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", sans-serif; line-height: 2; }
+    .urdu-font, .urdu-box { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", sans-serif; line-height: 2; }
     .amt-leya { color: #15803d; font-weight: 800; }
     .amt-deya { color: #1d4ed8; font-weight: 800; }
-    .bal-pos { color: #15803d; font-weight: 800; }
-    .bal-neg { color: #b91c1c; font-weight: 800; }
-    .stmt-card { border: 1px solid #cbd5e1; border-radius: 14px; padding: 16px; margin-bottom: 16px; background: #fff; page-break-inside: avoid; }
-    .stmt-head { display: flex; justify-content: space-between; flex-wrap: wrap; border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 8px; }
-    .stmt-meta { font-size: 12.5px; color: #334155; margin-bottom: 10px; }
     .actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: flex; align-items: center; justify-content: center; z-index: 80; }
     .modal-card { width: 470px; max-width: 94vw; background: #fff; border-radius: 16px; padding: 22px; max-height: 90vh; overflow: auto; }
@@ -120,7 +113,7 @@
       <div class="nav-group">Main Menu</div>
       <nav class="nav">
         <button type="button" class="active" data-tab="dash" onclick="switchTab('dash', this)">Dashboard & Summary</button>
-        <button type="button" data-tab="voucher" onclick="switchTab('voucher', this)">Unified Voucher Entry</button>
+        <button type="button" class="btn-tab" data-tab="voucher" onclick="switchTab('voucher', this)">Unified Voucher Entry</button>
         <button type="button" data-tab="parties" onclick="switchTab('parties', this)">Parties & Vendors</button>
         <button type="button" data-tab="coa" onclick="switchTab('coa', this)">Chart of Accounts (COA)</button>
         <button type="button" data-tab="ledger" onclick="switchTab('ledger', this)">Vouchers & Audit Log</button>
@@ -150,8 +143,8 @@
       </div>
 
       <div class="hero-banner">
-        <div><h2>Business Overview</h2><p class="urdu-font" style="margin:2px 0 0; color:#e2e8f0;">واؤچر داخل کرتے وقت ایونٹ اور وینڈر کو سرچ کریں، یا JSON سے نئی لسٹ ضم کریں</p></div>
-        <div class="hero-badge">PKR • Search Enabled</div>
+        <div><h2>Business Overview</h2><p class="urdu-font" style="margin:2px 0 0; color:#e2e8f0;">سرچ سے خودکار سلیکشن اور نیا ایونٹ وہیں ایڈ کرنے کی سہولت شامل ہے</p></div>
+        <div class="hero-badge">PKR • V24.2</div>
       </div>
 
       <section id="tab-dash">
@@ -162,7 +155,7 @@
 
       <section id="tab-voucher" class="hidden">
         <div class="card">
-          <div class="card-head"><h3 class="card-title">Unified Voucher Entry (Searchable Event & Vendor + Multi-Line)</h3><span class="badge">Dr = Cr Enforced</span></div>
+          <div class="card-head"><h3 class="card-title">Unified Voucher Entry (Auto-Select Search + Quick Add Event)</h3><span class="badge">Dr = Cr Enforced</span></div>
           <div class="grid-form">
             <div><label>Voucher Date</label><input id="vDate" type="date" /></div>
             <div>
@@ -181,15 +174,21 @@
             </div>
 
             <div class="search-box-wrap">
-              <label style="margin:0;">Event (Search & Select)</label>
-              <input id="vEventSearch" class="search-input" placeholder="Type to search event (e.g. Sadia, Khatnay, Irfan)..." oninput="renderEventOptions()" />
+              <label style="margin:0;">Event (Search & Auto-Select)</label>
+              <div class="inline-add">
+                <input id="vEventSearch" class="search-input" placeholder="Search event (e.g. Sadia, Fakhar, Khatnay)..." oninput="renderEventOptions(true)" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearSearch('vEventSearch', 'renderEventOptions')">Clear</button>
+              </div>
               <select id="vEvent" onchange="onEventOrPartyChange()"></select>
               <div id="vEventMeta" class="search-meta"></div>
             </div>
 
             <div class="search-box-wrap">
-              <label style="margin:0;">Party / Vendor (Search & Select)</label>
-              <input id="vPartySearch" class="search-input" placeholder="Type name, code, father, address, phone..." oninput="renderPartyOptions()" />
+              <label style="margin:0;">Party / Vendor (Search & Auto-Select)</label>
+              <div class="inline-add">
+                <input id="vPartySearch" class="search-input" placeholder="Search name, code, father, address, phone..." oninput="renderPartyOptions(true)" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearSearch('vPartySearch', 'renderPartyOptions')">Clear</button>
+              </div>
               <select id="vParty" onchange="onEventOrPartyChange()"></select>
               <div id="vPartyMeta" class="search-meta"></div>
             </div>
@@ -237,8 +236,20 @@
           </div>
 
           <div class="grid-form" style="margin-top:12px;">
-            <div><label>New Event</label><input id="vNewEvent" /></div>
-            <div><label>New Host</label><input id="vNewHost" /></div>
+            <div>
+              <label>New Event (Not in list?)</label>
+              <div class="inline-add">
+                <input id="vNewEvent" placeholder="Type new event name..." onkeydown="if(event.key==='Enter'){event.preventDefault();addNewEventQuick();}" />
+                <button type="button" class="btn btn-teal btn-sm" onclick="addNewEventQuick()">+ Add Event</button>
+              </div>
+            </div>
+            <div>
+              <label>New Host</label>
+              <div class="inline-add">
+                <input id="vNewHost" placeholder="Type new host name..." onkeydown="if(event.key==='Enter'){event.preventDefault();addNewHostQuick();}" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="addNewHostQuick()">+ Add Host</button>
+              </div>
+            </div>
             <div><label>Remarks / Description</label><input id="vDesc" /></div>
             <div><label>COA Code</label><select id="vCOA"></select></div>
           </div>
@@ -280,12 +291,11 @@
       </section>
 
       <section id="tab-ledger" class="hidden">
-        <div class="card"><h3 class="card-title" style="margin-bottom:10px;">Vouchers & Audit Log</h3><table><thead><tr><th>Date</th><th>COA</th><th>Event / Host</th><th>Party (Father, Address, Phone)</th><th>Item</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="ledgerBody"></tbody></table></div>
+        <div class="card"><h3 class="card-title" style="margin-bottom:10px;">Vouchers & Audit Log</h3><table><thead><tr><th>Date</th><th>COA</th><th>Event / Host</th><th>Party</th><th>Item</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="ledgerBody"></tbody></table></div>
       </section>
 
       <section id="tab-reports" class="hidden">
         <div class="card print-hide"><div class="card-head"><h3 class="card-title">Neudra & Construction Summary</h3><button type="button" class="btn btn-ghost" onclick="toggleUrdu()"><span id="urduBtnLabel">اردو خلاصہ دیکھیں</span></button></div><div id="ncReportEN"></div><div id="ncReportUR" class="urdu-box hidden"></div></div>
-        <div id="partyStatements"></div>
         <div class="card print-hide"><h3 class="card-title" style="margin-bottom:10px;">Trial Balance</h3><table><thead><tr><th>Code</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody id="trialBody"></tbody></table></div>
       </section>
     </main>
@@ -314,17 +324,66 @@
     function openQuick(sec) { openTabByKey("voucher"); document.getElementById("vSector").value = sec; onSectorChange(); }
     function switchTab(tab, btn) { document.querySelectorAll("main section").forEach(function (s) { s.classList.add("hidden"); }); document.getElementById("tab-" + tab).classList.remove("hidden"); document.querySelectorAll(".nav button").forEach(function (b) { b.classList.remove("active"); }); if (btn) { btn.classList.add("active"); document.getElementById("pageTitle").textContent = btn.textContent; } render(); }
 
-    function renderEventOptions() {
+    function clearSearch(inputId, fnName) {
+      document.getElementById(inputId).value = "";
+      if (fnName === "renderEventOptions") renderEventOptions(false);
+      if (fnName === "renderPartyOptions") renderPartyOptions(false);
+    }
+
+    function addNewEventQuick() {
+      var inp = document.getElementById("vNewEvent");
+      var name = inp.value.trim();
+      var st = document.getElementById("vStatus");
+      if (!name) { st.textContent = "Enter event name first."; st.className = "err"; return; }
+      if (state.events.indexOf(name) === -1) state.events.unshift(name);
+      var nextNum = state.coa.filter(function (c) { return c.code.indexOf("50-04-") === 0; }).length + 1;
+      var code = "50-04-" + String(nextNum).padStart(3, "0");
+      if (!state.coa.some(function (c) { return c.title === "Neudra Event - " + name; })) {
+        state.coa.push({ code: code, title: "Neudra Event - " + name, mod: "wedding", parent: "50-00-000" });
+      }
+      saveState();
+      inp.value = "";
+      document.getElementById("vEventSearch").value = "";
+      renderEventOptions(false);
+      document.getElementById("vEvent").value = name;
+      onEventOrPartyChange();
+      st.textContent = 'Event "' + name + '" added & selected.';
+      st.className = "ok";
+    }
+
+    function addNewHostQuick() {
+      var inp = document.getElementById("vNewHost");
+      var name = inp.value.trim();
+      if (!name) return;
+      if (state.hosts.indexOf(name) === -1) state.hosts.unshift(name);
+      saveState();
+      inp.value = "";
+      document.getElementById("vHost").innerHTML = state.hosts.map(function (h) { return '<option value="' + esc(h) + '">' + esc(h) + '</option>'; }).join("");
+      document.getElementById("vHost").value = name;
+    }
+
+    function renderEventOptions(autoSelectFirst) {
       var q = (document.getElementById("vEventSearch").value || "").trim().toLowerCase();
       var prev = document.getElementById("vEvent").value;
       var list = state.events.filter(function (e) { return !q || e.toLowerCase().indexOf(q) !== -1; });
-      if (!list.length) list = state.events;
-      document.getElementById("vEvent").innerHTML = list.map(function (e) { return '<option value="' + esc(e) + '">' + esc(e) + '</option>'; }).join("");
-      if (list.indexOf(prev) !== -1) document.getElementById("vEvent").value = prev;
-      document.getElementById("vEventMeta").textContent = list.length + " of " + state.events.length + " events";
+      var sel = document.getElementById("vEvent");
+      if (!list.length) {
+        sel.innerHTML = '<option value="">No match — use New Event + Add Event</option>';
+        document.getElementById("vEventMeta").textContent = "0 of " + state.events.length + " events";
+        return;
+      }
+      sel.innerHTML = list.map(function (e) { return '<option value="' + esc(e) + '">' + esc(e) + '</option>'; }).join("");
+      if (autoSelectFirst && q) {
+        sel.value = list[0];
+      } else if (list.indexOf(prev) !== -1) {
+        sel.value = prev;
+      } else {
+        sel.value = list[0];
+      }
+      document.getElementById("vEventMeta").textContent = "Selected: " + sel.value + " (" + list.length + "/" + state.events.length + ")";
     }
 
-    function renderPartyOptions() {
+    function renderPartyOptions(autoSelectFirst) {
       var q = (document.getElementById("vPartySearch").value || "").trim().toLowerCase();
       var prev = document.getElementById("vParty").value;
       var list = state.parties.filter(function (p) {
@@ -332,19 +391,33 @@
         var hay = [p.code, p.name, p.father, p.address, p.phone, p.event_name].join(" ").toLowerCase();
         return hay.indexOf(q) !== -1;
       });
-      if (!list.length) list = state.parties;
-      document.getElementById("vParty").innerHTML = list.map(function (p) {
+      var sel = document.getElementById("vParty");
+      if (!list.length) {
+        sel.innerHTML = '<option value="">No match</option>';
+        document.getElementById("vPartyMeta").textContent = "0 matches";
+        return;
+      }
+      sel.innerHTML = list.map(function (p) {
         return '<option value="' + esc(p.code) + '">' + esc(p.code) + ' • ' + esc(p.name) + (p.phone ? ' (' + esc(p.phone) + ')' : '') + '</option>';
       }).join("");
-      if (list.some(function (p) { return p.code === prev; })) document.getElementById("vParty").value = prev;
-      var cur = state.parties.find(function (p) { return p.code === document.getElementById("vParty").value; });
-      document.getElementById("vPartyMeta").textContent = list.length + " matches" + (cur ? " • " + (cur.address || "") : "");
+      if (autoSelectFirst && q) {
+        sel.value = list[0].code;
+      } else if (list.some(function (p) { return p.code === prev; })) {
+        sel.value = prev;
+      } else {
+        sel.value = list[0].code;
+      }
+      onEventOrPartyChange();
     }
 
     function onEventOrPartyChange() {
+      var evSel = document.getElementById("vEvent");
+      if (evSel && evSel.value) {
+        document.getElementById("vEventMeta").textContent = "Selected: " + evSel.value;
+      }
       var pCode = document.getElementById("vParty").value;
       var cur = state.parties.find(function (p) { return p.code === pCode; });
-      document.getElementById("vPartyMeta").textContent = cur ? (cur.father || "") + " • " + (cur.address || "") : "";
+      document.getElementById("vPartyMeta").textContent = cur ? (cur.name + (cur.address ? " • " + cur.address : "")) : "";
       if (state.coa.some(function (c) { return c.code === pCode; })) {
         document.getElementById("vCOA").value = pCode;
       }
@@ -382,19 +455,18 @@
         itemLabel = nItem + (qty ? " (" + qty + " " + uom + ")" : "") + (detail ? " - " + detail : "") + (rem ? " [" + rem + "]" : "");
       } else if (sector === "construction") { amount = num(document.getElementById("cAmount").value); itemLabel = "Construction: " + document.getElementById("cType").value; }
       else { amount = num(document.getElementById("vAmount").value); }
-      if (amount <= 0 && itemLabel === sector) return null;
       var cashBank = mode === "bank" ? "101002001" : "101001001", isIn = (sector === "income" || sector === "neudra_in");
       return { id: "V-" + Date.now() + "-" + Math.floor(Math.random() * 1000), date: date, sector: sector, event: ev, host: host, partyCode: partyCode, mode: mode, itemLabel: itemLabel, coaCode: coaCode, desc: desc || itemLabel, debitCode: isIn ? cashBank : coaCode, creditCode: isIn ? coaCode : cashBank, amount: amount, inflow: isIn ? amount : 0, outflow: isIn ? 0 : amount };
     }
 
-    function addDraftLine() { var v = buildVoucher(); if (!v) return; draftLines.push(v); renderDraft(); }
+    function addDraftLine() { var v = buildVoucher(); draftLines.push(v); renderDraft(); }
     function removeDraftLine(i) { draftLines.splice(i, 1); renderDraft(); }
     function clearDraftLines() { draftLines = []; renderDraft(); }
     function renderDraft() { var box = document.getElementById("draftBox"); box.classList.toggle("hidden", !draftLines.length); document.getElementById("draftBody").innerHTML = draftLines.map(function (v, i) { return '<tr><td>' + esc(v.date) + '</td><td>' + esc(v.event) + '</td><td>' + esc(v.host) + '</td><td>' + esc(v.partyCode) + '</td><td>' + esc(v.itemLabel) + '</td><td>' + num(v.amount).toLocaleString() + '</td><td><button type="button" class="btn btn-danger btn-sm" onclick="removeDraftLine(' + i + ')">X</button></td></tr>'; }).join(""); }
     function postDraftOrSingle() {
       var st = document.getElementById("vStatus");
       if (draftLines.length) { state.vouchers = draftLines.concat(state.vouchers); draftLines = []; saveState(); renderDraft(); render(); st.textContent = "Batch posted."; st.className = "ok"; return; }
-      var v = buildVoucher(); if (!v) { st.textContent = "Enter amount."; st.className = "err"; return; }
+      var v = buildVoucher();
       state.vouchers.unshift(v); saveState(); render(); st.textContent = "Posted."; st.className = "ok";
     }
 
@@ -425,7 +497,7 @@
       r.onload = function () {
         try {
           var d = JSON.parse(r.result);
-          var merge = confirm("OK = Merge with existing data (recommended for Vendors/Events JSON)\nCancel = Replace all data");
+          var merge = confirm("OK = Merge with existing data (recommended)\nCancel = Replace all data");
           if (merge) {
             state.coa = mergeListByCode(state.coa, d.coa, function (x) { return x.code; });
             state.parties = mergeListByCode(state.parties, d.parties, function (x) { return x.code; });
@@ -450,7 +522,7 @@
       var prevCOA = document.getElementById("vCOA").value;
       document.getElementById("vCOA").innerHTML = state.coa.map(function (c) { return '<option value="' + esc(c.code) + '">' + esc(c.code) + ' • ' + esc(c.title) + '</option>'; }).join("");
       if (prevCOA) document.getElementById("vCOA").value = prevCOA;
-      renderEventOptions(); renderPartyOptions(); onEventOrPartyChange();
+      renderEventOptions(false); renderPartyOptions(false);
 
       var totalIn = state.vouchers.reduce(function (s, v) { return s + num(v.inflow); }, 0), totalOut = state.vouchers.reduce(function (s, v) { return s + num(v.outflow); }, 0), totalDr = state.vouchers.reduce(function (s, v) { return s + num(v.amount); }, 0);
       document.getElementById("auditChip").textContent = "Audit Balanced • Dr = Cr = " + totalDr.toLocaleString();
