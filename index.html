@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M. Abbas Talib Expense — V25.5 Core</title>
+  <title>M. Abbas Talib Expense — V25.6 Core</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23ffffff'>AT</text></svg>" />
   <style>
     :root {
@@ -330,7 +330,7 @@
         <div class="logo-fallback" id="logoFallback">AT</div>
         <div>
           <h1>M. Abbas Talib Expense</h1>
-          <p>V24 Pakistan • V25.5 Core</p>
+          <p>V24 Pakistan • V25.6 Core</p>
         </div>
       </div>
       <div class="nav-list" id="navList">
@@ -462,10 +462,10 @@
               <option value="construction">Construction Payment</option>
             </select>
           </label>
-          <label class="fld">COA Account (Search / Add)
+          <label class="fld">COA Account (Search / Auto-Next Code)
             <div class="combo-row">
               <input type="text" id="vAccountSearch" list="coaList" placeholder="Search COA code or name..." />
-              <button type="button" class="mini-add" title="Quick Add COA" onclick="quickAddCOA('vAccountSearch')">+</button>
+              <button type="button" class="mini-add" title="Auto-Generate Next COA Code" onclick="quickAddCOA('vAccountSearch', document.getElementById('vType').value)">+</button>
             </div>
           </label>
           <label class="fld">Vendor / Party (COA + Parties Search)
@@ -562,7 +562,7 @@
             <input type="date" id="ipStart" onchange="updateDateHints()" />
             <span class="date-num-hint" id="ipStartNumHint">DD-MM-YYYY</span>
           </label>
-          <label class="fld">COA Account <div class="combo-row"><input type="text" id="ipAccount" list="coaList" placeholder="Search COA..." /><button type="button" class="mini-add" onclick="quickAddCOA('ipAccount')">+</button></div></label>
+          <label class="fld">COA Account <div class="combo-row"><input type="text" id="ipAccount" list="coaList" placeholder="Search COA..." /><button type="button" class="mini-add" onclick="quickAddCOA('ipAccount', 'installment')">+</button></div></label>
           <label class="fld">Item / Plan Name <input type="text" id="ipName" placeholder="Battery 17 Plate" /></label>
           <label class="fld">Vendor / Party <div class="combo-row"><input type="text" id="ipVendor" list="partyAndCoaList" placeholder="Search vendor..." /><button type="button" class="mini-add" onclick="quickAddParty('ipVendor')">+</button></div></label>
           <label class="fld">Total Amount (PKR) <input type="number" id="ipTotal" placeholder="10000" /></label>
@@ -771,17 +771,62 @@
       return byName ? byName.code : codePart;
     }
 
-    function quickAddCOA(inputId) {
+    function suggestNextCOACode(mode = 'expense') {
+      const prefixesByMode = {
+        installment: ['30-10-', '30-'],
+        neudra: ['50-20-', '50-01-', '50-'],
+        construction: ['01-03-', '20-10-', '30-'],
+        loan: ['01-02-', '20-20-'],
+        income: ['40-01-', '50-01-'],
+        expense: ['30-01-', '60-01-', '30-']
+      };
+      const prefixes = prefixesByMode[mode] || ['30-10-'];
+      const codes = (state.coa || []).map(a => String(a.code || '').trim());
+
+      for (const prefix of prefixes) {
+        const matching = codes.filter(c => c.startsWith(prefix));
+        if (matching.length) {
+          let maxNum = 0;
+          let samplePattern = '';
+          matching.forEach(c => {
+            const m = c.match(/^(.*?)(\d+)$/);
+            if (m) {
+              const num = parseInt(m[2], 10);
+              if (num > maxNum) {
+                maxNum = num;
+                samplePattern = m[1];
+              }
+            }
+          });
+          if (samplePattern) {
+            const nextNum = String(maxNum + 1).padStart(3, '0');
+            return `${samplePattern}${nextNum}`;
+          }
+        }
+      }
+
+      const fallbackMap = {
+        installment: '30-10-001',
+        neudra: '50-20-001',
+        construction: '01-03-001',
+        loan: '01-02-001',
+        income: '40-01-001',
+        expense: '60-01-001'
+      };
+      return fallbackMap[mode] || '30-10-001';
+    }
+
+    function quickAddCOA(inputId, mode = 'expense') {
       const el = document.getElementById(inputId);
-      const suggested = (el?.value || '').trim();
-      const code = prompt('COA Code:', suggested.includes('-') ? suggested : '');
+      const suggestedCode = suggestNextCOACode(mode);
+      const code = prompt(`نیا COA کوڈ (${mode} ہیڈ کے مطابق خودکار تجویز):`, suggestedCode);
       if (!code || !code.trim()) return;
-      const name = prompt('Account Name:', suggested.includes('-') ? '' : suggested);
+      const name = prompt(`کوڈ ${code.trim()} کے لیے اکاؤنٹ کا نام درج کریں:`, '');
       if (!name || !name.trim()) return;
       const meta = inferAccountMeta(code.trim(), name.trim());
       if (!(state.coa || []).some(a => a.code === code.trim())) {
         state.coa.push({ code: code.trim(), name: name.trim(), category: meta.category, normalSide: meta.normalSide });
-        saveState(); initCombos(); updateTabCounts(); toast('COA added');
+        saveState(); initCombos(); updateTabCounts(); toast(`نیا COA کوڈ ${code.trim()} کھل گیا`);
       }
       if (el) el.value = `${code.trim()} — ${name.trim()}`;
     }
