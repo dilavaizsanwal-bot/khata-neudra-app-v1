@@ -1,258 +1,306 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khata Book Pro — مکمل اکاؤنٹنگ سسٹم</title>
+  <title>Khata Book Pro — Executive Accounting Suite</title>
   <style>
     :root {
-      --bg: #f3f5f7;
-      --card: #ffffff;
-      --ink: #16202a;
-      --muted: #5c6b7a;
-      --brand: #0f5c4d;
-      --brand-2: #1a7a67;
-      --line: #d9e1e8;
-      --ok: #157347;
-      --warn: #9a5b00;
-      --err: #b42318;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --violet: #7c3aed;
+      --emerald: #059669;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--ink);
     }
-    .app { display: flex; min-height: 100vh; }
+    .shell { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 250px;
-      background: #10232a;
-      color: #e6eef2;
-      padding: 18px;
+      width: 260px;
+      background: var(--navy);
+      color: #f8fafc;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
-    .brand h1 { margin: 0; font-size: 18px; color: #fff; }
-    .brand small { color: #9fb4be; display: block; margin-top: 4px; }
+    .brand {
+      padding: 8px 10px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 6px;
+    }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
     .nav button {
       width: 100%;
-      text-align: right;
+      border: 0;
       background: transparent;
-      color: #d6e2e8;
-      border: 0;
+      color: #cbd5e1;
       padding: 10px 12px;
-      border-radius: 8px;
-      cursor: pointer;
+      border-radius: 10px;
+      text-align: left;
       font-size: 14px;
-    }
-    .nav button.active, .nav button:hover { background: var(--brand); color: #fff; }
-    .side-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
-    .btn {
-      border: 0;
-      border-radius: 8px;
-      padding: 9px 12px;
+      font-weight: 500;
       cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
+      transition: all .15s ease;
     }
-    .btn-primary { background: var(--brand); color: #fff; }
-    .btn-secondary { background: #e9eff3; color: var(--ink); }
-    .btn-warn { background: #fff3cd; color: var(--warn); }
-    .main { flex: 1; padding: 22px; overflow: auto; }
+    .nav button:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav button.active { background: var(--accent); color: #fff; }
+    .side-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .main { flex: 1; padding: 26px 30px; max-width: 1380px; }
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+    .topbar h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .audit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
     }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink); }
+    .btn-ghost:hover { background: #f1f5f9; }
+    .btn-warn { background: #fef3c7; color: #92400e; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
     }
-    .kpi-label { color: var(--muted); font-size: 12px; }
-    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 6px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select {
       width: 100%;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 14px;
+      color: var(--ink);
       background: #fff;
     }
+    input:focus, select:focus { outline: 2px solid rgba(15,118,110,0.2); border-color: var(--accent); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: right; }
-    th { background: #f7f9fb; color: var(--muted); }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      background: #eef4f2;
-      color: var(--brand);
-      font-weight: 600;
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #f8fafc; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155; }
+    .urdu-box { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", sans-serif; line-height: 1.9; }
+    .lock-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.92);
+      display: flex; align-items: center; justify-content: center; z-index: 60;
     }
-    .status-ok { color: var(--ok); font-weight: 700; }
-    .status-err { color: var(--err); font-weight: 700; }
-    .lock-screen {
-      position: fixed; inset: 0; background: #10232a;
-      display: flex; align-items: center; justify-content: center; z-index: 50;
-    }
-    .lock-box {
-      width: 360px; max-width: 92vw; background: #fff; border-radius: 14px; padding: 24px;
-    }
+    .lock-card { width: 380px; max-width: 92vw; background: #fff; border-radius: 18px; padding: 26px; }
     .hidden { display: none !important; }
-    @media print { .sidebar, .topbar .no-print { display: none !important; } .main { padding: 0; } }
+    .ok { color: var(--emerald); font-weight: 600; }
+    .err { color: var(--rose); font-weight: 600; }
+    @media print { .sidebar, .no-print { display: none !important; } .main { padding: 0; } }
   </style>
 </head>
 <body>
-  <div id="lockScreen" class="lock-screen">
-    <div class="lock-box">
-      <h2 style="margin:0 0 6px;">Khata Book Pro</h2>
-      <p style="margin:0 0 14px; color:var(--muted); font-size:13px;">
-        مالک: محمد عباس طالب — Local PIN سے محفوظ رسائی
+  <div id="lockScreen" class="lock-backdrop">
+    <div class="lock-card">
+      <h2 style="margin:0 0 4px;">Khata Book Pro</h2>
+      <p style="margin:0 0 16px; color:var(--muted); font-size:13px;">
+        Owner: Muhammad Abbas Talib • Local PIN Access
       </p>
-      <label>Local PIN (ڈیفالٹ: 1234)</label>
-      <input id="pinInput" type="password" placeholder="PIN درج کریں" value="1234" />
-      <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="unlockApp()">اندر جائیں</button>
-      <div id="pinMsg" class="status-err" style="margin-top:8px; font-size:12px;"></div>
+      <label>Local PIN (Default: 1234)</label>
+      <input id="pinInput" type="password" value="1234" />
+      <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="unlockApp()">Unlock Workspace</button>
+      <div id="pinMsg" class="err" style="font-size:12px; margin-top:8px;"></div>
     </div>
   </div>
 
-  <div class="app">
+  <div class="shell">
     <aside class="sidebar">
       <div class="brand">
-        <h1>Khata Book Pro</h1>
-        <small>9-Digit COA • Double Entry</small>
+        <div class="brand-title">Khata Book Pro</div>
+        <div class="brand-sub">9-Digit COA • Double Entry</div>
       </div>
       <nav class="nav">
-        <button class="active" data-tab="dash" onclick="showTab('dash', this)">ڈیش بورڈ</button>
-        <button data-tab="voucher" onclick="showTab('voucher', this)">سادہ واؤچر (2+2 فارم)</button>
-        <button data-tab="parties" onclick="showTab('parties', this)">افراد / وینڈرز (ولدیت و پتا)</button>
-        <button data-tab="coa" onclick="showTab('coa', this)">COA (بغیر بیلنس)</button>
-        <button data-tab="ledger" onclick="showTab('ledger', this)">واؤچرز و آڈٹ لیجر</button>
-        <button data-tab="reports" onclick="showTab('reports', this)">مکمل رپورٹس</button>
+        <button class="active" data-tab="dash" onclick="switchTab('dash', this)">Overview & Graphs</button>
+        <button data-tab="voucher" onclick="switchTab('voucher', this)">Quick Voucher (4-Step)</button>
+        <button data-tab="parties" onclick="switchTab('parties', this)">Parties & Vendors</button>
+        <button data-tab="coa" onclick="switchTab('coa', this)">Chart of Accounts</button>
+        <button data-tab="ledger" onclick="switchTab('ledger', this)">Vouchers & Audit</button>
+        <button data-tab="reports" onclick="switchTab('reports', this)">Reports & Trial Balance</button>
       </nav>
-      <div class="side-actions">
-        <button class="btn btn-secondary" onclick="exportJSON()">Export JSON بیک اپ</button>
+      <div class="side-footer">
+        <button class="btn btn-ghost" onclick="exportJSON()">Export JSON Backup</button>
         <label class="btn btn-warn" style="text-align:center; cursor:pointer;">
           Import JSON
           <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
         </label>
-        <button class="btn btn-primary" onclick="lockApp()">لاک کریں</button>
+        <button class="btn btn-primary" onclick="lockApp()">Lock Screen</button>
       </div>
     </aside>
 
     <main class="main">
       <div class="topbar">
         <div>
-          <h2 id="pageTitle" style="margin:0;">ڈیش بورڈ</h2>
-          <small id="auditBanner" style="color:var(--muted);"></small>
+          <h1 id="pageTitle">Overview & Graphs</h1>
+          <div id="auditChip" class="audit-chip">Audit Balanced • Dr = Cr = 0</div>
         </div>
         <div class="no-print" style="display:flex; gap:8px;">
-          <button class="btn btn-secondary" onclick="window.print()">پرنٹ / PDF</button>
+          <button class="btn btn-ghost" onclick="window.print()">Print / PDF</button>
         </div>
       </div>
 
-      <!-- DASHBOARD -->
+      <!-- OVERVIEW & GRAPHS -->
       <section id="tab-dash">
-        <div class="kpis" id="kpiGrid"></div>
+        <div class="grid-4" id="kpiCards"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Main Heads Activity (SVG Bar Chart)</h3>
+              <span class="badge">7 Core Domains</span>
+            </div>
+            <div id="mainHeadsChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Cashflow vs Outflow Trend</h3>
+              <span class="badge">Live Ledger</span>
+            </div>
+            <div id="trendChart"></div>
+          </div>
+        </div>
         <div class="card">
-          <h3 style="margin-top:0;">شعبہ وار خلاصہ (7 شعبے)</h3>
+          <div class="card-head">
+            <h3 class="card-title">Main Heads Breakdown</h3>
+          </div>
           <table>
             <thead>
-              <tr><th>شعبہ</th><th>آمدنی / وصولی</th><th>خرچ / ادائیگی</th><th>نیٹ اثر</th></tr>
+              <tr><th>Main Head</th><th>9-Digit Prefix</th><th>Inflow</th><th>Outflow</th><th>Net</th></tr>
             </thead>
-            <tbody id="sectorSummaryBody"></tbody>
+            <tbody id="headSummaryBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- SIMPLE 4-STEP VOUCHER -->
+      <!-- QUICK 4-STEP VOUCHER -->
       <section id="tab-voucher" class="hidden">
         <div class="card">
-          <h3 style="margin-top:0;">سادہ واؤچر انٹری (صرف 4 سوالات)</h3>
-          <div class="grid-2">
+          <div class="card-head">
+            <h3 class="card-title">Simple Voucher Entry (2+2 Friendly • Auto Double-Entry)</h3>
+            <span class="badge">Dr = Cr Enforced</span>
+          </div>
+          <div class="grid-form">
             <div>
-              <label>1. کیا ہوا؟ (شعبہ)</label>
-              <select id="vSector" onchange="suggestCOA()">
-                <option value="income">آمدنی آئی (تنخواہ / بونس / کاروبار / کمیشن / ادھار واپسی)</option>
-                <option value="daily">روزمرہ یا تعمیراتی خرچ (گروسری / فیس / بل / پیٹرول / میٹریل)</option>
-                <option value="neudra_in">نیوندرا جات لیا (نقد / تحفہ / سامان)</option>
-                <option value="neudra_out">نیوندرا جات دیا (نقد / کپڑا / سوٹ / مٹھائی)</option>
-                <option value="installment">قسط یا BC / کمیٹی</option>
-                <option value="property">پراپرٹی خرید / فروخت</option>
-                <option value="vehicle">گاڑی خرید / فروخت</option>
-                <option value="card">کریڈٹ کارڈ خرچ یا بل ادائیگی</option>
+              <label>1. What Happened? (Main Head)</label>
+              <select id="vSector" onchange="autoMapCOA()">
+                <option value="income">Income (Salary / Bonus / Business / Commission)</option>
+                <option value="daily">Daily & Construction Expense (Grocery / Fee / Bill / Fuel)</option>
+                <option value="neudra_in">Neudra Received (Cash / Gift / Item)</option>
+                <option value="neudra_out">Neudra Given (Cash / Cloth / Suit / Sweets)</option>
+                <option value="installment">Installment / BC Committee</option>
+                <option value="property">Property Buy / Sell</option>
+                <option value="vehicle">Vehicle Buy / Sell</option>
+                <option value="card">Credit Card Spend / Bill Payment</option>
               </select>
             </div>
             <div>
-              <label>2. کس کے ساتھ؟ (کوڈ، نام، ولدیت، پتا)</label>
+              <label>2. With Whom? (Code, Name, Parentage, Address)</label>
               <select id="vParty"></select>
             </div>
             <div>
-              <label>3. کیسے ہوا؟ (طریقہ / نوعیت)</label>
+              <label>3. How? (Settlement Mode)</label>
               <select id="vMode">
-                <option value="cash">نقد (Cash)</option>
-                <option value="bank">بینک / آن لائن</option>
-                <option value="card">کریڈٹ کارڈ</option>
-                <option value="installment">قسط / BC</option>
-                <option value="item">چیز / سامان (کپڑا، سوٹ، مٹھائی)</option>
+                <option value="cash">Cash</option>
+                <option value="bank">Bank / Online</option>
+                <option value="card">Credit Card</option>
+                <option value="installment">Installment / BC</option>
+                <option value="item">Item (Cloth / Suit / Sweets)</option>
               </select>
             </div>
             <div>
-              <label>4. رقم (روپے)</label>
-              <input id="vAmount" type="number" min="1" step="0.01" placeholder="مثلاً 5000" />
+              <label>4. Amount (PKR)</label>
+              <input id="vAmount" type="number" min="1" step="0.01" placeholder="e.g. 5000" />
             </div>
           </div>
-
-          <div class="grid-2" style="margin-top:12px;">
+          <div class="grid-form" style="margin-top:14px;">
             <div>
-              <label>مختصر بیان (Description)</label>
-              <input id="vDesc" placeholder="مثلاً تنخواہ، پیٹرول، شادی فخر عباس، پلاٹ خرید" oninput="suggestCOA()" />
+              <label>Description</label>
+              <input id="vDesc" placeholder="e.g. Monthly salary, Petrol, Wedding Neudra, Plot advance" />
             </div>
             <div>
-              <label>منسلک COA کوڈ (9-Digit — خودکار تجویز + قابلِ تبدیلی)</label>
+              <label>Linked 9-Digit COA Code</label>
               <select id="vCOA"></select>
             </div>
           </div>
-
-          <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
-            <button class="btn btn-primary" onclick="saveVoucher()">واؤچر محفوظ کریں (ڈبل انٹری)</button>
-            <span id="vMsg" style="font-size:13px;"></span>
+          <div style="margin-top:16px; display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-primary" onclick="saveVoucher()">Post Balanced Voucher</button>
+            <span id="vStatus" style="font-size:13px;"></span>
           </div>
         </div>
       </section>
 
-      <!-- PARTIES / VENDORS -->
+      <!-- PARTIES & VENDORS -->
       <section id="tab-parties" class="hidden">
-        <div class="card">
-          <h3 style="margin-top:0;">نیا فرد / وینڈر شامل کریں</h3>
-          <div class="grid-2">
-            <div><label>9-Digit کوڈ (خالی چھوڑیں تو خود بنے گا)</label><input id="pCode" placeholder="مثلاً 901000101" /></div>
-            <div><label>نام</label><input id="pName" placeholder="مکمل نام" /></div>
-            <div><label>ولدیت (Father Name)</label><input id="pFather" placeholder="والد کا نام" /></div>
-            <div><label>پتا (Address)</label><input id="pAddress" placeholder="گاؤں / چک / تحصیل / شہر" /></div>
+        <div class="card" style="margin-bottom:16px;">
+          <h3 class="card-title" style="margin-bottom:12px;">Add Party / Vendor Master</h3>
+          <div class="grid-form">
+            <div><label>9-Digit Code</label><input id="pCode" placeholder="901000101" /></div>
+            <div><label>Name</label><input id="pName" placeholder="Full Name" /></div>
+            <div><label>Parentage (Father Name)</label><input id="pFather" placeholder="Father Name" /></div>
+            <div><label>Address</label><input id="pAddress" placeholder="Village / Chak / Tehsil / City" /></div>
           </div>
-          <button class="btn btn-primary" style="margin-top:12px;" onclick="addParty()">محفوظ کریں</button>
+          <button class="btn btn-primary" style="margin-top:14px;" onclick="addParty()">Save Party</button>
         </div>
         <div class="card">
           <table>
-            <thead><tr><th>9-Digit کوڈ</th><th>نام</th><th>ولدیت</th><th>پتا</th></tr></thead>
+            <thead><tr><th>9-Digit Code</th><th>Name</th><th>Parentage</th><th>Address</th></tr></thead>
             <tbody id="partiesBody"></tbody>
           </table>
         </div>
@@ -261,33 +309,46 @@
       <!-- COA (NO BALANCES) -->
       <section id="tab-coa" class="hidden">
         <div class="card">
-          <h3 style="margin-top:0;">Chart of Accounts (صرف شناخت — بغیر بیلنس)</h3>
+          <div class="card-head">
+            <h3 class="card-title">Chart of Accounts (Identification Only — No Balances)</h3>
+            <span class="badge">9-Digit Standard</span>
+          </div>
           <table>
-            <thead><tr><th>9-Digit کوڈ</th><th>اکاؤنٹ عنوان</th><th>شعبہ</th><th>نوعیت</th></tr></thead>
+            <thead><tr><th>9-Digit Code</th><th>Account Title</th><th>Main Head</th><th>Category</th></tr></thead>
             <tbody id="coaBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- LEDGER / AUDIT -->
+      <!-- LEDGER & AUDIT -->
       <section id="tab-ledger" class="hidden">
         <div class="card">
-          <h3 style="margin-top:0;">واؤچرز و ڈبل انٹری آڈٹ</h3>
+          <h3 class="card-title" style="margin-bottom:12px;">Vouchers & Double-Entry Audit Log</h3>
           <table>
             <thead>
-              <tr><th>تاریخ</th><th>کوڈ</th><th>شعبہ</th><th>فرد / ولدیت / پتا</th><th>بیان</th><th>Debit</th><th>Credit</th></tr>
+              <tr><th>Date</th><th>COA</th><th>Head</th><th>Party (Parentage & Address)</th><th>Description</th><th>Debit</th><th>Credit</th></tr>
             </thead>
             <tbody id="ledgerBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- REPORTS -->
+      <!-- REPORTS & OPTIONAL URDU FOR NEUDRA / CONSTRUCTION -->
       <section id="tab-reports" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <h3 class="card-title">Neudra & Construction Report</h3>
+            <button class="btn btn-ghost" onclick="toggleUrduReport()">
+              <span id="urduBtnLabel">اردو رپورٹ دیکھیں (Urdu)</span>
+            </button>
+          </div>
+          <div id="ncReportEN"></div>
+          <div id="ncReportUR" class="urdu-box hidden"></div>
+        </div>
         <div class="card">
-          <h3 style="margin-top:0;">Trial Balance (ڈبل انٹری تصدیق)</h3>
+          <h3 class="card-title" style="margin-bottom:12px;">Trial Balance</h3>
           <table>
-            <thead><tr><th>کوڈ</th><th>اکاؤنٹ</th><th>کل Debit</th><th>کل Credit</th></tr></thead>
+            <thead><tr><th>9-Digit Code</th><th>Account</th><th>Total Debit</th><th>Total Credit</th></tr></thead>
             <tbody id="trialBody"></tbody>
           </table>
         </div>
@@ -296,46 +357,59 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "khata_book_pro_v2_state";
-    const PIN_KEY = "khata_book_pro_v2_pin";
+    const STORAGE_KEY = "khata_book_pro_ltr_v1";
+    const PIN_KEY = "khata_book_pro_ltr_pin";
 
-    const DEFAULT_COA = [
-      { code: "101001001", name: "نقد / کیش ان ہینڈ", sector: "cash", type: "Asset" },
-      { code: "101002001", name: "بینک اکاؤنٹ", sector: "bank", type: "Asset" },
-      { code: "102001001", name: "ادھار / قابلِ وصول", sector: "receivable", type: "Asset" },
-      { code: "103001001", name: "پراپرٹی اثاثے", sector: "property", type: "Asset" },
-      { code: "103002001", name: "گاڑیاں / وہیکلز", sector: "vehicle", type: "Asset" },
-      { code: "201001001", name: "کریڈٹ کارڈ بقایا", sector: "card", type: "Liability" },
-      { code: "310001001", name: "اقساط و BC / کمیٹی", sector: "installment", type: "Expense/Liability" },
-      { code: "401001001", name: "آمدنی (تنخواہ / بونس / کاروبار / کمیشن)", sector: "income", type: "Income" },
-      { code: "501001001", name: "نیوندرا جات آمدنی", sector: "neudra_in", type: "Income" },
-      { code: "520001001", name: "نیوندرا جات اخراجات (نقد / کپڑا / مٹھائی)", sector: "neudra_out", type: "Expense" },
-      { code: "601001001", name: "روزمرہ و تعمیراتی اخراجات", sector: "daily", type: "Expense" }
+    const MAIN_HEADS = [
+      { key: "income", label: "Income", prefix: "401-xxx-xxx", color: "#059669" },
+      { key: "daily", label: "Daily & Construction", prefix: "601-xxx-xxx", color: "#2563eb" },
+      { key: "neudra_in", label: "Neudra Inflow", prefix: "501-xxx-xxx", color: "#0f766e" },
+      { key: "neudra_out", label: "Neudra Outflow", prefix: "520-xxx-xxx", color: "#7c3aed" },
+      { key: "installment", label: "Installments & BC", prefix: "310-xxx-xxx", color: "#d97706" },
+      { key: "property", label: "Property", prefix: "103-01-xxxx", color: "#0284c7" },
+      { key: "vehicle", label: "Vehicles", prefix: "103-02-xxxx", color: "#4f46e5" },
+      { key: "card", label: "Credit Cards", prefix: "201-xxx-xxx", color: "#e11d48" }
     ];
 
-    const DEFAULT_STATE = {
-      coa: DEFAULT_COA,
-      parties: [
-        { code: "901000001", name: "عمومی کیش / خود", father: "—", address: "سہجووال چک نمبر 11، پتوکی" }
-      ],
-      vouchers: []
-    };
+    const DEFAULT_COA = [
+      { code: "101001001", name: "Cash in Hand", head: "Cash & Bank", type: "Asset" },
+      { code: "101002001", name: "Bank Accounts", head: "Cash & Bank", type: "Asset" },
+      { code: "103001001", name: "Property Assets", head: "Property", type: "Asset" },
+      { code: "103002001", name: "Vehicles", head: "Vehicles", type: "Asset" },
+      { code: "201001001", name: "Credit Card Liabilities", head: "Credit Cards", type: "Liability" },
+      { code: "310001001", name: "Installments & BC", head: "Installments & BC", type: "Expense/Liability" },
+      { code: "401001001", name: "Income Sources", head: "Income", type: "Income" },
+      { code: "501001001", name: "Neudra Inflow", head: "Neudra Inflow", type: "Income" },
+      { code: "520001001", name: "Neudra Outflow", head: "Neudra Outflow", type: "Expense" },
+      { code: "601001001", name: "Daily & Construction Expense", head: "Daily & Construction", type: "Expense" }
+    ];
 
     let state = loadState();
+    let urduReportVisible = false;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
+        if (!raw) return seedState();
+        const d = JSON.parse(raw);
         return {
-          coa: Array.isArray(parsed.coa) && parsed.coa.length ? parsed.coa : DEFAULT_COA,
-          parties: Array.isArray(parsed.parties) && parsed.parties.length ? parsed.parties : DEFAULT_STATE.parties,
-          vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : []
+          coa: Array.isArray(d.coa) && d.coa.length ? d.coa : DEFAULT_COA,
+          parties: Array.isArray(d.parties) && d.parties.length ? d.parties : seedState().parties,
+          vouchers: Array.isArray(d.vouchers) ? d.vouchers : []
         };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return seedState();
       }
+    }
+
+    function seedState() {
+      return {
+        coa: DEFAULT_COA,
+        parties: [
+          { code: "901000001", name: "General / Self", father: "—", address: "Sahjowal Chak 11, Pattoki" }
+        ],
+        vouchers: []
+      };
     }
 
     function saveState() {
@@ -343,13 +417,12 @@
     }
 
     function unlockApp() {
-      const savedPin = localStorage.getItem(PIN_KEY) || "1234";
-      const entered = document.getElementById("pinInput").value.trim();
-      if (entered === savedPin) {
+      const pin = localStorage.getItem(PIN_KEY) || "1234";
+      if (document.getElementById("pinInput").value.trim() === pin) {
         document.getElementById("lockScreen").classList.add("hidden");
-        renderAll();
+        render();
       } else {
-        document.getElementById("pinMsg").textContent = "غلط PIN، ڈیفالٹ 1234 آزمائیں۔";
+        document.getElementById("pinMsg").textContent = "Invalid PIN (default: 1234)";
       }
     }
 
@@ -357,215 +430,7 @@
       document.getElementById("lockScreen").classList.remove("hidden");
     }
 
-    function showTab(tab, btn) {
+    function switchTab(tab, btn) {
       document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
       document.getElementById("tab-" + tab).classList.remove("hidden");
-      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      document.getElementById("pageTitle").textContent = btn ? btn.textContent : "";
-      renderAll();
-    }
-
-    function suggestCOA() {
-      const sector = document.getElementById("vSector").value;
-      const map = {
-        income: "401001001",
-        daily: "601001001",
-        neudra_in: "501001001",
-        neudra_out: "520001001",
-        installment: "310001001",
-        property: "103001001",
-        vehicle: "103002001",
-        card: "201001001"
-      };
-      const sel = document.getElementById("vCOA");
-      if (map[sector]) sel.value = map[sector];
-    }
-
-    function buildDoubleEntry(sector, mode, amount, coaCode) {
-      const cashOrBank = mode === "bank" ? "101002001" : "101001001";
-      if (sector === "income") {
-        return { debitCode: cashOrBank, creditCode: coaCode, amount, inflow: amount, outflow: 0 };
-      }
-      if (sector === "neudra_in") {
-        return { debitCode: mode === "item" ? "520001001" : cashOrBank, creditCode: coaCode, amount, inflow: amount, outflow: 0 };
-      }
-      if (sector === "card" && mode === "bank") {
-        return { debitCode: "201001001", creditCode: "101002001", amount, inflow: 0, outflow: amount };
-      }
-      const creditCode = mode === "card" ? "201001001" : cashOrBank;
-      return { debitCode: coaCode, creditCode, amount, inflow: 0, outflow: amount };
-    }
-
-    function saveVoucher() {
-      const sector = document.getElementById("vSector").value;
-      const partyCode = document.getElementById("vParty").value;
-      const mode = document.getElementById("vMode").value;
-      const amount = Number(document.getElementById("vAmount").value);
-      const desc = document.getElementById("vDesc").value.trim() || "معمول کی انٹری";
-      const coaCode = document.getElementById("vCOA").value;
-      const msg = document.getElementById("vMsg");
-
-      if (!amount || amount <= 0) {
-        msg.textContent = "براہ کرم درست رقم درج کریں۔";
-        msg.className = "status-err";
-        return;
-      }
-
-      const entry = buildDoubleEntry(sector, mode, amount, coaCode);
-      state.vouchers.unshift({
-        id: "V-" + Date.now(),
-        date: new Date().toLocaleDateString("en-PK"),
-        sector, mode, partyCode, coaCode, desc,
-        debitCode: entry.debitCode,
-        creditCode: entry.creditCode,
-        amount,
-        inflow: entry.inflow,
-        outflow: entry.outflow
-      });
-      saveState();
-      document.getElementById("vAmount").value = "";
-      document.getElementById("vDesc").value = "";
-      msg.textContent = "واؤچر محفوظ ہو گیا (Debit = Credit برابر)۔";
-      msg.className = "status-ok";
-      renderAll();
-    }
-
-    function addParty() {
-      const name = document.getElementById("pName").value.trim();
-      if (!name) return;
-      const code = (document.getElementById("pCode").value.trim() || String(901000000 + state.parties.length + 1)).slice(0, 9);
-      state.parties.push({
-        code,
-        name,
-        father: document.getElementById("pFather").value.trim() || "—",
-        address: document.getElementById("pAddress").value.trim() || "—"
-      });
-      saveState();
-      document.getElementById("pCode").value = "";
-      document.getElementById("pName").value = "";
-      document.getElementById("pFather").value = "";
-      document.getElementById("pAddress").value = "";
-      renderAll();
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "khata-book-pro-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJSON(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (Array.isArray(data.vouchers)) {
-            state = {
-              coa: Array.isArray(data.coa) && data.coa.length ? data.coa : DEFAULT_COA,
-              parties: Array.isArray(data.parties) && data.parties.length ? data.parties : DEFAULT_STATE.parties,
-              vouchers: data.vouchers
-            };
-            saveState();
-            renderAll();
-            alert("JSON بیک اپ کامیابی سے امپورٹ ہو گیا۔");
-          }
-        } catch {
-          alert("درست JSON فائل منتخب کریں۔");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function renderAll() {
-      // Selects
-      const pSel = document.getElementById("vParty");
-      pSel.innerHTML = state.parties.map(p =>
-        `<option value="${p.code}">${p.code} — ${p.name} (ولد: ${p.father})</option>`
-      ).join("");
-
-      const cSel = document.getElementById("vCOA");
-      cSel.innerHTML = state.coa.map(c =>
-        `<option value="${c.code}">${c.code} — ${c.name}</option>`
-      ).join("");
-      suggestCOA();
-
-      // KPIs
-      const totalIn = state.vouchers.reduce((s, v) => s + (v.inflow || 0), 0);
-      const totalOut = state.vouchers.reduce((s, v) => s + (v.outflow || 0), 0);
-      const totalDr = state.vouchers.reduce((s, v) => s + v.amount, 0);
-      const totalCr = totalDr;
-      document.getElementById("kpiGrid").innerHTML = `
-        <div class="card"><div class="kpi-label">کل آمدنی / وصولی</div><div class="kpi-val">${totalIn.toLocaleString()}</div></div>
-        <div class="card"><div class="kpi-label">کل خرچ / ادائیگی</div><div class="kpi-val">${totalOut.toLocaleString()}</div></div>
-        <div class="card"><div class="kpi-label">نیٹ فرق</div><div class="kpi-val">${(totalIn - totalOut).toLocaleString()}</div></div>
-        <div class="card"><div class="kpi-label">واؤچرز</div><div class="kpi-val">${state.vouchers.length}</div></div>
-      `;
-      document.getElementById("auditBanner").innerHTML =
-        `ڈبل انٹری آڈٹ: <span class="status-ok">Balanced (Dr = Cr = ${totalDr.toLocaleString()})</span>`;
-
-      // Sector summary
-      const sectors = [
-        ["income", "آمدنی (تنخواہ/بونس/کاروبار/کمیشن)"],
-        ["daily", "روزمرہ و تعمیراتی خرچ"],
-        ["neudra_in", "نیوندرا جات آمدنی"],
-        ["neudra_out", "نیوندرا جات اخراجات"],
-        ["installment", "اقساط و BC"],
-        ["property", "پراپرٹی"],
-        ["vehicle", "گاڑیاں"],
-        ["card", "کریڈٹ کارڈ"]
-      ];
-      document.getElementById("sectorSummaryBody").innerHTML = sectors.map(([key, label]) => {
-        const list = state.vouchers.filter(v => v.sector === key);
-        const inf = list.reduce((s, v) => s + (v.inflow || 0), 0);
-        const out = list.reduce((s, v) => s + (v.outflow || 0), 0);
-        return `<tr><td>${label}</td><td>${inf.toLocaleString()}</td><td>${out.toLocaleString()}</td><td>${(inf - out).toLocaleString()}</td></tr>`;
-      }).join("");
-
-      // Parties
-      document.getElementById("partiesBody").innerHTML = state.parties.map(p =>
-        `<tr><td>${p.code}</td><td>${p.name}</td><td>${p.father}</td><td>${p.address}</td></tr>`
-      ).join("");
-
-      // COA (NO BALANCE)
-      document.getElementById("coaBody").innerHTML = state.coa.map(c =>
-        `<tr><td>${c.code}</td><td>${c.name}</td><td><span class="pill">${c.sector}</span></td><td>${c.type}</td></tr>`
-      ).join("");
-
-      // Ledger
-      const partyMap = Object.fromEntries(state.parties.map(p => [p.code, p]));
-      document.getElementById("ledgerBody").innerHTML = state.vouchers.map(v => {
-        const p = partyMap[v.partyCode] || { name: "—", father: "—", address: "—" };
-        return `<tr>
-          <td>${v.date}</td>
-          <td>${v.coaCode}</td>
-          <td>${v.sector}</td>
-          <td>${p.name} <small style="color:var(--muted);">(${p.father}، ${p.address})</small></td>
-          <td>${v.desc}</td>
-          <td>${v.debitCode}: ${v.amount.toLocaleString()}</td>
-          <td>${v.creditCode}: ${v.amount.toLocaleString()}</td>
-        </tr>`;
-      }).join("");
-
-      // Trial Balance
-      const totals = {};
-      state.coa.forEach(c => { totals[c.code] = { name: c.name, dr: 0, cr: 0 }; });
-      state.vouchers.forEach(v => {
-        if (!totals[v.debitCode]) totals[v.debitCode] = { name: v.debitCode, dr: 0, cr: 0 };
-        if (!totals[v.creditCode]) totals[v.creditCode] = { name: v.creditCode, dr: 0, cr: 0 };
-        totals[v.debitCode].dr += v.amount;
-        totals[v.creditCode].cr += v.amount;
-      });
-      document.getElementById("trialBody").innerHTML = Object.entries(totals).map(([code, t]) =>
-        `<tr><td>${code}</td><td>${t.name}</td><td>${t.dr.toLocaleString()}</td><td>${t.cr.toLocaleString()}</td></tr>`
-      ).join("");
-    }
-  </script>
-</body>
-</html>
+      document.querySelectorAll(".nav button").
