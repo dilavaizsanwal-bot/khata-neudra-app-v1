@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M. Abbas Talib Expense — V26.2 Core</title>
+  <title>M. Abbas Talib Expense — V26.3 Core</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23ffffff'>AT</text></svg>" />
   <style>
     :root { --navy:#0b2545; --navy-2:#13315c; --bg:#f3f6fa; --card:#fff; --border:#dce3ec; --text:#162232; --muted:#64748b; --green:#16a34a; --red:#dc2626; --blue:#2563eb; --amber:#d97706; --purple:#7c3aed; }
@@ -20,7 +20,7 @@
     .nav-btn.active { background:var(--blue); color:#fff; font-weight:600; }
     .tab-count { font-size:11px; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,.18); }
     .side-actions { display:flex; flex-direction:column; gap:7px; }
-    .side-actions button, .side-actions label { width:100%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; padding:8px 10px; border-radius:7px; font-size: 12px; cursor:pointer; text-align:center; display:block; }
+    .side-actions button, .side-actions label { width:100%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; padding:8px 10px; border-radius:7px; font-size:12px; cursor:pointer; text-align:center; display:block; }
     .side-actions button.push-btn { background:#0f766e; border-color:#14b8a6; font-weight:600; }
     .side-actions button.danger-btn { background:#7f1d1d; border-color:#ef4444; }
     .side-actions button.disabled-cloud { opacity:0.55; }
@@ -31,11 +31,7 @@
     .pill { background:#fff; border:1px solid var(--border); padding:5px 10px; border-radius:999px; color:var(--muted); font-weight:600; }
     .pill.online { background:#dcfce7; border-color:#22c55e; color:#166534; }
     .pill.offline { background:#fef3c7; border-color:#f59e0b; color:#92400e; }
-    .backup-reminder {
-      background:#fffbeb; border:1px solid #f59e0b; color:#78350f;
-      border-radius:10px; padding:10px 14px; margin-bottom:14px;
-      display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px;
-    }
+    .backup-reminder { background:#fffbeb; border:1px solid #f59e0b; color:#78350f; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px; }
     .backup-reminder.show { display:flex; }
     .overview { background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#fff; border-radius:14px; padding:16px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
     .overview h3 { margin:0; font-size:18px; }
@@ -51,6 +47,7 @@
     .tab-panel.active { display:block; }
     .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:12px; }
     label.fld { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+    .fld.hidden-fld { display:none; }
     .date-num-hint { font-size:11px; color:var(--navy); font-weight:700; }
     .combo-row { display:flex; gap:5px; }
     .combo-row input { flex:1; min-width:0; }
@@ -63,6 +60,9 @@
     .extra-box.show { display:block; }
     .extra-box.neudra-box { background:#f0fdf4; border-color:#22c55e; }
     .extra-box.loan-box { background:#eff6ff; border-color:#2563eb; }
+    .report-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .r-pill { border:1px solid var(--border); background:#f8fafc; color:var(--text); padding:7px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; }
+    .r-pill.active { background:var(--navy); color:#fff; border-color:var(--navy); }
     .btn { border:0; border-radius:8px; padding:9px 14px; font-size:13px; cursor:pointer; background:var(--navy); color:#fff; font-weight:600; }
     .btn.primary { background:var(--green); }
     .btn.secondary { background:#e2e8f0; color:var(--text); }
@@ -73,6 +73,7 @@
     th, td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
     th { background:#f1f5f9; color:var(--navy); font-weight:700; white-space:nowrap; }
     td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    tr.grand-total td { background:#e2e8f0; font-weight:800; color:var(--navy); border-top:2px solid var(--navy); }
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.65); display:none; align-items:center; justify-content:center; z-index:9990; padding:18px; }
     .modal-backdrop.show { display:flex; }
     .modal-box { background:#fff; border-radius:14px; width:min(880px,96vw); max-height:90vh; overflow-y:auto; padding:20px; }
@@ -90,7 +91,7 @@
     <div>
       <div class="brand">
         <img src="logo.jpg" alt="Logo" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><rect width='80' height='80' rx='16' fill='#0b2545'/><text x='40' y='47' text-anchor='middle' font-family='Arial' font-size='24' font-weight='bold' fill='#fff'>AT</text></svg>`);" />
-        <div><h1>M. Abbas Talib Expense</h1><p>V24 Pakistan • V26.2 Core</p></div>
+        <div><h1>M. Abbas Talib Expense</h1><p>V24 Pakistan • V26.3 Core</p></div>
       </div>
       <div class="nav-list">
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard',this)"><span>Dashboard &amp; Trial Balance</span><span class="tab-count" id="cnt-dashboard">0</span></button>
@@ -160,8 +161,24 @@
 
     <section class="tab-panel" id="panel-reports">
       <div class="card">
-        <div class="card-head no-print"><strong>Reports</strong><button class="btn" onclick="window.print()">Print Report</button></div>
-        <table><thead><tr><th>Date</th><th>Voucher</th><th>Folder</th><th>Account</th><th>Party</th><th>Mode / Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="reportTableBody"></tbody></table>
+        <div class="card-head no-print"><strong>Reports &amp; Statements (Head Segregation)</strong><button class="btn" onclick="window.print()">Print Report</button></div>
+        <div class="report-pills no-print" id="reportPills">
+          <button class="r-pill active" data-head="all" onclick="setReportHead('all',this)">All Heads</button>
+          <button class="r-pill" data-head="loan" onclick="setReportHead('loan',this)">Udhar / Loan</button>
+          <button class="r-pill" data-head="neudra" onclick="setReportHead('neudra',this)">Neudrajaat</button>
+          <button class="r-pill" data-head="installment" onclick="setReportHead('installment',this)">Installment / BC</button>
+          <button class="r-pill" data-head="construction" onclick="setReportHead('construction',this)">Construction</button>
+          <button class="r-pill" data-head="income" onclick="setReportHead('income',this)">Income</button>
+          <button class="r-pill" data-head="expense" onclick="setReportHead('expense',this)">Expense</button>
+        </div>
+        <div class="form-grid no-print">
+          <label class="fld">Vendor / Party<select id="repVendor" onchange="renderReports()"><option value="">All Vendors</option></select></label>
+          <label class="fld">Event<select id="repEvent" onchange="renderReports()"><option value="">All Events</option></select></label>
+          <label class="fld">Search<input type="text" id="repSearch" placeholder="Party, ref, type, remarks..." oninput="renderReports()" /></label>
+          <label class="fld">From Date<input type="date" id="repFrom" onchange="renderReports()" /></label>
+          <label class="fld">To Date<input type="date" id="repTo" onchange="renderReports()" /></label>
+        </div>
+        <table><thead><tr><th>Date</th><th>Voucher</th><th>Folder</th><th>COA</th><th>Vendor / Party</th><th>Type &amp; Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="reportTableBody"></tbody></table>
       </div>
     </section>
 
@@ -189,11 +206,10 @@
               <option value="01-01-01-005 — Credit Card">Credit Card (کریڈٹ کارڈ)</option>
             </select>
           </label>
-          <label class="fld">COA Account<div class="combo-row"><input type="text" id="vAccountSearch" list="coaList" placeholder="Search COA..." /><button type="button" class="mini-add" onclick="quickAddCOA('vAccountSearch',document.getElementById('vType').value)">+</button></div></label>
-          <label class="fld">Vendor / Party<div class="combo-row"><input type="text" id="vParty" list="partyAndCoaList" placeholder="Search party..." /><button type="button" class="mini-add" onclick="quickAddParty('vParty')">+</button></div></label>
+          <label class="fld">Vendor / Party (COA + Parties)<div class="combo-row"><input type="text" id="vParty" list="partyAndCoaList" placeholder="Search vendor or COA..." oninput="renderVLoanLock()" /><button type="button" class="mini-add" onclick="quickAddParty('vParty')">+</button></div></label>
           <label class="fld">Ref No<input type="text" id="vRef" placeholder="Ref / PO No" /></label>
-          <label class="fld">Amount (PKR)<input type="number" id="vAmount" min="0" step="any" placeholder="0" /></label>
-          <label class="fld">Remarks<input type="text" id="vNote" placeholder="Remarks..." /></label>
+          <label class="fld" id="vAmountFld">Amount (PKR)<input type="number" id="vAmount" min="0" step="any" placeholder="0" /></label>
+          <label class="fld" id="vNoteFld">Remarks<input type="text" id="vNote" placeholder="Remarks..." /></label>
         </div>
 
         <div class="extra-box loan-box" id="vLoanBatchBox">
@@ -203,12 +219,12 @@
           </div>
           <div class="form-grid">
             <label class="fld">Entry Date<input type="date" id="vlDate" /></label>
-            <label class="fld">Loan Type (4 اقسام)
+            <label class="fld">Loan Type
               <select id="vlKind">
-                <option value="taken">لون لینا (Loan Taken)</option>
-                <option value="given">لون دینا (Loan Given)</option>
-                <option value="repay_taken">لیا ہوا لون واپس کرنا</option>
-                <option value="recover_given">دیا ہوا لون واپس لینا</option>
+                <option value="given">Loan Given (لون دینا)</option>
+                <option value="taken">Loan Taken (لون لینا)</option>
+                <option value="repay_taken">Loan Pay Back (لیا ہوا لون واپس کرنا)</option>
+                <option value="recover_given">Loan Receive Back (دیا ہوا لون واپس لینا)</option>
               </select>
             </label>
             <label class="fld">Amount (PKR)<input type="number" id="vlAmount" min="0" step="any" /></label>
@@ -241,22 +257,20 @@
     <section class="tab-panel" id="panel-loans"><div class="card"><div class="card-head"><strong>Loan Ledger</strong></div><table><thead><tr><th>Date</th><th>Voucher</th><th>Party</th><th>Type</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="loansBody"></tbody></table></div></section>
     <section class="tab-panel" id="panel-installments"><div class="card"><div class="card-head"><strong>Installments &amp; BC Plans</strong></div><div id="installmentPlansContainer"></div></div></section>
     <section class="tab-panel" id="panel-parties"><div class="card"><div class="card-head"><strong>Parties</strong></div><table><thead><tr><th>ID</th><th>Name</th><th>Parentage</th><th>Phone</th><th>Address</th></tr></thead><tbody id="partiesBody"></tbody></table></div></section>
-
     <section class="tab-panel" id="panel-coa">
       <div class="card">
         <div class="card-head"><strong>Chart of Accounts (COA)</strong></div>
         <div class="merge-box">
           <strong>Merge Two COA Codes (تمام ڈیٹا سمیت ضم کریں)</strong>
           <div class="form-grid" style="margin-top:8px;margin-bottom:8px;">
-            <label class="fld">Source Code (جو کوڈ ختم کرنا ہے)<select id="mergeSourceCode"></select></label>
-            <label class="fld">Target Code (جس کوڈ میں ضم کرنا ہے)<select id="mergeTargetCode"></select></label>
+            <label class="fld">Source Code<select id="mergeSourceCode"></select></label>
+            <label class="fld">Target Code<select id="mergeTargetCode"></select></label>
           </div>
           <button type="button" class="btn warn" onclick="mergeSelectedCOA()">Merge Selected Codes</button>
         </div>
         <table><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th>Actions</th></tr></thead><tbody id="coaBody"></tbody></table>
       </div>
     </section>
-
     <section class="tab-panel" id="panel-vouchers"><div class="card"><div class="card-head"><strong>Vouchers Log</strong></div><table><thead><tr><th>Voucher</th><th>Date</th><th>Folder</th><th>COA</th><th>Party</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="vouchersBody"></tbody></table></div></section>
   </main>
 
@@ -285,57 +299,21 @@
     ];
     const DEFAULT_STATE = { coa:DEFAULT_COA, vouchers:[], installments:[], parties:[], loans:[], neudra:[], constBills:{} };
     let state = loadLocalState();
-    let vLoanDraft = [], vLoanLocked = false, vNeudraLocked = false;
+    let vLoanDraft = [], vLoanLocked = false, vNeudraLocked = false, currentReportHead = 'all';
+
+    const LOAN_LABELS = {
+      given: 'Loan Given (لون دینا)',
+      taken: 'Loan Taken (لون لینا)',
+      repay_taken: 'Loan Pay Back (لیا ہوا لون واپس کرنا)',
+      recover_given: 'Loan Receive Back (دیا ہوا لون واپس لینا)'
+    };
 
     function loadLocalState(){ try{ const r=localStorage.getItem(LOCAL_KEY); return r?Object.assign(structuredClone(DEFAULT_STATE),JSON.parse(r)):structuredClone(DEFAULT_STATE); }catch{ return structuredClone(DEFAULT_STATE); } }
-    function saveState(incrementEntries = 0){
-      localStorage.setItem(LOCAL_KEY,JSON.stringify(state));
-      document.getElementById('savedTime').textContent='Saved '+new Date().toLocaleTimeString();
-      if (incrementEntries > 0) {
-        const meta = getBackupMeta();
-        meta.sinceBackup = (meta.sinceBackup || 0) + incrementEntries;
-        localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
-        renderBackupReminder();
-      }
-    }
-    function getBackupMeta(){ try{ return JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}'); }catch{ return {}; } }
-    function renderBackupReminder(){
-      const meta = getBackupMeta();
-      const el = document.getElementById('backupReminder');
-      const txt = document.getElementById('backupReminderText');
-      if (!el || !txt) return;
-      const count = meta.sinceBackup || 0;
-      const last = meta.lastBackupAt ? new Date(meta.lastBackupAt).toLocaleDateString() : 'کبھی نہیں';
-      if (count >= 10) {
-        txt.textContent = `بیک اپ ریمائنڈر: آخری بیک اپ (${last}) کے بعد ${count} نئی انٹریاں ہو چکی ہیں۔ آف لائن تحفظ کے لیے JSON بیک اپ ڈاؤن لوڈ کر لیں۔`;
-        el.classList.add('show');
-      } else {
-        el.classList.remove('show');
-      }
-    }
-    function dismissBackupReminder(){
-      const meta = getBackupMeta();
-      meta.sinceBackup = 0;
-      localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
-      renderBackupReminder();
-    }
-
-    function updateNetworkStatus(){
-      const isOnline = navigator.onLine;
-      const pill = document.getElementById('netStatusPill');
-      const pullBtn = document.getElementById('pullCloudBtn');
-      const pushBtn = document.getElementById('pushCloudBtn');
-      if (pill) {
-        pill.textContent = isOnline ? 'Online' : 'Offline (Local Only)';
-        pill.className = 'pill ' + (isOnline ? 'online' : 'offline');
-      }
-      [pullBtn, pushBtn].forEach(btn => {
-        if (!btn) return;
-        btn.classList.toggle('disabled-cloud', !isOnline);
-        btn.title = isOnline ? 'Cloud sync available' : 'Offline: data stays in LocalStorage';
-      });
-    }
-
+    function saveState(inc=0){ localStorage.setItem(LOCAL_KEY,JSON.stringify(state)); document.getElementById('savedTime').textContent='Saved '+new Date().toLocaleTimeString(); if(inc>0){ const m=getBackupMeta(); m.sinceBackup=(m.sinceBackup||0)+inc; localStorage.setItem(BACKUP_META_KEY,JSON.stringify(m)); renderBackupReminder(); } }
+    function getBackupMeta(){ try{ return JSON.parse(localStorage.getItem(BACKUP_META_KEY)||'{}'); }catch{ return {}; } }
+    function renderBackupReminder(){ const m=getBackupMeta(), el=document.getElementById('backupReminder'), txt=document.getElementById('backupReminderText'); if(!el||!txt)return; if((m.sinceBackup||0)>=10){ txt.textContent=`بیک اپ ریمائنڈر: ${m.sinceBackup} نئی انٹریاں ہو چکی ہیں۔ JSON بیک اپ لے لیں۔`; el.classList.add('show'); } else el.classList.remove('show'); }
+    function dismissBackupReminder(){ localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:getBackupMeta().lastBackupAt,sinceBackup:0})); renderBackupReminder(); }
+    function updateNetworkStatus(){ const on=navigator.onLine, p=document.getElementById('netStatusPill'); if(p){ p.textContent=on?'Online':'Offline (Local Only)'; p.className='pill '+(on?'online':'offline'); } ['pullCloudBtn','pushCloudBtn'].forEach(id=>{ const b=document.getElementById(id); if(b)b.classList.toggle('disabled-cloud',!on); }); }
     function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),3500); }
     function fmt(n){ return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
     function fmtDMY(iso){ const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}-${m[2]}-${m[1]}`:iso||''; }
@@ -347,19 +325,24 @@
       document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
       const tb=btn||document.querySelector(`.nav-btn[data-tab="${tab}"]`);
       if(tb){ tb.classList.add('active'); document.getElementById('pageTitle').textContent=tb.querySelector('span').textContent; }
+      if(tab==='reports') renderReports();
     }
     function openPdfStyleReports(){ switchTab('reports'); }
+    function setReportHead(head,btn){ currentReportHead=head; document.querySelectorAll('.r-pill').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active'); renderReports(); }
 
     function onModeChange(){
       const t=document.getElementById('vType').value;
+      const isBatch = t==='loan' || t==='neudra';
       document.getElementById('vLoanBatchBox').classList.toggle('show',t==='loan');
       document.getElementById('vNeudraBatchBox').classList.toggle('show',t==='neudra');
+      document.getElementById('vAmountFld').classList.toggle('hidden-fld',isBatch);
+      document.getElementById('vNoteFld').classList.toggle('hidden-fld',isBatch);
       document.getElementById('saveVoucherBtn').style.display=t==='loan'?'none':'inline-block';
       if(t==='loan') renderVLoanLock();
     }
 
     function toggleVLoanLock(){ vLoanLocked=!vLoanLocked; document.getElementById('vParty').disabled=vLoanLocked; renderVLoanLock(); }
-    function renderVLoanLock(){ document.getElementById('vLoanLockSummary').innerHTML=`<strong>${vLoanLocked?'🔒 LOCKED':'🔓 OPEN'}</strong> • Vendor: <b>${document.getElementById('vParty').value||'-'}</b> • Rows: <b>${vLoanDraft.length}</b>`; }
+    function renderVLoanLock(){ const el=document.getElementById('vLoanLockSummary'); if(el) el.innerHTML=`<strong>${vLoanLocked?'🔒 LOCKED':'🔓 OPEN'}</strong> • Vendor: <b>${document.getElementById('vParty').value||'-'}</b> • Rows: <b>${vLoanDraft.length}</b>`; }
     function addVLoanRow(){
       const date=document.getElementById('vlDate').value||document.getElementById('vDate').value;
       const kind=document.getElementById('vlKind').value;
@@ -372,26 +355,23 @@
       renderVLoanDraft(); renderVLoanLock();
     }
     function renderVLoanDraft(){
-      const lbl={taken:'لون لینا',given:'لون دینا',repay_taken:'لیا ہوا لون واپس کرنا',recover_given:'دیا ہوا لون واپس لینا'};
-      document.getElementById('vLoanDraftBody').innerHTML=vLoanDraft.map(r=>`<tr><td>${fmtDMY(r.date)}</td><td>${lbl[r.kind]}</td><td class="num">${r.inflow?fmt(r.inflow):''}</td><td class="num">${r.outflow?fmt(r.outflow):''}</td><td>${r.note}</td></tr>`).join('');
+      document.getElementById('vLoanDraftBody').innerHTML=vLoanDraft.map(r=>`<tr><td>${fmtDMY(r.date)}</td><td>${LOAN_LABELS[r.kind]||r.kind}</td><td class="num">${r.inflow?fmt(r.inflow):''}</td><td class="num">${r.outflow?fmt(r.outflow):''}</td><td>${r.note}</td></tr>`).join('');
     }
     function saveVLoanVoucher(){
       const party=document.getElementById('vParty').value.trim();
       const settlement=document.getElementById('vSettlement').value;
       if(!party||!vLoanDraft.length) return toast('وینڈر اور کم از کم ایک رو شامل کریں');
       const vNo='V-'+String((state.vouchers?.length||0)+1).padStart(3,'0');
-      const lbl={taken:'لون لینا',given:'لون دینا',repay_taken:'لیا ہوا لون واپس کرنا',recover_given:'دیا ہوا لون واپس لینا'};
       vLoanDraft.forEach(r=>{
-        const v={voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:'01-02-001',partyName:party,mode:lbl[r.kind],settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note};
+        const v={voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:'01-02-001',partyName:party,mode:LOAN_LABELS[r.kind]||r.kind,settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note};
         state.vouchers.push(v); state.loans.push(v);
       });
-      const rows=[...vLoanDraft]; const count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveState(count); renderAllViews();
-      document.getElementById('printModalBody').innerHTML=`<h3>Loan Voucher: ${vNo}</h3><p><b>Vendor:</b> ${party} | <b>Settlement:</b> ${settlement}</p><table><thead><tr><th>Date</th><th>Type</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDMY(r.date)}</td><td>${lbl[r.kind]}</td><td class="num">${fmt(r.inflow)}</td><td class="num">${fmt(r.outflow)}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>`;
+      const rows=[...vLoanDraft], count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveState(count); renderAllViews();
+      document.getElementById('printModalBody').innerHTML=`<h3>Loan Voucher: ${vNo}</h3><p><b>Vendor:</b> ${party} | <b>Settlement:</b> ${settlement}</p><table><thead><tr><th>Date</th><th>Type</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDMY(r.date)}</td><td>${LOAN_LABELS[r.kind]}</td><td class="num">${fmt(r.inflow)}</td><td class="num">${fmt(r.outflow)}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>`;
       document.getElementById('printModal').classList.add('show');
     }
     function closePrintModal(){ document.getElementById('printModal').classList.remove('show'); }
     function printModalNow(){ const m=document.getElementById('printModal'); m.classList.add('printing'); window.print(); m.classList.remove('printing'); }
-
     function toggleVNeudraLock(){ vNeudraLocked=!vNeudraLocked; ['vDate','vParty','vnDir'].forEach(id=>document.getElementById(id).disabled=vNeudraLocked); toast(vNeudraLocked?'نیوندرا ہیڈر لاک':'ان لاک'); }
 
     function addVoucher(){
@@ -403,8 +383,7 @@
       const amt=Number(document.getElementById('vAmount').value||0);
       const note=document.getElementById('vNote').value.trim();
       if(amt<=0) return toast('رقم درج کریں');
-      let coaCode=(document.getElementById('vAccountSearch').value||'01-01-01-001').split('—')[0].trim();
-      let inflow=type==='income'?amt:0, outflow=type==='income'?0:amt, mode=settlement, eventName='';
+      let coaCode='01-01-001', inflow=type==='income'?amt:0, outflow=type==='income'?0:amt, mode=settlement, eventName='';
       if(type==='neudra'){
         const dir=document.getElementById('vnDir').value;
         coaCode=dir==='inflow'?'50-01-000':'50-20-000';
@@ -415,70 +394,70 @@
       const v={voucherNo:'V-'+String((state.vouchers?.length||0)+1).padStart(3,'0'),sourceRef:ref,date,folder:type,type,coaCode,partyName:party,eventName,mode,settlement,inflow,outflow,amount:amt,narration:note};
       state.vouchers.push(v); if(type==='neudra') state.neudra.push(v);
       document.getElementById('vAmount').value=''; document.getElementById('vNote').value='';
-      saveState(1); renderAllViews(); toast('واؤچر محفوظ ہو گیا (LocalStorage)');
+      saveState(1); renderAllViews(); toast('واؤچر محفوظ ہو گیا');
     }
 
-    function mergeSelectedCOA(){
-      const src=document.getElementById('mergeSourceCode').value;
-      const dst=document.getElementById('mergeTargetCode').value;
-      if(!src||!dst||src===dst) return toast('دو مختلف کوڈز منتخب کریں');
-      if(!confirm(`کوڈ ${src} کو ${dst} میں تمام ڈیٹا کے ساتھ Merge کریں؟`)) return;
-      ['vouchers','neudra','loans'].forEach(k=>{ state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v); });
-      state.coa=(state.coa||[]).filter(a=>a.code!==src);
-      saveState(0); renderAllViews(); toast(`Merge مکمل: ${src} → ${dst}`);
+    function renderReports(){
+      const vList=state.vouchers||[];
+      const fill=(id,vals,def)=>{ const el=document.getElementById(id); if(!el)return; const cur=el.value; el.innerHTML=`<option value="">${def}</option>`+[...new Set(vals.filter(Boolean))].sort().map(x=>`<option value="${x}">${x}</option>`).join(''); el.value=cur; };
+      fill('repVendor',vList.map(v=>v.partyName),'All Vendors');
+      fill('repEvent',vList.map(v=>v.eventName),'All Events');
+      const vf=document.getElementById('repVendor')?.value||'', ef=document.getElementById('repEvent')?.value||'';
+      const q=(document.getElementById('repSearch')?.value||'').trim().toLowerCase();
+      const from=document.getElementById('repFrom')?.value||'', to=document.getElementById('repTo')?.value||'';
+      const rows=vList.filter(v=>{
+        const f=String(v.folder||v.type||'').toLowerCase();
+        if(currentReportHead!=='all' && !f.includes(currentReportHead)) return false;
+        if(vf && v.partyName!==vf) return false;
+        if(ef && v.eventName!==ef) return false;
+        if(from && (v.date||'')<from) return false;
+        if(to && (v.date||'')>to) return false;
+        if(q && !`${v.voucherNo||''} ${v.partyName||''} ${v.mode||''} ${v.narration||''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      let tIn=0,tOut=0;
+      const html=rows.map(v=>{ tIn+=Number(v.inflow||0); tOut+=Number(v.outflow||0); return `<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.folder||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.mode||''} / ${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`; }).join('');
+      document.getElementById('reportTableBody').innerHTML=(html||'<tr><td colspan="9" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں</td></tr>')+`<tr class="grand-total"><td colspan="6">TOTAL (${rows.length})</td><td class="num">${fmt(tIn)}</td><td class="num">${fmt(tOut)}</td><td></td></tr>`;
     }
-    function editCOA(i){ const a=state.coa[i]; const n=prompt('Account Name:',a.name); if(n!==null){ a.name=n.trim()||a.name; saveState(0); renderAllViews(); } }
-    function deleteCOA(i){ if(confirm(`COA ${state.coa[i].code} ڈیلیٹ کریں؟`)){ state.coa.splice(i,1); saveState(0); renderAllViews(); } }
 
-    function quickAddCOA(id,mode){ const code=prompt(`نیا COA کوڈ (${mode}):`,mode==='installment'?'30-10-001':mode==='neudra'?'50-20-001':'60-01-001'); if(!code)return; const name=prompt('Name:'); if(!name)return; state.coa.push({code:code.trim(),name:name.trim(),category:mode,normalSide:'Debit'}); saveState(0); renderAllViews(); document.getElementById(id).value=`${code.trim()} — ${name.trim()}`; }
+    function mergeSelectedCOA(){ const src=document.getElementById('mergeSourceCode').value, dst=document.getElementById('mergeTargetCode').value; if(!src||!dst||src===dst)return toast('دو مختلف کوڈز چنیں'); if(!confirm(`Merge ${src} → ${dst}?`))return; ['vouchers','neudra','loans'].forEach(k=>{ state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v); }); state.coa=(state.coa||[]).filter(a=>a.code!==src); saveState(0); renderAllViews(); toast('Merge مکمل'); }
+    function editCOA(i){ const a=state.coa[i], n=prompt('Account Name:',a.name); if(n!==null){ a.name=n.trim()||a.name; saveState(0); renderAllViews(); } }
+    function deleteCOA(i){ if(confirm(`Delete ${state.coa[i].code}?`)){ state.coa.splice(i,1); saveState(0); renderAllViews(); } }
     function quickAddParty(id){ const name=prompt('Party Name:'); if(!name)return; state.parties.push({partyId:'P-'+(state.parties.length+1),name:name.trim()}); saveState(0); renderAllViews(); document.getElementById(id).value=name.trim(); }
 
     function renderAllViews(){
-      const vList=state.vouchers||[];
+      const vList=state.vouchers||[], lList=state.loans||[];
       const inc=vList.reduce((s,v)=>s+Number(v.inflow||0),0), out=vList.reduce((s,v)=>s+Number(v.outflow||0),0);
+      const lIn=lList.reduce((s,v)=>s+Number(v.inflow||0),0), lOut=lList.reduce((s,v)=>s+Number(v.outflow||0),0);
       document.getElementById('kpiIncome').textContent=fmt(inc); document.getElementById('kpiExpense').textContent=fmt(out);
-      document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiCount').textContent=String(vList.length);
+      document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`;
+      document.getElementById('kpiCount').textContent=String(vList.length);
       document.getElementById('voucherNoLabel').textContent='V-'+String(vList.length+1).padStart(3,'0');
       ['dashboard','reports','voucher','vouchers'].forEach(k=>document.getElementById('cnt-'+k).textContent=String(vList.length));
       document.getElementById('cnt-neudra').textContent=String((state.neudra||[]).length);
-      document.getElementById('cnt-loans').textContent=String((state.loans||[]).length);
+      document.getElementById('cnt-loans').textContent=String(lList.length);
       document.getElementById('cnt-coa').textContent=String((state.coa||[]).length);
 
       const coaOpts=(state.coa||[]).map(a=>`<option value="${a.code}">${a.code} — ${a.name}</option>`).join('');
-      document.getElementById('mergeSourceCode').innerHTML=coaOpts;
-      document.getElementById('mergeTargetCode').innerHTML=coaOpts;
-      document.getElementById('coaList').innerHTML=(state.coa||[]).map(a=>`<option value="${a.code} — ${a.name}"></option>`).join('');
+      document.getElementById('mergeSourceCode').innerHTML=coaOpts; document.getElementById('mergeTargetCode').innerHTML=coaOpts;
+      const coaListHtml=(state.coa||[]).map(a=>`<option value="${a.code} — ${a.name}"></option>`).join('');
+      document.getElementById('coaList').innerHTML=coaListHtml;
+      document.getElementById('partyAndCoaList').innerHTML=(state.parties||[]).map(p=>`<option value="${p.name}"></option>`).join('')+coaListHtml;
       document.getElementById('coaBody').innerHTML=(state.coa||[]).map((a,i)=>`<tr><td>${a.code}</td><td>${a.name}</td><td>${a.category||''}</td><td>${a.normalSide||''}</td><td><button class="act-btn act-edit" onclick="editCOA(${i})">Edit</button><button class="act-btn act-del" onclick="deleteCOA(${i})">Delete</button></td></tr>`).join('');
       document.getElementById('vouchersBody').innerHTML=vList.map(v=>`<tr><td>${v.voucherNo||''}</td><td>${fmtDMY(v.date)}</td><td>${v.folder||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.settlement||v.mode||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
-      document.getElementById('reportTableBody').innerHTML=vList.map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.folder||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.mode||''} / ${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
       document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.eventName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
-      document.getElementById('loansBody').innerHTML=(state.loans||[]).map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.partyName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
-      updateDateHints();
-      renderBackupReminder();
+      document.getElementById('loansBody').innerHTML=lList.map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.partyName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
+      renderReports(); updateDateHints(); renderBackupReminder();
     }
 
-    function exportJSON(){
-      const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(b);
-      a.download=`abbas-talib-v26-2-${new Date().toISOString().slice(0,10)}.json`; a.click();
-      localStorage.setItem(BACKUP_META_KEY, JSON.stringify({ lastBackupAt: new Date().toISOString(), sinceBackup: 0 }));
-      renderBackupReminder();
-      toast('JSON بیک اپ ڈاؤن لوڈ ہو گیا');
-    }
+    function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`abbas-talib-v26-3-${new Date().toISOString().slice(0,10)}.json`; a.click(); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
     function importJSON(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p); saveState(0); renderAllViews(); toast('JSON لوڈ ہو گیا'); }catch(err){ toast(err.message); } }; r.readAsText(f); }
     function resetDemoData(){ if(confirm('Reset?')){ state=structuredClone(DEFAULT_STATE); saveState(0); renderAllViews(); } }
-    async function pushToFirebase(){
-      if (!navigator.onLine) return toast('آف لائن موڈ: انٹرنیٹ آنے پر Push Cloud کریں، ڈیٹا لوکل میں محفوظ ہے۔');
-      try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})}); if(!r.ok)throw new Error(r.status); toast('کلاؤڈ پر محفوظ ہو گیا'); }catch(e){ toast(e.message); }
-    }
-    async function pullFromFirebase(){
-      if (!navigator.onLine) return toast('آف لائن موڈ: Pull Cloud کے لیے انٹرنیٹ درکار ہے۔');
-      try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`); if(!r.ok)throw new Error(r.status); const j=await r.json(); if(j?.data){ state=Object.assign(structuredClone(DEFAULT_STATE),j.data); saveState(0); renderAllViews(); toast('ڈیٹا لوڈ ہو گیا'); } }catch(e){ toast(e.message); }
-    }
+    async function pushToFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ'); try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})}); if(!r.ok)throw new Error(r.status); toast('کلاؤڈ پر محفوظ ہو گیا'); }catch(e){ toast(e.message); } }
+    async function pullFromFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ'); try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`); if(!r.ok)throw new Error(r.status); const j=await r.json(); if(j?.data){ state=Object.assign(structuredClone(DEFAULT_STATE),j.data); saveState(0); renderAllViews(); toast('ڈیٹا لوڈ ہو گیا'); } }catch(e){ toast(e.message); } }
 
-    window.addEventListener('online', () => { updateNetworkStatus(); toast('انٹرنیٹ بحال ہو گیا — اب Push Cloud کر سکتے ہیں'); });
-    window.addEventListener('offline', () => { updateNetworkStatus(); toast('آف لائن موڈ فعال — ڈیٹا لوکل میں محفوظ رہے گا'); });
-
+    window.addEventListener('online',()=>{ updateNetworkStatus(); toast('انٹرنیٹ بحال'); });
+    window.addEventListener('offline',()=>{ updateNetworkStatus(); toast('آف لائن موڈ'); });
     const today=new Date().toISOString().slice(0,10);
     ['vDate','vlDate'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=today; });
     updateNetworkStatus(); renderAllViews(); onModeChange();
