@@ -496,14 +496,6 @@
             <div><strong>ویڈنگ ایکسپنس (Wedding Expense):</strong> وینڈر، اشیا، کوانٹیٹی، یونٹ ریٹ یا براہِ راست ٹوٹل درج کریں۔ فنڈ مائنس میں جانے کی اجازت ہے۔</div>
           </div>
           <div class="form-grid">
-            <label class="fld">Wedding Head / Sub-Code
-              <select id="wHeadCode">
-                <option value="50-02-001">50-02-001 — Wedding Sadia Abbas</option>
-                <option value="50-02-002">50-02-002 — Catering / Food (کھانا)</option>
-                <option value="50-02-003">50-02-003 — Jahez / Dowry (جہیز)</option>
-                <option value="50-02-004">50-02-004 — Marquee / Hall &amp; Decor</option>
-              </select>
-            </label>
             <label class="fld">Event Name
               <input type="text" id="wEvent" list="eventList" placeholder="مثلاً: شادی سعدیہ عباس" />
             </label>
@@ -964,24 +956,54 @@
       const party = (document.getElementById('vnHeaderVendor')?.value || document.getElementById('vnParty')?.value || document.getElementById('vParty')?.value || '').trim();
       const ref = document.getElementById('vRef').value.trim();
       const isNeudra = type === 'neudra';
-      const amt = Number((isNeudra ? document.getElementById('vnAmount').value : document.getElementById('vAmount').value) || 0);
-      const note = (isNeudra ? document.getElementById('vnNote').value : document.getElementById('vNote').value || '').trim();
+      const isWedding = type === 'wedding';
+      let amt = 0;
+      let note = '';
+      let eventName = '';
+      let mode = settlement;
+      let coaCode = '20-01-001';
+
+      if(isNeudra){
+        amt = Number(toEnDigits(document.getElementById('vnAmount')?.value || 0)) || 0;
+        note = (document.getElementById('vnNote')?.value || '').trim();
+        eventName = (document.getElementById('vnEvent')?.value || '').trim();
+        mode = document.getElementById('vnItem')?.value || settlement;
+        coaCode = extractCode(eventName) || (document.getElementById('vnDir')?.value==='inflow'?'50-01-000':'50-20-000');
+      } else if(isWedding){
+        const qty = Number(toEnDigits(document.getElementById('wQty')?.value || 0)) || 0;
+        const rate = Number(toEnDigits(document.getElementById('wRate')?.value || 0)) || 0;
+        amt = Number(toEnDigits(document.getElementById('wTotal')?.value || 0)) || 0;
+        if(amt <= 0 && qty > 0 && rate > 0) amt = qty * rate;
+        const item = (document.getElementById('wItem')?.value || '').trim() || 'Wedding Expense';
+        const uom = document.getElementById('wUom')?.value || 'Job';
+        eventName = (document.getElementById('wEvent')?.value || '').trim();
+        const wNote = (document.getElementById('wNote')?.value || '').trim();
+        mode = `${item} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
+        note = wNote || (eventName ? `Event: ${eventName}` : '');
+        coaCode = extractCode(document.getElementById('wHeadCode')?.value) || '50-02-001';
+      } else {
+        amt = Number(toEnDigits(document.getElementById('vAmount')?.value || 0)) || 0;
+        note = (document.getElementById('vNote')?.value || '').trim();
+        coaCode = extractCode(document.getElementById('vCoa')?.value) || (type==='income'?'10-01-001':'20-01-001');
+      }
+
       if(amt <= 0) return toast('رقم درج کریں');
-      const coaCode = isNeudra
-        ? (extractCode(document.getElementById('vnEvent').value) || (document.getElementById('vnDir').value==='inflow'?'50-01-000':'50-20-000'))
-        : (extractCode(document.getElementById('vCoa').value) || (type==='income'?'10-01-001':'20-01-001'));
-      const inflow = isNeudra ? (document.getElementById('vnDir').value==='inflow'?amt:0) : (type==='income'?amt:0);
-      const outflow = isNeudra ? (document.getElementById('vnDir').value==='outflow'?amt:0) : (type==='income'?0:amt);
+      const inflow = isNeudra ? (document.getElementById('vnDir')?.value==='inflow'?amt:0) : (type==='income'?amt:0);
+      const outflow = isNeudra ? (document.getElementById('vnDir')?.value==='outflow'?amt:0) : (type==='income'?0:amt);
       voucherLines.push({
         date, folder:type, type, coaCode, partyName:party, sourceRef:ref,
-        eventName: isNeudra ? document.getElementById('vnEvent').value.trim() : '',
-        mode: isNeudra ? document.getElementById('vnItem').value : settlement,
-        settlement, inflow, outflow, amount:amt, narration:note
+        eventName, mode, settlement, inflow, outflow, amount:amt, narration:note
       });
       saveCarrySnapshot();
       renderVoucherLines();
-      if(isNeudra){ document.getElementById('vnAmount').value=''; document.getElementById('vnNote').value=''; }
-      else { document.getElementById('vAmount').value=''; document.getElementById('vNote').value=''; }
+      if(isNeudra){
+        ['vnAmount','vnNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      } else if(isWedding){
+        ['wItem','wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+        const qEl=document.getElementById('wQty'); if(qEl) qEl.value='1';
+      } else {
+        ['vAmount','vNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      }
       toast(`لائن #${voucherLines.length} شامل ہو گئی (ہیڈر برقرار ہے)`);
     }
     function removeVoucherLine(i){ voucherLines.splice(i,1); renderVoucherLines(); }
@@ -1202,7 +1224,7 @@
         const date = document.getElementById('vDate')?.value || new Date().toISOString().slice(0,10);
         const party = (document.getElementById('vParty')?.value || document.getElementById('vnHeaderVendor')?.value || '').trim();
         const settlement = document.getElementById('vSettlement')?.value || '01-01-01-001 — Cash in Hand';
-        const headRaw = document.getElementById('wHeadCode')?.value || '50-02-001';
+        const headRaw = document.getElementById('wHeadCode')?.value || extractCode(document.getElementById('wEvent')?.value) || '50-02-001';
         const headCode = extractCode(headRaw) || '50-02-001';
         const eventName = (document.getElementById('wEvent')?.value || '').trim();
         const item = (document.getElementById('wItem')?.value || '').trim() || 'Wedding Expense';
