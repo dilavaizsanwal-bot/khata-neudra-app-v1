@@ -335,6 +335,12 @@
             <label class="fld">Event (Searchable)
               <input type="text" id="vnEvent" list="eventList" placeholder="مثلاً: شادی سعدیہ عباس / ایونٹ" />
             </label>
+            <label class="fld">Vendor / Party (کس کے نام سے بک ہو)
+              <div class="combo-row">
+                <input type="text" id="vnParty" list="partyAndCoaList" placeholder="Search vendor or party..." />
+                <button type="button" class="mini-add" title="Add New Party" onclick="quickAddParty('vnParty')">+</button>
+              </div>
+            </label>
             <label class="fld">اشیا / Item Mode (Dropdown)
               <select id="vnItem">
                 <option value="نقد / Cash">نقد / Cash</option>
@@ -920,7 +926,7 @@
       document.getElementById('vLoanDraftBody').innerHTML=vLoanDraft.map((r,i)=>`<tr><td>${fmtDMY(r.date)}</td><td>${esc(LOAN_LABELS[r.kind]||r.kind)}</td><td class="num">${r.inflow?fmt(r.inflow):''}</td><td class="num">${r.outflow?fmt(r.outflow):''}</td><td>${esc(r.note)}</td><td class="no-print"><button class="act-btn act-del" onclick="removeVLoanDraftRow(${i})">Del</button></td></tr>`).join('');
     }
     function saveVLoanVoucher(){
-      const party=document.getElementById('vParty').value.trim();
+      const party=(document.getElementById('vnParty')?.value || document.getElementById('vParty')?.value || '').trim();
       const settlement=document.getElementById('vSettlement').value;
       if(!party||!vLoanDraft.length) return toast('وینڈر اور کم از کم ایک رو شامل کریں');
       const vNo=nextVoucherNo();
@@ -1454,6 +1460,7 @@
         return [...new Set(opts)].map(v=>({value:v, label:v}));
       };
       attachSearchableSelect(document.getElementById('vnEvent'), getEventItems);
+      attachSearchableSelect(document.getElementById('vnParty'), getPartyCoaItems);
     }
 
     function renderAllViews(){
