@@ -54,6 +54,9 @@
     .mini-add { border:1px solid var(--navy); background:var(--navy); color:#fff; border-radius:8px; padding:0 10px; cursor:pointer; font-size:13px; font-weight:700; white-space:nowrap; }
     .mini-add.green { background:var(--green); border-color:var(--green); }
     input, select, textarea { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px; background:#fff; color:var(--text); }
+    .voucher-sticky-header { position:sticky; top:0; z-index:20; background:#fff; border:1px solid #cbd5e1; border-left:5px solid var(--navy); border-radius:10px; padding:12px 14px; margin-bottom:12px; box-shadow:0 4px 12px rgba(15,23,42,.06); }
+    .voucher-sticky-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .carry-badge { font-size:11px; padding:3px 9px; border-radius:999px; background:#e0f2fe; color:#0369a1; font-weight:700; }
     .lock-banner { background:#ecfdf5; border:1px solid #10b981; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:13px; }
     .lock-banner.loan-lock { background:#eff6ff; border-color:#3b82f6; }
     .lock-banner.const-lock { background:#faf5ff; border-color:#7c3aed; }
@@ -93,8 +96,6 @@
     .modal-box.sm { width:min(540px,95vw); }
     .toast { position:fixed; right:18px; bottom:18px; background:#0f172a; color:#fff; padding:11px 16px; border-radius:10px; font-size:13px; opacity:0; transform:translateY(10px); transition:all .25s ease; z-index:9999; pointer-events:none; }
     .toast.show { opacity:1; transform:translateY(0); }
-
-    /* === OFFICIAL PRINT & STATEMENT STYLE === */
     .official-sheet { background:#fff; color:#111827; padding:22px 26px; border:1px solid #cbd5e1; border-radius:8px; font-family:"Segoe UI", Arial, sans-serif; }
     .official-top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0b2545; padding-bottom:10px; margin-bottom:12px; }
     .official-company { font-size:21px; font-weight:800; color:#0b2545; margin:0; letter-spacing:.3px; }
@@ -111,7 +112,6 @@
     .official-words { margin-top:10px; padding:8px 12px; background:#f1f5f9; border-left:4px solid #0b2545; font-size:12px; font-weight:700; }
     .official-sigs { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:42px; text-align:center; font-size:12px; }
     .official-sig-line { border-top:1px solid #334155; padding-top:5px; font-weight:700; }
-
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       .sidebar,.topbar,.overview,.kpi-grid,.backup-reminder,.no-print,.toast,.modal-backdrop:not(.printing) { display:none !important; }
@@ -191,14 +191,12 @@
       <div class="kpi bg-navy"><div class="lbl">Saved Vouchers</div><div class="val" id="kpiCount">0</div></div>
     </div>
 
-    <!-- Global Datalists -->
     <datalist id="coaList"></datalist>
     <datalist id="coaCodeOnlyList"></datalist>
     <datalist id="partyList"></datalist>
     <datalist id="partyAndCoaList"></datalist>
     <datalist id="eventList"></datalist>
 
-    <!-- DASHBOARD -->
     <section class="tab-panel active" id="panel-dashboard">
       <div class="card">
         <div class="card-head">
@@ -215,7 +213,6 @@
       </div>
     </section>
 
-    <!-- REPORTS -->
     <section class="tab-panel" id="panel-reports">
       <div class="card">
         <div class="card-head no-print">
@@ -245,55 +242,65 @@
       </div>
     </section>
 
-    <!-- VOUCHER ENTRY -->
     <section class="tab-panel" id="panel-voucher">
       <div class="card">
         <div class="card-head">
-          <strong>Voucher Entry (Enter = Next Field)</strong>
-          <span class="pill" id="voucherNoLabel">V-001</span>
-        </div>
-        <div class="form-grid">
-          <label class="fld">Voucher Date
-            <input type="date" id="vDate" onchange="updateDateHints()" />
-            <span class="date-num-hint" id="vDateNumHint">DD-MM-YYYY</span>
-          </label>
-          <label class="fld">Mode / Folder
-            <select id="vType" onchange="onModeChange()">
-              <option value="income">Income / Receipt (آمدنی)</option>
-              <option value="expense">Expense / Payment (خرچ)</option>
-              <option value="neudra">Neudrajaat (نیوندرا جات — Fixed Header)</option>
-              <option value="loan">Udhar / Loan (ادھار / لون — Multi-Entry)</option>
-              <option value="installment">Installment / BC Plan (اقساط / کمیٹی)</option>
-              <option value="construction">Construction (کنسٹرکشن بل / ادائیگی)</option>
-            </select>
-          </label>
-          <label class="fld">Settlement / Cash-Bank Account
-            <select id="vSettlement">
-              <option value="01-01-01-001 — Cash in Hand">Cash in Hand (نقد کیش)</option>
-              <option value="01-01-01-002 — Bank Account">Bank Account (بینک اکاؤنٹ)</option>
-              <option value="01-01-01-003 — JazzCash">JazzCash (جیز کیش)</option>
-              <option value="01-01-01-004 — EasyPaisa">EasyPaisa (ایزی پیسہ)</option>
-              <option value="01-01-01-005 — Credit Card">Credit Card (کریڈٹ کارڈ)</option>
-            </select>
-          </label>
-          <label class="fld fld-coa">COA Account (Searchable)
-            <div class="combo-row">
-              <input type="text" id="vCoa" list="coaList" placeholder="Search COA code or name..." />
-              <button type="button" class="mini-add green" title="Add New COA Code" onclick="openNewCoaModal('vCoa')">+ COA</button>
-            </div>
-          </label>
-          <label class="fld fld-party">Vendor / Party
-            <div class="combo-row">
-              <input type="text" id="vParty" list="partyAndCoaList" placeholder="Search vendor or party..." oninput="renderVLoanLock(); onConstVendorChange();" />
-              <button type="button" class="mini-add" title="Add New Party" onclick="quickAddParty('vParty')">+</button>
-            </div>
-          </label>
-          <label class="fld">Ref No<input type="text" id="vRef" placeholder="Ref / Bill / PO No" /></label>
-          <label class="fld" id="vAmountFld">Amount (PKR)<input type="number" id="vAmount" min="0" step="any" placeholder="0" /></label>
-          <label class="fld" id="vNoteFld">Remarks<input type="text" id="vNote" placeholder="Remarks..." /></label>
+          <strong>Voucher Entry (Enter = Next Field • Multi-Line Carry-Forward)</strong>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="carry-badge" id="carryStatusBadge">Carry-Forward: ON (Auto)</span>
+            <button type="button" class="btn secondary" id="btnLockVoucherHeader" onclick="toggleVoucherHeaderLock()">Lock / Unlock Header</button>
+            <button type="button" class="btn secondary" onclick="clearCarryForward()">Clear Carry</button>
+            <span class="pill" id="voucherNoLabel">V-001</span>
+          </div>
         </div>
 
-        <!-- LOAN BATCH BOX -->
+        <div class="voucher-sticky-header" id="voucherStickyHeader">
+          <div class="voucher-sticky-top">
+            <strong style="font-size:13px;color:var(--navy);">Fixed / Sticky Voucher Header (Vendor, Date, Mode, Settlement, COA)</strong>
+            <span style="font-size:11.5px;color:var(--muted);">اگلی لائن پر پچھلا میٹریل برقرار رہے گا جب تک آپ خود تبدیل نہ کریں</span>
+          </div>
+          <div class="form-grid" style="margin-bottom:0;">
+            <label class="fld">Voucher Date
+              <input type="date" id="vDate" onchange="updateDateHints()" />
+              <span class="date-num-hint" id="vDateNumHint">DD-MM-YYYY</span>
+            </label>
+            <label class="fld">Mode / Folder
+              <select id="vType" onchange="onModeChange()">
+                <option value="income">Income / Receipt (آمدنی)</option>
+                <option value="expense">Expense / Payment (خرچ)</option>
+                <option value="neudra">Neudrajaat (نیوندرا جات — Fixed Header)</option>
+                <option value="loan">Udhar / Loan (ادھار / لون — Multi-Entry)</option>
+                <option value="installment">Installment / BC Plan (اقساط / کمیٹی)</option>
+                <option value="construction">Construction (کنسٹرکشن بل / ادائیگی)</option>
+              </select>
+            </label>
+            <label class="fld">Settlement / Cash-Bank Account
+              <select id="vSettlement">
+                <option value="01-01-01-001 — Cash in Hand">Cash in Hand (نقد کیش)</option>
+                <option value="01-01-01-002 — Bank Account">Bank Account (بینک اکاؤنٹ)</option>
+                <option value="01-01-01-003 — JazzCash">JazzCash (جیز کیش)</option>
+                <option value="01-01-01-004 — EasyPaisa">EasyPaisa (ایزی پیسہ)</option>
+                <option value="01-01-01-005 — Credit Card">Credit Card (کریڈٹ کارڈ)</option>
+              </select>
+            </label>
+            <label class="fld fld-coa">COA Account (Searchable)
+              <div class="combo-row">
+                <input type="text" id="vCoa" list="coaList" placeholder="Search COA code or name..." />
+                <button type="button" class="mini-add green" title="Add New COA Code" onclick="openNewCoaModal('vCoa')">+ COA</button>
+              </div>
+            </label>
+            <label class="fld fld-party">Vendor / Party
+              <div class="combo-row">
+                <input type="text" id="vParty" list="partyAndCoaList" placeholder="Search vendor or party..." oninput="renderVLoanLock(); onConstVendorChange();" />
+                <button type="button" class="mini-add" title="Add New Party" onclick="quickAddParty('vParty')">+</button>
+              </div>
+            </label>
+            <label class="fld">Ref No<input type="text" id="vRef" placeholder="Ref / Bill / PO No" /></label>
+            <label class="fld" id="vAmountFld">Amount (PKR)<input type="number" id="vAmount" min="0" step="any" placeholder="0" /></label>
+            <label class="fld" id="vNoteFld">Remarks<input type="text" id="vNote" placeholder="Remarks..." /></label>
+          </div>
+        </div>
+
         <div class="extra-box loan-box" id="vLoanBatchBox">
           <div class="lock-banner loan-lock">
             <div id="vLoanLockSummary">Fixed Vendor: Select vendor for multi-entry loan voucher</div>
@@ -319,11 +326,19 @@
           <table><thead><tr><th>Date</th><th>Type</th><th class="num">Inflow (Cr.)</th><th class="num">Outflow (Dr.)</th><th>Remarks</th><th class="no-print">Act</th></tr></thead><tbody id="vLoanDraftBody"></tbody></table>
         </div>
 
-        <!-- NEUDRAJAAT BOX (WITH ASHIA DROPDOWN) -->
         <div class="extra-box neudra-box" id="vNeudraBatchBox">
-          <div class="lock-banner">
-            <div id="vNeudraLockSummary">Fixed Header: Date + Direction + Event (نیوندرا جات)</div>
-            <button type="button" class="btn secondary" onclick="toggleVNeudraLock()">Lock / Unlock Header</button>
+          <div class="lock-banner" style="position:sticky;top:110px;z-index:15;">
+            <div id="vNeudraLockSummary">Fixed Header: Vendor Tab + Date + Direction + Event (نیوندرا جات)</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label class="fld" style="flex-direction:row;align-items:center;gap:6px;margin:0;">
+                <span>Vendor Tab:</span>
+                <div class="combo-row">
+                  <input type="text" id="vnHeaderVendor" list="partyAndCoaList" placeholder="Header Vendor / Party..." oninput="syncVendorFromNeudraHeader(this.value)" />
+                  <button type="button" class="mini-add" title="Add New Party" onclick="quickAddParty('vnHeaderVendor')">+</button>
+                </div>
+              </label>
+              <button type="button" class="btn secondary" onclick="toggleVNeudraLock()">Lock / Unlock Header</button>
+            </div>
           </div>
           <div class="form-grid">
             <label class="fld">Direction
@@ -337,7 +352,7 @@
             </label>
             <label class="fld">Vendor / Party (کس کے نام سے بک ہو)
               <div class="combo-row">
-                <input type="text" id="vnParty" list="partyAndCoaList" placeholder="Search vendor or party..." />
+                <input type="text" id="vnParty" list="partyAndCoaList" placeholder="Search vendor or party..." oninput="syncVendorFromNeudraHeader(this.value)" />
                 <button type="button" class="mini-add" title="Add New Party" onclick="quickAddParty('vnParty')">+</button>
               </div>
             </label>
@@ -361,7 +376,6 @@
           <button type="button" class="btn primary" onclick="saveNeudraVoucher()">Save Neudra Voucher &amp; Official Print</button>
         </div>
 
-        <!-- INSTALLMENT & BC PLAN BOX -->
         <div class="extra-box inst-box" id="vInstBox">
           <div class="lock-banner inst-lock">
             <div><strong>اقساط / BC پلان کریئیٹر:</strong> Date + Vendor + Item (COA) + Total Price + اقساط کی تعداد درج کریں۔</div>
@@ -394,7 +408,6 @@
           <button type="button" class="btn primary" onclick="createInstallmentPlan()">Create Full Monthly Plan</button>
         </div>
 
-        <!-- CONSTRUCTION BOX (PURCHASE + PARTIAL PAYABLE PAYMENT) -->
         <div class="extra-box const-box" id="vConstBox">
           <div class="lock-banner const-lock">
             <div><strong>کنسٹرکشن واؤچر:</strong> نیا بل ڈالیں (Partial Payment سمیت) یا پرانے Payable بل کی بقیہ ادائیگی کریں۔</div>
@@ -403,21 +416,14 @@
               <button type="button" class="btn secondary" onclick="setConstSubMode('pay')">Pay Pending Bill Balance</button>
             </div>
           </div>
-
           <div id="constPurchaseArea">
             <div class="form-grid">
               <label class="fld">Description (تفصیل)<input type="text" id="cDesc" placeholder="مثلاً: اینٹیں، سیمنٹ، سریا..." /></label>
               <label class="fld">UOM (اکائی)
                 <select id="cUom">
-                  <option value="Bag">Bag (بوری)</option>
-                  <option value="Nos">Nos (عدد)</option>
-                  <option value="Kg">Kg (کلو)</option>
-                  <option value="Ton">Ton (ٹن)</option>
-                  <option value="CFT">CFT (فٹ)</option>
-                  <option value="SFT">SFT (مربع فٹ)</option>
-                  <option value="Trolley">Trolley (ٹرالی)</option>
-                  <option value="Trip">Trip (ٹرپ)</option>
-                  <option value="Job">Job (کام)</option>
+                  <option value="Bag">Bag (بوری)</option><option value="Nos">Nos (عدد)</option><option value="Kg">Kg (کلو)</option>
+                  <option value="Ton">Ton (ٹن)</option><option value="CFT">CFT (فٹ)</option><option value="SFT">SFT (مربع فٹ)</option>
+                  <option value="Trolley">Trolley (ٹرالی)</option><option value="Trip">Trip (ٹرپ)</option><option value="Job">Job (کام)</option>
                 </select>
               </label>
               <label class="fld">Quantity<input type="number" id="cQty" min="0" step="any" value="1" oninput="calcConstTotal()" /></label>
@@ -428,7 +434,6 @@
             </div>
             <button type="button" class="btn primary" onclick="saveConstPurchase()">Save Construction Purchase &amp; Print</button>
           </div>
-
           <div id="constPayArea" style="display:none;">
             <div class="form-grid">
               <label class="fld">Select Pending Payable Bill (Vendor wise)
@@ -442,11 +447,25 @@
           </div>
         </div>
 
-        <button class="btn primary" id="saveVoucherBtn" onclick="addVoucher()">Save Voucher &amp; Official Print</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn primary" id="saveVoucherBtn" onclick="addVoucher()">Save Voucher &amp; Official Print</button>
+          <button class="btn secondary" id="addLineBtn" onclick="addVoucherLine()">+ Add Line (Multi-Line)</button>
+          <button class="btn warn" id="postMultiBtn" onclick="saveMultiLineVoucher()">Save All Lines &amp; Print</button>
+        </div>
+
+        <div class="card" id="multiLineCard" style="margin-top:14px;margin-bottom:0;">
+          <div class="card-head">
+            <strong>Multi-Line Voucher Draft (<span id="multiLineCount">0</span> Lines)</strong>
+            <button type="button" class="btn secondary" onclick="clearVoucherLines()">Clear Lines</button>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Date</th><th>Mode</th><th>COA</th><th>Vendor / Party</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th><th class="no-print">Act</th></tr></thead>
+            <tbody id="multiLineBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- NEUDRAJAAT TAB -->
     <section class="tab-panel" id="panel-neudra">
       <div class="card">
         <div class="card-head">
@@ -460,7 +479,6 @@
       </div>
     </section>
 
-    <!-- LOANS TAB -->
     <section class="tab-panel" id="panel-loans">
       <div class="card">
         <div class="card-head no-print">
@@ -481,7 +499,6 @@
       </div>
     </section>
 
-    <!-- INSTALLMENTS & BC TAB -->
     <section class="tab-panel" id="panel-installments">
       <div class="card">
         <div class="card-head no-print">
@@ -492,7 +509,6 @@
       </div>
     </section>
 
-    <!-- CONSTRUCTION TAB -->
     <section class="tab-panel" id="panel-construction">
       <div class="card">
         <div class="card-head no-print">
@@ -509,7 +525,6 @@
       </div>
     </section>
 
-    <!-- PARTIES TAB -->
     <section class="tab-panel" id="panel-parties">
       <div class="card">
         <div class="card-head no-print">
@@ -523,7 +538,6 @@
       </div>
     </section>
 
-    <!-- COA TAB -->
     <section class="tab-panel" id="panel-coa">
       <div class="card">
         <div class="card-head no-print">
@@ -551,7 +565,6 @@
       </div>
     </section>
 
-    <!-- VOUCHERS LOG -->
     <section class="tab-panel" id="panel-vouchers">
       <div class="card">
         <div class="card-head no-print">
@@ -571,7 +584,6 @@
     </section>
   </main>
 
-  <!-- OFFICIAL PRINT MODAL -->
   <div class="modal-backdrop" id="printModal">
     <div class="modal-box">
       <div class="card-head no-print">
@@ -585,7 +597,6 @@
     </div>
   </div>
 
-  <!-- NEW COA CODE MODAL WITH MAIN HEAD HINTS -->
   <div class="modal-backdrop" id="coaModal">
     <div class="modal-box sm">
       <div class="card-head">
@@ -616,9 +627,7 @@
         <label class="fld">New COA Code<input type="text" id="newCoaCode" placeholder="e.g. 30-10-004" /></label>
         <label class="fld">Account Name<input type="text" id="newCoaName" placeholder="e.g. Solar Installment - ABC Vendor" /></label>
         <label class="fld">Category<input type="text" id="newCoaCat" value="Installment Expense" /></label>
-        <label class="fld">Normal Side
-          <select id="newCoaSide"><option value="Debit">Debit</option><option value="Credit">Credit</option></select>
-        </label>
+        <label class="fld">Normal Side<select id="newCoaSide"><option value="Debit">Debit</option><option value="Credit">Credit</option></select></label>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn secondary" onclick="closeCoaModal()">Cancel</button>
@@ -627,7 +636,6 @@
     </div>
   </div>
 
-  <!-- EDIT VOUCHER MODAL -->
   <div class="modal-backdrop" id="editVoucherModal">
     <div class="modal-box sm">
       <div class="card-head">
@@ -640,9 +648,7 @@
         <label class="fld">COA Code<input type="text" id="evCoa" list="coaList" /></label>
         <label class="fld">Party / Vendor<input type="text" id="evParty" list="partyAndCoaList" /></label>
         <label class="fld">Amount (PKR)<input type="number" id="evAmt" min="0" step="any" /></label>
-        <label class="fld">Side
-          <select id="evSide"><option value="inflow">Inflow / Cr. (آمدنی)</option><option value="outflow">Outflow / Dr. (خرچ)</option></select>
-        </label>
+        <label class="fld">Side<select id="evSide"><option value="inflow">Inflow / Cr. (آمدنی)</option><option value="outflow">Outflow / Dr. (خرچ)</option></select></label>
         <label class="fld">Remarks<input type="text" id="evNote" /></label>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -659,6 +665,7 @@
     const FIREBASE_NODE = 'khata_book_v25_state/owner_main.json';
     const LOCAL_KEY = 'khata_book_v25_state_local';
     const BACKUP_META_KEY = 'khata_book_v26_backup_meta';
+    const CARRY_KEY = 'khata_book_v27_carry_header';
 
     const DEFAULT_COA = [
       { code:'01-01-01-001', name:'Cash in Hand', category:'Cash & Bank', normalSide:'Debit' },
@@ -682,6 +689,8 @@
     let state = loadLocalState();
     let vLoanDraft = [], vLoanLocked = false, vNeudraLocked = false, currentReportHead = 'all';
     let coaModalTargetInputId = null;
+    let voucherLines = [];
+    let voucherHeaderLocked = false;
 
     const LOAN_LABELS = {
       given: 'Loan Given (لون دینا)',
@@ -690,13 +699,8 @@
       recover_given: 'Loan Receive Back (دیا ہوا لون واپس لینا)'
     };
 
-    function esc(s){
-      return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    }
-    function extractCode(str){
-      const m = String(str||'').trim().match(/^([0-9]+(?:-[0-9]+)*)/);
-      return m ? m[1] : String(str||'').trim();
-    }
+    function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function extractCode(str){ const m = String(str||'').trim().match(/^([0-9]+(?:-[0-9]+)*)/); return m ? m[1] : String(str||'').trim(); }
     function loadLocalState(){
       try{
         const r = localStorage.getItem(LOCAL_KEY);
@@ -776,12 +780,133 @@
       document.getElementById('vAmountFld').classList.toggle('hidden-fld', isSpecial);
       document.getElementById('vNoteFld').classList.toggle('hidden-fld', isSpecial);
       document.getElementById('saveVoucherBtn').style.display = isSpecial ? 'none' : 'inline-block';
+      if(t==='neudra'){
+        const hv = document.getElementById('vnHeaderVendor');
+        const vp = document.getElementById('vParty');
+        if(hv && vp && !hv.value && vp.value) hv.value = vp.value;
+      }
       if(t==='loan') renderVLoanLock();
       if(t==='construction'){ calcConstTotal(); onConstVendorChange(); }
       if(t==='installment'){ document.getElementById('instDate').value = document.getElementById('vDate').value; previewInstSchedule(); }
+      saveCarrySnapshot();
     }
 
-    // === COA MODAL ===
+    function getCarrySnapshot(){
+      return {
+        date: document.getElementById('vDate')?.value || '',
+        type: document.getElementById('vType')?.value || 'expense',
+        settlement: document.getElementById('vSettlement')?.value || '',
+        coa: document.getElementById('vCoa')?.value || '',
+        party: document.getElementById('vParty')?.value || '',
+        ref: document.getElementById('vRef')?.value || '',
+        vnDir: document.getElementById('vnDir')?.value || 'inflow',
+        vnEvent: document.getElementById('vnEvent')?.value || '',
+        vnParty: document.getElementById('vnParty')?.value || '',
+        vnItem: document.getElementById('vnItem')?.value || ''
+      };
+    }
+    function saveCarrySnapshot(){ try{ localStorage.setItem(CARRY_KEY, JSON.stringify(getCarrySnapshot())); }catch{} }
+    function applyCarrySnapshot(){
+      try{
+        const raw = localStorage.getItem(CARRY_KEY);
+        if(!raw) return;
+        const c = JSON.parse(raw);
+        if(c.date && document.getElementById('vDate')) document.getElementById('vDate').value = c.date;
+        if(c.type && document.getElementById('vType')) document.getElementById('vType').value = c.type;
+        if(c.settlement && document.getElementById('vSettlement')) document.getElementById('vSettlement').value = c.settlement;
+        if(c.coa && document.getElementById('vCoa')) document.getElementById('vCoa').value = c.coa;
+        if(c.party && document.getElementById('vParty')) document.getElementById('vParty').value = c.party;
+        if(c.ref && document.getElementById('vRef')) document.getElementById('vRef').value = c.ref;
+        if(c.vnDir && document.getElementById('vnDir')) document.getElementById('vnDir').value = c.vnDir;
+        if(c.vnEvent && document.getElementById('vnEvent')) document.getElementById('vnEvent').value = c.vnEvent;
+        if(c.vnParty && document.getElementById('vnParty')) document.getElementById('vnParty').value = c.vnParty;
+        if(c.vnItem && document.getElementById('vnItem')) document.getElementById('vnItem').value = c.vnItem;
+        if(document.getElementById('vnHeaderVendor')) document.getElementById('vnHeaderVendor').value = c.vnParty || c.party || '';
+        updateDateHints();
+      }catch{}
+    }
+    function clearCarryForward(){
+      localStorage.removeItem(CARRY_KEY);
+      ['vCoa','vParty','vRef','vnEvent','vnParty','vnHeaderVendor'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+      toast('Carry-Forward صاف کر دیا گیا');
+    }
+    function toggleVoucherHeaderLock(){
+      voucherHeaderLocked = !voucherHeaderLocked;
+      ['vDate','vType','vSettlement','vCoa','vParty','vRef','vnHeaderVendor'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled = voucherHeaderLocked; });
+      const badge = document.getElementById('carryStatusBadge');
+      if(badge) badge.textContent = voucherHeaderLocked ? 'Header: LOCKED 🔒' : 'Carry-Forward: ON (Auto)';
+      toast(voucherHeaderLocked ? 'ہیڈر لاک ہو گیا' : 'ہیڈر ان لاک ہو گیا');
+    }
+    function syncVendorFromNeudraHeader(val){
+      const vp = document.getElementById('vParty');
+      const vnp = document.getElementById('vnParty');
+      const vnh = document.getElementById('vnHeaderVendor');
+      if(vp && vp.value !== val) vp.value = val;
+      if(vnp && vnp.value !== val) vnp.value = val;
+      if(vnh && vnh.value !== val) vnh.value = val;
+      saveCarrySnapshot();
+    }
+
+    function addVoucherLine(){
+      const type = document.getElementById('vType').value;
+      const date = document.getElementById('vDate').value;
+      const settlement = document.getElementById('vSettlement').value;
+      const party = (document.getElementById('vnHeaderVendor')?.value || document.getElementById('vnParty')?.value || document.getElementById('vParty')?.value || '').trim();
+      const ref = document.getElementById('vRef').value.trim();
+      const isNeudra = type === 'neudra';
+      const amt = Number((isNeudra ? document.getElementById('vnAmount').value : document.getElementById('vAmount').value) || 0);
+      const note = (isNeudra ? document.getElementById('vnNote').value : document.getElementById('vNote').value || '').trim();
+      if(amt <= 0) return toast('رقم درج کریں');
+      const coaCode = isNeudra
+        ? (extractCode(document.getElementById('vnEvent').value) || (document.getElementById('vnDir').value==='inflow'?'50-01-000':'50-20-000'))
+        : (extractCode(document.getElementById('vCoa').value) || (type==='income'?'10-01-001':'20-01-001'));
+      const inflow = isNeudra ? (document.getElementById('vnDir').value==='inflow'?amt:0) : (type==='income'?amt:0);
+      const outflow = isNeudra ? (document.getElementById('vnDir').value==='outflow'?amt:0) : (type==='income'?0:amt);
+      voucherLines.push({
+        date, folder:type, type, coaCode, partyName:party, sourceRef:ref,
+        eventName: isNeudra ? document.getElementById('vnEvent').value.trim() : '',
+        mode: isNeudra ? document.getElementById('vnItem').value : settlement,
+        settlement, inflow, outflow, amount:amt, narration:note
+      });
+      saveCarrySnapshot();
+      renderVoucherLines();
+      if(isNeudra){ document.getElementById('vnAmount').value=''; document.getElementById('vnNote').value=''; }
+      else { document.getElementById('vAmount').value=''; document.getElementById('vNote').value=''; }
+      toast(`لائن #${voucherLines.length} شامل ہو گئی (ہیڈر برقرار ہے)`);
+    }
+    function removeVoucherLine(i){ voucherLines.splice(i,1); renderVoucherLines(); }
+    function clearVoucherLines(){ voucherLines=[]; renderVoucherLines(); }
+    function renderVoucherLines(){
+      const cnt = document.getElementById('multiLineCount');
+      if(cnt) cnt.textContent = String(voucherLines.length);
+      const body = document.getElementById('multiLineBody');
+      if(!body) return;
+      body.innerHTML = voucherLines.map((r,i)=>`<tr>
+        <td>${i+1}</td><td>${fmtDMY(r.date)}</td><td>${esc(r.type)}</td><td>${esc(r.coaCode)}</td>
+        <td>${esc(r.partyName)}</td><td>${esc(r.settlement)}</td>
+        <td class="num">${r.inflow?fmt(r.inflow):'—'}</td><td class="num">${r.outflow?fmt(r.outflow):'—'}</td>
+        <td>${esc(r.narration)}</td>
+        <td class="no-print"><button class="act-btn act-del" onclick="removeVoucherLine(${i})">Del</button></td>
+      </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:#64748b;">ابھی کوئی ملٹی-لائن ڈرافٹ نہیں</td></tr>';
+    }
+    function saveMultiLineVoucher(){
+      if(!voucherLines.length) return toast('پہلے کم از کم ایک لائن شامل کریں');
+      const vNo = nextVoucherNo();
+      const rows = voucherLines.map(r=>({ ...r, voucherNo:vNo }));
+      rows.forEach(v=>{
+        state.vouchers.push(v);
+        if(v.type==='neudra') state.neudra.push(v);
+        if(v.type==='loan') state.loans.push(v);
+      });
+      const first = rows[0];
+      voucherLines = [];
+      renderVoucherLines();
+      saveCarrySnapshot();
+      saveState(rows.length);
+      renderAllViews();
+      openVoucherPrint(vNo, first.date, first.type, first.partyName, first.settlement, rows.map(r=>({date:r.date,label:r.coaCode+' • '+r.mode,inflow:r.inflow,outflow:r.outflow,note:r.narration})));
+    }
+
     function openNewCoaModal(targetInputId=null, defaultHeadPrefix=''){
       coaModalTargetInputId = targetInputId;
       if(defaultHeadPrefix) document.getElementById('newCoaHead').value = defaultHeadPrefix;
@@ -792,10 +917,7 @@
     function closeCoaModal(){ document.getElementById('coaModal').classList.remove('show'); }
     function suggestNextCoaCode(){
       const prefix = document.getElementById('newCoaHead').value;
-      const existing = (state.coa||[]).filter(a=>String(a.code||'').startsWith(prefix)).map(a=>{
-        const tail = String(a.code).slice(prefix.length);
-        return parseInt(tail,10) || 0;
-      });
+      const existing = (state.coa||[]).filter(a=>String(a.code||'').startsWith(prefix)).map(a=>parseInt(String(a.code).slice(prefix.length),10)||0);
       const nextNum = (existing.length ? Math.max(...existing) : 0) + 1;
       document.getElementById('newCoaCode').value = prefix + String(nextNum).padStart(3,'0');
       const catMap = {'01-01-':['Cash & Bank','Debit'],'01-02-':['Loans','Debit'],'10-01-':['Income','Credit'],'20-01-':['General Expense','Debit'],'30-10-':['Installment Expense','Debit'],'40-01-':['Construction','Debit'],'50-01-':['Neudrajaat Income','Credit'],'50-20-':['Neudrajaat Expense','Debit']};
@@ -814,100 +936,31 @@
       toast(`نیا کوڈ ${code} شامل ہو گیا`);
     }
 
-    // === OFFICIAL PRINT HELPER ===
     function buildOfficialHeader(titleTag, partyName=null){
       let vendorBlock = '';
       if(partyName){
         const p = (state.parties||[]).find(x=>x.name===partyName);
-        vendorBlock = `
-          <div class="official-vendor-box">
-            <div><strong>Vendor / Party:</strong> ${esc(partyName)}${p?.parentage?' s/o '+esc(p.parentage):''}<br/>
-                 <strong>Address:</strong> ${esc(p?.address||'—')}</div>
-            <div style="text-align:right;"><strong>Phone:</strong> ${esc(p?.phone||'—')}<br/>
-                 <strong>Report Date:</strong> ${fmtDMY(new Date().toISOString().slice(0,10))}</div>
-          </div>
-          <hr class="official-divider" />`;
+        vendorBlock = `<div class="official-vendor-box"><div><strong>Vendor / Party:</strong> ${esc(partyName)}${p?.parentage?' s/o '+esc(p.parentage):''}<br/><strong>Address:</strong> ${esc(p?.address||'—')}</div><div style="text-align:right;"><strong>Phone:</strong> ${esc(p?.phone||'—')}<br/><strong>Report Date:</strong> ${fmtDMY(new Date().toISOString().slice(0,10))}</div></div><hr class="official-divider" />`;
       }
-      return `
-        <div class="official-top">
-          <div>
-            <h2 class="official-company">M. ABBAS TALIB EXPENSE</h2>
-            <p class="official-sub">Official Accounting &amp; Financial Control Statement • PKR</p>
-          </div>
-          <div class="official-tag">${esc(titleTag)}</div>
-        </div>
-        ${vendorBlock}`;
+      return `<div class="official-top"><div><h2 class="official-company">M. ABBAS TALIB EXPENSE</h2><p class="official-sub">Official Accounting &amp; Financial Control Statement • PKR</p></div><div class="official-tag">${esc(titleTag)}</div></div>${vendorBlock}`;
     }
-
     function openVoucherPrint(vNo, date, folder, party, settlement, rows){
       let tDr=0, tCr=0;
-      const bodyRows = rows.map((r,i)=>{
-        const dr=Number(r.outflow||0), cr=Number(r.inflow||0);
-        tDr+=dr; tCr+=cr;
-        return `<tr><td>${i+1}</td><td>${fmtDMY(r.date||date)}</td><td>${esc(r.label||folder||'')}</td><td>${esc(r.note||'')}</td><td class="num">${dr?fmt(dr):'—'}</td><td class="num">${cr?fmt(cr):'—'}</td></tr>`;
-      }).join('');
-      const totalAmt = Math.max(tDr, tCr);
-      const html = `
-        <div class="official-sheet">
-          ${buildOfficialHeader(String(folder||'OFFICIAL').toUpperCase()+' VOUCHER')}
-          <div class="official-meta">
-            <div><strong>Voucher No:</strong> ${esc(vNo)}</div>
-            <div><strong>Date:</strong> ${fmtDMY(date)}</div>
-            <div><strong>Party / Vendor:</strong> ${esc(party||'—')}</div>
-            <div><strong>Account / Mode:</strong> ${esc(settlement||'—')}</div>
-          </div>
-          <table class="official-table">
-            <thead><tr><th style="width:36px;">#</th><th>Date</th><th>Description / Type</th><th>Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th></tr></thead>
-            <tbody>${bodyRows}
-              <tr class="total-row"><td colspan="4">TOTAL AMOUNT (PKR)</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td></tr>
-            </tbody>
-          </table>
-          <div class="official-words">Amount in Words: ${numToWordsPKR(totalAmt)}</div>
-          <div class="official-sigs">
-            <div><div class="official-sig-line">Prepared By</div></div>
-            <div><div class="official-sig-line">Checked / Approved By</div></div>
-            <div><div class="official-sig-line">Receiver's Signature</div></div>
-          </div>
-        </div>`;
+      const bodyRows = rows.map((r,i)=>{ const dr=Number(r.outflow||0), cr=Number(r.inflow||0); tDr+=dr; tCr+=cr; return `<tr><td>${i+1}</td><td>${fmtDMY(r.date||date)}</td><td>${esc(r.label||folder||'')}</td><td>${esc(r.note||'')}</td><td class="num">${dr?fmt(dr):'—'}</td><td class="num">${cr?fmt(cr):'—'}</td></tr>`; }).join('');
+      const html = `<div class="official-sheet">${buildOfficialHeader(String(folder||'OFFICIAL').toUpperCase()+' VOUCHER')}<div class="official-meta"><div><strong>Voucher No:</strong> ${esc(vNo)}</div><div><strong>Date:</strong> ${fmtDMY(date)}</div><div><strong>Party / Vendor:</strong> ${esc(party||'—')}</div><div><strong>Account / Mode:</strong> ${esc(settlement||'—')}</div></div><table class="official-table"><thead><tr><th style="width:36px;">#</th><th>Date</th><th>Description / Type</th><th>Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th></tr></thead><tbody>${bodyRows}<tr class="total-row"><td colspan="4">TOTAL AMOUNT (PKR)</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td></tr></tbody></table><div class="official-words">Amount in Words: ${numToWordsPKR(Math.max(tDr,tCr))}</div><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Checked / Approved By</div></div><div><div class="official-sig-line">Receiver's Signature</div></div></div></div>`;
       document.getElementById('printModalBody').innerHTML = html;
       document.getElementById('printModal').classList.add('show');
     }
-
     function printSimpleSectionOfficial(title, tableId){
-      const tbl = document.getElementById(tableId);
-      if(!tbl) return;
-      const clone = tbl.cloneNode(true);
-      clone.className = 'official-table';
-      clone.querySelectorAll('.no-print').forEach(el=>el.remove());
-      const html = `<div class="official-sheet">${buildOfficialHeader(title)}${clone.outerHTML}
-        <div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
-      document.getElementById('printModalBody').innerHTML = html;
+      const tbl = document.getElementById(tableId); if(!tbl) return;
+      const clone = tbl.cloneNode(true); clone.className = 'official-table'; clone.querySelectorAll('.no-print').forEach(el=>el.remove());
+      document.getElementById('printModalBody').innerHTML = `<div class="official-sheet">${buildOfficialHeader(title)}${clone.outerHTML}<div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
       document.getElementById('printModal').classList.add('show');
     }
-
-    function printTrialBalanceOfficial(){
-      switchTab('reports');
-      const btn = document.querySelector('#reportPills .r-pill[data-head="trial"]');
-      setReportHead('trial', btn);
-      openOfficialStatementPrint();
-    }
-
-    function openOfficialStatementPrint(){
-      const area = document.getElementById('officialReportPreviewArea');
-      document.getElementById('printModalBody').innerHTML = area.innerHTML;
-      document.getElementById('printModal').classList.add('show');
-    }
-
+    function openOfficialStatementPrint(){ document.getElementById('printModalBody').innerHTML = document.getElementById('officialReportPreviewArea').innerHTML; document.getElementById('printModal').classList.add('show'); }
     function closePrintModal(){ document.getElementById('printModal').classList.remove('show'); document.body.classList.remove('print-modal-open'); }
-    function printModalNow(){
-      const m=document.getElementById('printModal');
-      document.body.classList.add('print-modal-open');
-      m.classList.add('printing');
-      window.print();
-      setTimeout(()=>{ m.classList.remove('printing'); document.body.classList.remove('print-modal-open'); }, 300);
-    }
+    function printModalNow(){ const m=document.getElementById('printModal'); document.body.classList.add('print-modal-open'); m.classList.add('printing'); window.print(); setTimeout(()=>{ m.classList.remove('printing'); document.body.classList.remove('print-modal-open'); }, 300); }
 
-    // === LOAN BATCH ===
     function toggleVLoanLock(){ vLoanLocked=!vLoanLocked; document.getElementById('vParty').disabled=vLoanLocked; renderVLoanLock(); }
     function renderVLoanLock(){ const el=document.getElementById('vLoanLockSummary'); if(el) el.innerHTML=`<strong>${vLoanLocked?'🔒 LOCKED':'🔓 OPEN'}</strong> • Vendor: <b>${esc(document.getElementById('vParty').value||'-')}</b> • Rows: <b>${vLoanDraft.length}</b>`; }
     function addVLoanRow(){
@@ -922,27 +975,21 @@
       renderVLoanDraft(); renderVLoanLock();
     }
     function removeVLoanDraftRow(i){ vLoanDraft.splice(i,1); renderVLoanDraft(); renderVLoanLock(); }
-    function renderVLoanDraft(){
-      document.getElementById('vLoanDraftBody').innerHTML=vLoanDraft.map((r,i)=>`<tr><td>${fmtDMY(r.date)}</td><td>${esc(LOAN_LABELS[r.kind]||r.kind)}</td><td class="num">${r.inflow?fmt(r.inflow):''}</td><td class="num">${r.outflow?fmt(r.outflow):''}</td><td>${esc(r.note)}</td><td class="no-print"><button class="act-btn act-del" onclick="removeVLoanDraftRow(${i})">Del</button></td></tr>`).join('');
-    }
+    function renderVLoanDraft(){ document.getElementById('vLoanDraftBody').innerHTML=vLoanDraft.map((r,i)=>`<tr><td>${fmtDMY(r.date)}</td><td>${esc(LOAN_LABELS[r.kind]||r.kind)}</td><td class="num">${r.inflow?fmt(r.inflow):''}</td><td class="num">${r.outflow?fmt(r.outflow):''}</td><td>${esc(r.note)}</td><td class="no-print"><button class="act-btn act-del" onclick="removeVLoanDraftRow(${i})">Del</button></td></tr>`).join(''); }
     function saveVLoanVoucher(){
-      const party=(document.getElementById('vnParty')?.value || document.getElementById('vParty')?.value || '').trim();
+      const party=(document.getElementById('vnHeaderVendor')?.value || document.getElementById('vnParty')?.value || document.getElementById('vParty')?.value || '').trim();
       const settlement=document.getElementById('vSettlement').value;
       if(!party||!vLoanDraft.length) return toast('وینڈر اور کم از کم ایک رو شامل کریں');
       const vNo=nextVoucherNo();
-      vLoanDraft.forEach(r=>{
-        const v={voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:extractCode(document.getElementById('vCoa').value)||'01-02-001',partyName:party,mode:LOAN_LABELS[r.kind]||r.kind,settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note};
-        state.vouchers.push(v); state.loans.push(v);
-      });
-      const rows=[...vLoanDraft], count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveState(count); renderAllViews();
+      vLoanDraft.forEach(r=>{ const v={voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:extractCode(document.getElementById('vCoa').value)||'01-02-001',partyName:party,mode:LOAN_LABELS[r.kind]||r.kind,settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note}; state.vouchers.push(v); state.loans.push(v); });
+      const rows=[...vLoanDraft], count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveCarrySnapshot(); saveState(count); renderAllViews();
       openVoucherPrint(vNo, rows[0].date, 'loan', party, settlement, rows.map(r=>({date:r.date,label:LOAN_LABELS[r.kind],inflow:r.inflow,outflow:r.outflow,note:r.note})));
     }
 
-    // === NEUDRAJAAT ===
-    function toggleVNeudraLock(){ vNeudraLocked=!vNeudraLocked; ['vDate','vnDir','vnEvent'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=vNeudraLocked; }); toast(vNeudraLocked?'نیوندرا ہیڈر لاک':'ان لاک'); }
+    function toggleVNeudraLock(){ vNeudraLocked=!vNeudraLocked; ['vDate','vnDir','vnEvent','vnHeaderVendor'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=vNeudraLocked; }); toast(vNeudraLocked?'نیوندرا ہیڈر لاک':'ان لاک'); }
     function saveNeudraVoucher(){
       const date=document.getElementById('vDate').value;
-      const party=document.getElementById('vParty').value.trim();
+      const party=(document.getElementById('vnHeaderVendor')?.value || document.getElementById('vnParty')?.value || document.getElementById('vParty')?.value || '').trim();
       const settlement=document.getElementById('vSettlement').value;
       const dir=document.getElementById('vnDir').value;
       const eventName=document.getElementById('vnEvent').value.trim();
@@ -956,595 +1003,205 @@
       const v={voucherNo:vNo,sourceRef:document.getElementById('vRef').value.trim(),date,folder:'neudra',type:'neudra',coaCode,partyName:party,eventName,mode:item,settlement,inflow:dir==='inflow'?amt:0,outflow:dir==='outflow'?amt:0,amount:amt,narration:note};
       state.vouchers.push(v); state.neudra.push(v);
       document.getElementById('vnAmount').value=''; document.getElementById('vnNote').value='';
-      saveState(1); renderAllViews();
+      saveCarrySnapshot(); saveState(1); renderAllViews();
       openVoucherPrint(vNo, date, 'neudra', party, settlement, [{date,label:`${eventName||'Neudra'} (${item})`,inflow:v.inflow,outflow:v.outflow,note}]);
     }
 
-    // === INSTALLMENTS & BC ===
-    function previewInstSchedule(){
-      const total=Number(document.getElementById('instTotal').value||0);
-      const months=Math.max(1,parseInt(document.getElementById('instMonths').value||1,10));
-      const hint=document.getElementById('instPreviewHint');
-      if(total>0){ hint.innerHTML=`کل رقم: <b>${fmt(total)}</b> | اقساط: <b>${months}</b> | ماہانہ قسط: <b>${fmt(Math.round(total/months))} PKR</b>`; }
-      else hint.textContent='ماہانہ قسط کی رقم خودکار طور پر یہاں نظر آئے گی۔';
-    }
-    function addMonthsISO(iso, m){
-      const d=new Date(iso+'T00:00:00');
-      d.setMonth(d.getMonth()+m);
-      return d.toISOString().slice(0,10);
-    }
+    function previewInstSchedule(){ const total=Number(document.getElementById('instTotal').value||0); const months=Math.max(1,parseInt(document.getElementById('instMonths').value||1,10)); const hint=document.getElementById('instPreviewHint'); hint.innerHTML=total>0?`کل رقم: <b>${fmt(total)}</b> | اقساط: <b>${months}</b> | ماہانہ قسط: <b>${fmt(Math.round(total/months))} PKR</b>`:'ماہانہ قسط کی رقم خودکار طور پر یہاں نظر آئے گی۔'; }
+    function addMonthsISO(iso, m){ const d=new Date(iso+'T00:00:00'); d.setMonth(d.getMonth()+m); return d.toISOString().slice(0,10); }
     function createInstallmentPlan(){
-      const kind=document.getElementById('instKind').value;
-      const startDate=document.getElementById('instDate').value||document.getElementById('vDate').value;
-      const vendor=document.getElementById('instVendor').value.trim();
-      const itemCoa=document.getElementById('instItemCoa').value.trim();
-      const total=Number(document.getElementById('instTotal').value||0);
-      const months=Math.max(1,parseInt(document.getElementById('instMonths').value||1,10));
-      const note=document.getElementById('instNote').value.trim();
-      if(!vendor || total<=0) return toast('وینڈر اور کل رقم درج کریں');
-      const perMonth = Math.round((total/months)*100)/100;
-      const schedule = [];
-      for(let i=0;i<months;i++){
-        const amt = (i===months-1) ? Number((total - perMonth*(months-1)).toFixed(2)) : perMonth;
-        schedule.push({ no:i+1, dueDate:addMonthsISO(startDate, i), amount:amt, paid:false, paidDate:'', voucherNo:'', bcReceived:false, bcRecvAmount:0, bcRecvDate:'', bcVoucherNo:'' });
-      }
-      state.installments.push({ id:'PLAN-'+Date.now(), kind, startDate, vendor, itemCoa, coaCode:extractCode(itemCoa)||'30-10-000', total, months, note, schedule });
-      saveState(1); renderAllViews(); switchTab('installments');
-      toast(`${kind} پلان (${months} اقساط) بن گیا`);
+      const kind=document.getElementById('instKind').value; const startDate=document.getElementById('instDate').value||document.getElementById('vDate').value;
+      const vendor=document.getElementById('instVendor').value.trim(); const itemCoa=document.getElementById('instItemCoa').value.trim();
+      const total=Number(document.getElementById('instTotal').value||0); const months=Math.max(1,parseInt(document.getElementById('instMonths').value||1,10));
+      const note=document.getElementById('instNote').value.trim(); if(!vendor || total<=0) return toast('وینڈر اور کل رقم درج کریں');
+      const perMonth = Math.round((total/months)*100)/100; const schedule = [];
+      for(let i=0;i<months;i++){ const amt=(i===months-1)?Number((total-perMonth*(months-1)).toFixed(2)):perMonth; schedule.push({no:i+1,dueDate:addMonthsISO(startDate,i),amount:amt,paid:false,paidDate:'',voucherNo:'',bcReceived:false,bcRecvAmount:0,bcRecvDate:'',bcVoucherNo:''}); }
+      state.installments.push({id:'PLAN-'+Date.now(),kind,startDate,vendor,itemCoa,coaCode:extractCode(itemCoa)||'30-10-000',total,months,note,schedule});
+      saveState(1); renderAllViews(); switchTab('installments'); toast(`${kind} پلان (${months} اقساط) بن گیا`);
     }
     function toggleInstPay(planIdx, rowIdx, checked){
-      const plan=state.installments[planIdx], row=plan?.schedule[rowIdx];
-      if(!plan||!row) return;
-      if(checked && !row.paid){
-        const vNo=nextVoucherNo();
-        const pDate=new Date().toISOString().slice(0,10);
-        const v={voucherNo:vNo,date:pDate,folder:'installment',type:'installment',coaCode:plan.coaCode||'30-10-000',partyName:plan.vendor,mode:`${plan.kind} #${row.no}/${plan.months}`,settlement:document.getElementById('vSettlement').value,inflow:0,outflow:row.amount,amount:row.amount,narration:`${plan.itemCoa||plan.kind} - Qist #${row.no}`};
-        state.vouchers.push(v);
-        row.paid=true; row.paidDate=pDate; row.voucherNo=vNo;
-        saveState(1); renderAllViews();
-        openVoucherPrint(vNo, pDate, 'installment', plan.vendor, v.settlement, [{date:pDate,label:v.mode,inflow:0,outflow:row.amount,note:v.narration}]);
-      } else if(!checked && row.paid){
-        row.paid=false; row.paidDate=''; row.voucherNo='';
-        saveState(0); renderAllViews();
-      }
+      const plan=state.installments[planIdx], row=plan?.schedule[rowIdx]; if(!plan||!row) return;
+      if(checked && !row.paid){ const vNo=nextVoucherNo(), pDate=new Date().toISOString().slice(0,10); const v={voucherNo:vNo,date:pDate,folder:'installment',type:'installment',coaCode:plan.coaCode||'30-10-000',partyName:plan.vendor,mode:`${plan.kind} #${row.no}/${plan.months}`,settlement:document.getElementById('vSettlement').value,inflow:0,outflow:row.amount,amount:row.amount,narration:`${plan.itemCoa||plan.kind} - Qist #${row.no}`}; state.vouchers.push(v); row.paid=true; row.paidDate=pDate; row.voucherNo=vNo; saveState(1); renderAllViews(); openVoucherPrint(vNo,pDate,'installment',plan.vendor,v.settlement,[{date:pDate,label:v.mode,inflow:0,outflow:row.amount,note:v.narration}]); }
+      else if(!checked && row.paid){ row.paid=false; row.paidDate=''; row.voucherNo=''; saveState(0); renderAllViews(); }
     }
     function receiveBcAmount(planIdx, rowIdx){
-      const plan=state.installments[planIdx], row=plan?.schedule[rowIdx];
-      if(!plan||!row) return;
-      const defAmt = row.bcRecvAmount || plan.total;
-      const amtStr = prompt(`BC / Kameeti وصول شدہ رقم (${plan.vendor} - Month #${row.no}):`, String(defAmt));
-      if(amtStr===null) return;
-      const amt = Number(amtStr);
-      if(isNaN(amt)||amt<=0) return toast('درست رقم درج کریں');
-      const rDate = prompt('وصولی کی تاریخ (YYYY-MM-DD):', new Date().toISOString().slice(0,10)) || new Date().toISOString().slice(0,10);
-      const vNo=nextVoucherNo();
-      const v={voucherNo:vNo,date:rDate,folder:'income',type:'income',coaCode:'10-01-002',partyName:plan.vendor,mode:`BC / Kameeti Received (#${row.no})`,settlement:document.getElementById('vSettlement').value,inflow:amt,outflow:0,amount:amt,narration:`BC/Kameeti وصولی - ${plan.vendor}`};
-      state.vouchers.push(v);
-      row.bcReceived=true; row.bcRecvAmount=amt; row.bcRecvDate=rDate; row.bcVoucherNo=vNo;
-      saveState(1); renderAllViews();
-      openVoucherPrint(vNo, rDate, 'income', plan.vendor, v.settlement, [{date:rDate,label:v.mode,inflow:amt,outflow:0,note:v.narration}]);
+      const plan=state.installments[planIdx], row=plan?.schedule[rowIdx]; if(!plan||!row) return;
+      const amtStr=prompt(`BC / Kameeti وصول شدہ رقم (${plan.vendor} - Month #${row.no}):`,String(row.bcRecvAmount||plan.total)); if(amtStr===null) return;
+      const amt=Number(amtStr); if(isNaN(amt)||amt<=0) return toast('درست رقم درج کریں');
+      const rDate=prompt('وصولی کی تاریخ (YYYY-MM-DD):',new Date().toISOString().slice(0,10))||new Date().toISOString().slice(0,10);
+      const vNo=nextVoucherNo(); const v={voucherNo:vNo,date:rDate,folder:'income',type:'income',coaCode:'10-01-002',partyName:plan.vendor,mode:`BC / Kameeti Received (#${row.no})`,settlement:document.getElementById('vSettlement').value,inflow:amt,outflow:0,amount:amt,narration:`BC/Kameeti وصولی - ${plan.vendor}`};
+      state.vouchers.push(v); row.bcReceived=true; row.bcRecvAmount=amt; row.bcRecvDate=rDate; row.bcVoucherNo=vNo; saveState(1); renderAllViews(); openVoucherPrint(vNo,rDate,'income',plan.vendor,v.settlement,[{date:rDate,label:v.mode,inflow:amt,outflow:0,note:v.narration}]);
     }
-    function deleteInstPlan(idx){
-      if(!confirm('یہ پلان ڈیلیٹ کریں؟')) return;
-      state.installments.splice(idx,1); saveState(0); renderAllViews();
-    }
+    function deleteInstPlan(idx){ if(!confirm('یہ پلان ڈیلیٹ کریں؟')) return; state.installments.splice(idx,1); saveState(0); renderAllViews(); }
     function normalizeInstallments(){
-      if(!Array.isArray(state.installments)){
-        state.installments = Object.values(state.installments || {});
-      }
-      state.installments.forEach(p=>{
-        const sched = Array.isArray(p.schedule) ? p.schedule : [];
-        p.months = Number(p.months ?? p.installmentsCount ?? p.tenure ?? sched.length ?? 0);
-        const calcTotal = sched.reduce((s,r)=>s + Number(r.amount ?? r.installmentAmount ?? 0), 0);
-        p.total = Number(p.total ?? p.totalAmount ?? p.amount ?? calcTotal ?? 0);
-        p.schedule = sched.map((r,idx)=>({
-          ...r,
-          no: r.no ?? r.qistNo ?? r.installmentNo ?? r.monthNo ?? (idx+1),
-          amount: Number(r.amount ?? r.installmentAmount ?? 0),
-          paid: Boolean(r.paid ?? r.isPaid),
-          paidDate: r.paidDate ?? r.paymentDate ?? '',
-          voucherNo: r.voucherNo ?? r.voucher ?? ''
-        }));
-      });
+      if(!Array.isArray(state.installments)) state.installments=Object.values(state.installments||{});
+      state.installments.forEach(p=>{ const sched=Array.isArray(p.schedule)?p.schedule:[]; p.months=Number(p.months??p.installmentsCount??p.tenure??sched.length??0); const calcTotal=sched.reduce((s,r)=>s+Number(r.amount??r.installmentAmount??0),0); p.total=Number(p.total??p.totalAmount??p.amount??calcTotal??0); p.schedule=sched.map((r,idx)=>({...r,no:r.no??r.qistNo??r.installmentNo??r.monthNo??(idx+1),amount:Number(r.amount??r.installmentAmount??0),paid:Boolean(r.paid??r.isPaid),paidDate:r.paidDate??r.paymentDate??'',voucherNo:r.voucherNo??r.voucher??''})); });
     }
-
     function renderInstallments(){
-      normalizeInstallments();
-      const wrap=document.getElementById('installmentPlansContainer');
+      normalizeInstallments(); const wrap=document.getElementById('installmentPlansContainer');
       if(!state.installments.length){ wrap.innerHTML='<p style="color:#64748b;">ابھی کوئی Installment یا BC پلان موجود نہیں۔ اوپر "+ New Plan" پر کلک کریں۔</p>'; return; }
-      wrap.innerHTML = state.installments.map((p,pi)=>{
-        const paidTotal = p.schedule.reduce((s,r)=>s+(r.paid?Number(r.paidAmount ?? r.amount ?? 0):0),0);
-        const rows = p.schedule.map((r,ri)=>`<tr>
-          <td>#${r.no}</td>
-          <td>${fmtDMY(r.dueDate)}</td>
-          <td class="num">${fmt(r.amount)}</td>
-          <td style="text-align:center;"><input type="checkbox" ${r.paid?'checked':''} onchange="toggleInstPay(${pi},${ri},this.checked)" /> ${r.paid?`<span class="badge badge-paid">${esc(r.voucherNo)}</span>`:'<span class="badge badge-unpaid">Due</span>'}</td>
-          <td>${r.paidDate?fmtDMY(r.paidDate):'—'}</td>
-          ${p.kind==='BC'?`<td>${r.bcReceived?`<span class="badge badge-paid">Recv ${fmt(r.bcRecvAmount)} (${esc(r.bcVoucherNo)})</span>`:`<button class="act-btn act-pay" onclick="receiveBcAmount(${pi},${ri})">✓ وصولی پوسٹ کریں</button>`}</td>`:''}
-        </tr>`).join('');
-        return `<div class="plan-card">
-          <div class="plan-card-head">
-            <div><strong>${esc(p.kind)} • ${esc(p.vendor)}</strong> — ${esc(p.itemCoa||p.coaCode)}<br/>
-            <span style="font-size:12px;color:#475569;">Total: ${fmt(p.total)} | Paid: ${fmt(paidTotal)} | Balance: <b>${fmt(p.total-paidTotal)}</b> | Months: ${p.months}</span></div>
-            <button class="act-btn act-del no-print" onclick="deleteInstPlan(${pi})">Delete Plan</button>
-          </div>
-          <table><thead><tr><th>Qist</th><th>Due Date</th><th class="num">Amount</th><th style="text-align:center;">Paid (Tick = Voucher)</th><th>Paid Date</th>${p.kind==='BC'?'<th>BC / Kameeti وصولی (Income)</th>':''}</tr></thead><tbody>${rows}</tbody></table>
-        </div>`;
-      }).join('');
+      wrap.innerHTML=state.installments.map((p,pi)=>{ const paidTotal=p.schedule.reduce((s,r)=>s+(r.paid?Number(r.paidAmount??r.amount??0):0),0); const rows=p.schedule.map((r,ri)=>`<tr><td>#${r.no}</td><td>${fmtDMY(r.dueDate)}</td><td class="num">${fmt(r.amount)}</td><td style="text-align:center;"><input type="checkbox" ${r.paid?'checked':''} onchange="toggleInstPay(${pi},${ri},this.checked)" /> ${r.paid?`<span class="badge badge-paid">${esc(r.voucherNo)}</span>`:'<span class="badge badge-unpaid">Due</span>'}</td><td>${r.paidDate?fmtDMY(r.paidDate):'—'}</td>${p.kind==='BC'?`<td>${r.bcReceived?`<span class="badge badge-paid">Recv ${fmt(r.bcRecvAmount)} (${esc(r.bcVoucherNo)})</span>`:`<button class="act-btn act-pay" onclick="receiveBcAmount(${pi},${ri})">✓ وصولی پوسٹ کریں</button>`}</td>`:''}</tr>`).join(''); return `<div class="plan-card"><div class="plan-card-head"><div><strong>${esc(p.kind)} • ${esc(p.vendor)}</strong> — ${esc(p.itemCoa||p.coaCode)}<br/><span style="font-size:12px;color:#475569;">Total: ${fmt(p.total)} | Paid: ${fmt(paidTotal)} | Balance: <b>${fmt(p.total-paidTotal)}</b> | Months: ${p.months}</span></div><button class="act-btn act-del no-print" onclick="deleteInstPlan(${pi})">Delete Plan</button></div><table><thead><tr><th>Qist</th><th>Due Date</th><th class="num">Amount</th><th style="text-align:center;">Paid (Tick = Voucher)</th><th>Paid Date</th>${p.kind==='BC'?'<th>BC / Kameeti وصولی (Income)</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`; }).join('');
     }
 
-    // === CONSTRUCTION ===
-    function setConstSubMode(m){
-      document.getElementById('constPurchaseArea').style.display = m==='purchase'?'block':'none';
-      document.getElementById('constPayArea').style.display = m==='pay'?'block':'none';
-      if(m==='pay') onConstVendorChange();
-    }
-    function calcConstTotal(){
-      const q=Number(document.getElementById('cQty').value||0);
-      const r=Number(document.getElementById('cRate').value||0);
-      const tot=q*r;
-      const paid=Number(document.getElementById('cPaidNow').value||0);
-      document.getElementById('cTotal').value = tot.toFixed(2);
-      document.getElementById('cBalance').value = Math.max(0, tot-paid).toFixed(2);
-    }
-    function onConstVendorChange(){
-      const sel=document.getElementById('cPendingBillSelect');
-      if(!sel) return;
-      const vendor=document.getElementById('vParty').value.trim();
-      const bills=Object.values(state.constBills||{}).filter(b=>(!vendor || b.vendor===vendor) && Number(b.total - b.paid)>0.01);
-      sel.innerHTML = '<option value="">-- Payable بل منتخب کریں --</option>' + bills.map(b=>`<option value="${esc(b.billNo)}">${esc(b.billNo)} | ${esc(b.vendor)} | ${esc(b.desc)} | Balance: ${fmt(b.total-b.paid)}</option>`).join('');
-      onSelectPendingBill();
-    }
-    function onSelectPendingBill(){
-      const bNo=document.getElementById('cPendingBillSelect')?.value;
-      const info=document.getElementById('cPayBillInfo');
-      if(!info) return;
-      const b=state.constBills[bNo];
-      if(!b){ info.textContent='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔'; return; }
-      const bal=b.total-b.paid;
-      info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`;
-      document.getElementById('cPayAmt').value = bal.toFixed(2);
-    }
+    function setConstSubMode(m){ document.getElementById('constPurchaseArea').style.display=m==='purchase'?'block':'none'; document.getElementById('constPayArea').style.display=m==='pay'?'block':'none'; if(m==='pay') onConstVendorChange(); }
+    function calcConstTotal(){ const q=Number(document.getElementById('cQty').value||0), r=Number(document.getElementById('cRate').value||0), tot=q*r, paid=Number(document.getElementById('cPaidNow').value||0); document.getElementById('cTotal').value=tot.toFixed(2); document.getElementById('cBalance').value=Math.max(0,tot-paid).toFixed(2); }
+    function onConstVendorChange(){ const sel=document.getElementById('cPendingBillSelect'); if(!sel) return; const vendor=document.getElementById('vParty').value.trim(); const bills=Object.values(state.constBills||{}).filter(b=>(!vendor||b.vendor===vendor)&&Number(b.total-b.paid)>0.01); sel.innerHTML='<option value="">-- Payable بل منتخب کریں --</option>'+bills.map(b=>`<option value="${esc(b.billNo)}">${esc(b.billNo)} | ${esc(b.vendor)} | ${esc(b.desc)} | Balance: ${fmt(b.total-b.paid)}</option>`).join(''); onSelectPendingBill(); }
+    function onSelectPendingBill(){ const bNo=document.getElementById('cPendingBillSelect')?.value, info=document.getElementById('cPayBillInfo'); if(!info) return; const b=state.constBills[bNo]; if(!b){ info.textContent='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔'; return; } const bal=b.total-b.paid; info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`; document.getElementById('cPayAmt').value=bal.toFixed(2); }
     function saveConstPurchase(){
-      const date=document.getElementById('vDate').value;
-      const vendor=document.getElementById('vParty').value.trim();
-      const settlement=document.getElementById('vSettlement').value;
-      const desc=document.getElementById('cDesc').value.trim();
-      const uom=document.getElementById('cUom').value;
-      const qty=Number(document.getElementById('cQty').value||0);
-      const rate=Number(document.getElementById('cRate').value||0);
-      const total=qty*rate;
-      const paidNow=Math.min(total, Number(document.getElementById('cPaidNow').value||0));
-      if(!vendor || !desc || total<=0) return toast('وینڈر، تفصیل، مقدار اور ریٹ درج کریں');
-      const billNo='CB-'+String(Object.keys(state.constBills||{}).length+1).padStart(3,'0');
-      state.constBills[billNo]={billNo,date,vendor,desc,uom,qty,rate,total,paid:paidNow};
-      const vNo=nextVoucherNo();
-      const coaCode=extractCode(document.getElementById('vCoa').value)||'40-01-001';
-      if(paidNow>0){
-        const v={voucherNo:vNo,sourceRef:billNo,date,folder:'construction',type:'construction',coaCode,partyName:vendor,mode:`${desc} (${qty} ${uom} @ ${rate})`,settlement,inflow:0,outflow:paidNow,amount:paidNow,narration:`Bill ${billNo} Total ${fmt(total)} | Paid ${fmt(paidNow)} | Bal ${fmt(total-paidNow)}`};
-        state.vouchers.push(v);
-      }
-      saveState(1); renderAllViews();
-      openVoucherPrint(vNo, date, 'construction', vendor, settlement, [{date,label:`${billNo}: ${desc} (${qty} ${uom} × ${rate})`,inflow:0,outflow:paidNow,note:`Bill Total: ${fmt(total)} | Remaining Payable: ${fmt(total-paidNow)}`}]);
+      const date=document.getElementById('vDate').value, vendor=document.getElementById('vParty').value.trim(), settlement=document.getElementById('vSettlement').value, desc=document.getElementById('cDesc').value.trim(), uom=document.getElementById('cUom').value, qty=Number(document.getElementById('cQty').value||0), rate=Number(document.getElementById('cRate').value||0), total=qty*rate, paidNow=Math.min(total,Number(document.getElementById('cPaidNow').value||0));
+      if(!vendor||!desc||total<=0) return toast('وینڈر، تفصیل، مقدار اور ریٹ درج کریں');
+      const billNo='CB-'+String(Object.keys(state.constBills||{}).length+1).padStart(3,'0'); state.constBills[billNo]={billNo,date,vendor,desc,uom,qty,rate,total,paid:paidNow};
+      const vNo=nextVoucherNo(), coaCode=extractCode(document.getElementById('vCoa').value)||'40-01-001';
+      if(paidNow>0) state.vouchers.push({voucherNo:vNo,sourceRef:billNo,date,folder:'construction',type:'construction',coaCode,partyName:vendor,mode:`${desc} (${qty} ${uom} @ ${rate})`,settlement,inflow:0,outflow:paidNow,amount:paidNow,narration:`Bill ${billNo} Total ${fmt(total)} | Paid ${fmt(paidNow)} | Bal ${fmt(total-paidNow)}`});
+      saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,'construction',vendor,settlement,[{date,label:`${billNo}: ${desc} (${qty} ${uom} × ${rate})`,inflow:0,outflow:paidNow,note:`Bill Total: ${fmt(total)} | Remaining Payable: ${fmt(total-paidNow)}`}]);
     }
     function saveConstBalancePayment(){
-      const bNo=document.getElementById('cPendingBillSelect').value;
-      const b=state.constBills[bNo];
-      if(!b) return toast('کوئی Payable بل منتخب کریں');
-      const amt=Number(document.getElementById('cPayAmt').value||0);
-      const bal=b.total-b.paid;
-      if(amt<=0 || amt>bal+0.01) return toast('درست ادائیگی رقم درج کریں');
-      const date=document.getElementById('vDate').value;
-      const settlement=document.getElementById('vSettlement').value;
-      const note=document.getElementById('cPayNote').value.trim();
-      b.paid = Number((b.paid+amt).toFixed(2));
-      const vNo=nextVoucherNo();
-      const v={voucherNo:vNo,sourceRef:bNo,date,folder:'construction',type:'construction',coaCode:'40-01-001',partyName:b.vendor,mode:`Balance Pay (${bNo})`,settlement,inflow:0,outflow:amt,amount:amt,narration:note||`Balance payment against ${bNo}`};
-      state.vouchers.push(v);
-      saveState(1); renderAllViews();
-      openVoucherPrint(vNo, date, 'construction', b.vendor, settlement, [{date,label:`Balance Pay for ${bNo}`,inflow:0,outflow:amt,note:`Remaining: ${fmt(b.total-b.paid)}`}]);
+      const bNo=document.getElementById('cPendingBillSelect').value, b=state.constBills[bNo]; if(!b) return toast('کوئی Payable بل منتخب کریں');
+      const amt=Number(document.getElementById('cPayAmt').value||0), bal=b.total-b.paid; if(amt<=0||amt>bal+0.01) return toast('درست ادائیگی رقم درج کریں');
+      const date=document.getElementById('vDate').value, settlement=document.getElementById('vSettlement').value, note=document.getElementById('cPayNote').value.trim();
+      b.paid=Number((b.paid+amt).toFixed(2)); const vNo=nextVoucherNo();
+      state.vouchers.push({voucherNo:vNo,sourceRef:bNo,date,folder:'construction',type:'construction',coaCode:'40-01-001',partyName:b.vendor,mode:`Balance Pay (${bNo})`,settlement,inflow:0,outflow:amt,amount:amt,narration:note||`Balance payment against ${bNo}`});
+      saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,'construction',b.vendor,settlement,[{date,label:`Balance Pay for ${bNo}`,inflow:0,outflow:amt,note:`Remaining: ${fmt(b.total-b.paid)}`}]);
     }
-    function payBillFromTab(billNo){
-      const b=state.constBills[billNo];
-      if(!b) return;
-      switchTab('voucher');
-      document.getElementById('vType').value='construction'; onModeChange();
-      document.getElementById('vParty').value=b.vendor;
-      setConstSubMode('pay');
-      document.getElementById('cPendingBillSelect').value=billNo;
-      onSelectPendingBill();
-    }
-    function deleteConstBill(billNo){
-      if(!confirm(`Delete Construction Bill ${billNo}?`)) return;
-      delete state.constBills[billNo]; saveState(0); renderAllViews();
-    }
+    function payBillFromTab(billNo){ const b=state.constBills[billNo]; if(!b) return; switchTab('voucher'); document.getElementById('vType').value='construction'; onModeChange(); document.getElementById('vParty').value=b.vendor; setConstSubMode('pay'); document.getElementById('cPendingBillSelect').value=billNo; onSelectPendingBill(); }
+    function deleteConstBill(billNo){ if(!confirm(`Delete Construction Bill ${billNo}?`)) return; delete state.constBills[billNo]; saveState(0); renderAllViews(); }
     function renderConstruction(){
-      const bills=Object.values(state.constBills||{});
-      let tTotal=0, tPaid=0;
-      const rows=bills.map(b=>{
-        const bal=Math.max(0, b.total-b.paid);
-        tTotal+=Number(b.total||0); tPaid+=Number(b.paid||0);
-        const st = bal<=0.01 ? '<span class="badge badge-paid">Paid</span>' : b.paid>0 ? '<span class="badge badge-part">Partial</span>' : '<span class="badge badge-unpaid">Payable</span>';
-        return `<tr><td>${esc(b.billNo)}</td><td>${fmtDMY(b.date)}</td><td>${esc(b.vendor)}</td><td>${esc(b.desc)}</td><td>${b.qty} ${esc(b.uom)} × ${fmt(b.rate)}</td><td class="num">${fmt(b.total)}</td><td class="num">${fmt(b.paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td>${st}</td><td class="no-print">${bal>0.01?`<button class="act-btn act-pay" onclick="payBillFromTab('${esc(b.billNo)}')">Pay Bal</button>`:''}<button class="act-btn act-del" onclick="deleteConstBill('${esc(b.billNo)}')">Del</button></td></tr>`;
-      }).join('');
+      const bills=Object.values(state.constBills||{}); let tTotal=0, tPaid=0;
+      const rows=bills.map(b=>{ const bal=Math.max(0,b.total-b.paid); tTotal+=Number(b.total||0); tPaid+=Number(b.paid||0); const st=bal<=0.01?'<span class="badge badge-paid">Paid</span>':b.paid>0?'<span class="badge badge-part">Partial</span>':'<span class="badge badge-unpaid">Payable</span>'; return `<tr><td>${esc(b.billNo)}</td><td>${fmtDMY(b.date)}</td><td>${esc(b.vendor)}</td><td>${esc(b.desc)}</td><td>${b.qty} ${esc(b.uom)} × ${fmt(b.rate)}</td><td class="num">${fmt(b.total)}</td><td class="num">${fmt(b.paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td>${st}</td><td class="no-print">${bal>0.01?`<button class="act-btn act-pay" onclick="payBillFromTab('${esc(b.billNo)}')">Pay Bal</button>`:''}<button class="act-btn act-del" onclick="deleteConstBill('${esc(b.billNo)}')">Del</button></td></tr>`; }).join('');
       document.getElementById('constBody').innerHTML=(rows||'<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی کنسٹرکشن بل نہیں</td></tr>')+`<tr class="grand-total"><td colspan="5">TOTAL (${bills.length} Bills)</td><td class="num">${fmt(tTotal)}</td><td class="num">${fmt(tPaid)}</td><td class="num">${fmt(tTotal-tPaid)}</td><td colspan="2"></td></tr>`;
     }
 
-    // === STANDARD VOUCHER ===
     function addVoucher(){
-      const type=document.getElementById('vType').value;
-      const date=document.getElementById('vDate').value;
-      const settlement=document.getElementById('vSettlement').value;
-      const party=document.getElementById('vParty').value.trim();
-      const ref=document.getElementById('vRef').value.trim();
-      const amt=Number(document.getElementById('vAmount').value||0);
-      const note=document.getElementById('vNote').value.trim();
+      const type=document.getElementById('vType').value, date=document.getElementById('vDate').value, settlement=document.getElementById('vSettlement').value, party=document.getElementById('vParty').value.trim(), ref=document.getElementById('vRef').value.trim(), amt=Number(document.getElementById('vAmount').value||0), note=document.getElementById('vNote').value.trim();
       if(amt<=0) return toast('رقم درج کریں');
-      const coaCode = extractCode(document.getElementById('vCoa').value) || (type==='income'?'10-01-001':'20-01-001');
-      const vNo=nextVoucherNo();
+      const coaCode=extractCode(document.getElementById('vCoa').value)||(type==='income'?'10-01-001':'20-01-001'), vNo=nextVoucherNo();
       const v={voucherNo:vNo,sourceRef:ref,date,folder:type,type,coaCode,partyName:party,eventName:'',mode:settlement,settlement,inflow:type==='income'?amt:0,outflow:type==='income'?0:amt,amount:amt,narration:note};
-      state.vouchers.push(v);
-      document.getElementById('vAmount').value=''; document.getElementById('vNote').value='';
-      saveState(1); renderAllViews();
-      openVoucherPrint(vNo, date, type, party, settlement, [{date,label:coaCode+' • '+type,inflow:v.inflow,outflow:v.outflow,note}]);
+      state.vouchers.push(v); document.getElementById('vAmount').value=''; document.getElementById('vNote').value='';
+      saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,type,party,settlement,[{date,label:coaCode+' • '+type,inflow:v.inflow,outflow:v.outflow,note}]);
     }
 
-    // === EDIT / DELETE MODAL ===
-    function editVoucher(idx){
-      const v=state.vouchers[idx]; if(!v) return;
-      document.getElementById('evIdx').value=idx;
-      document.getElementById('evTitle').textContent=v.voucherNo||'';
-      document.getElementById('evDate').value=v.date||'';
-      document.getElementById('evCoa').value=v.coaCode||'';
-      document.getElementById('evParty').value=v.partyName||'';
-      document.getElementById('evAmt').value=Number(v.inflow||v.outflow||v.amount||0);
-      document.getElementById('evSide').value=Number(v.inflow||0)>0?'inflow':'outflow';
-      document.getElementById('evNote').value=v.narration||'';
-      document.getElementById('editVoucherModal').classList.add('show');
-    }
+    function editVoucher(idx){ const v=state.vouchers[idx]; if(!v) return; document.getElementById('evIdx').value=idx; document.getElementById('evTitle').textContent=v.voucherNo||''; document.getElementById('evDate').value=v.date||''; document.getElementById('evCoa').value=v.coaCode||''; document.getElementById('evParty').value=v.partyName||''; document.getElementById('evAmt').value=Number(v.inflow||v.outflow||v.amount||0); document.getElementById('evSide').value=Number(v.inflow||0)>0?'inflow':'outflow'; document.getElementById('evNote').value=v.narration||''; document.getElementById('editVoucherModal').classList.add('show'); }
     function closeEditVoucherModal(){ document.getElementById('editVoucherModal').classList.remove('show'); }
     function saveEditVoucherModal(){
-      const idx=Number(document.getElementById('evIdx').value);
-      const v=state.vouchers[idx]; if(!v) return;
-      const oldVNo=v.voucherNo, oldDate=v.date, oldParty=v.partyName;
-      const amt=Number(document.getElementById('evAmt').value||0);
-      const side=document.getElementById('evSide').value;
-      v.date=document.getElementById('evDate').value||v.date;
-      v.coaCode=extractCode(document.getElementById('evCoa').value)||v.coaCode;
-      v.partyName=document.getElementById('evParty').value.trim();
-      v.inflow=side==='inflow'?amt:0;
-      v.outflow=side==='outflow'?amt:0;
-      v.amount=amt;
-      v.narration=document.getElementById('evNote').value.trim();
-      ['loans','neudra'].forEach(k=>{
-        (state[k]||[]).forEach(x=>{
-          if(x.voucherNo===oldVNo && x.date===oldDate && x.partyName===oldParty){
-            x.date=v.date; x.coaCode=v.coaCode; x.partyName=v.partyName; x.inflow=v.inflow; x.outflow=v.outflow; x.amount=v.amount; x.narration=v.narration;
-          }
-        });
-      });
+      const idx=Number(document.getElementById('evIdx').value), v=state.vouchers[idx]; if(!v) return;
+      const oldVNo=v.voucherNo, oldDate=v.date, oldParty=v.partyName, amt=Number(document.getElementById('evAmt').value||0), side=document.getElementById('evSide').value;
+      v.date=document.getElementById('evDate').value||v.date; v.coaCode=extractCode(document.getElementById('evCoa').value)||v.coaCode; v.partyName=document.getElementById('evParty').value.trim(); v.inflow=side==='inflow'?amt:0; v.outflow=side==='outflow'?amt:0; v.amount=amt; v.narration=document.getElementById('evNote').value.trim();
+      ['loans','neudra'].forEach(k=>{(state[k]||[]).forEach(x=>{if(x.voucherNo===oldVNo&&x.date===oldDate&&x.partyName===oldParty){x.date=v.date;x.coaCode=v.coaCode;x.partyName=v.partyName;x.inflow=v.inflow;x.outflow=v.outflow;x.amount=v.amount;x.narration=v.narration;}});});
       saveState(0); renderAllViews(); closeEditVoucherModal(); toast(`واؤچر ${v.voucherNo} اپ ڈیٹ ہو گیا`);
     }
-    function deleteVoucher(idx){
-      const v=state.vouchers[idx]; if(!v) return;
-      if(!confirm(`واؤچر ${v.voucherNo} (${v.partyName||''} - ${fmt(v.inflow||v.outflow)}) ڈیلیٹ کریں؟`)) return;
-      state.vouchers.splice(idx,1);
-      ['loans','neudra'].forEach(k=>{
-        state[k]=(state[k]||[]).filter(x=>!(x.voucherNo===v.voucherNo && x.date===v.date && x.partyName===v.partyName && Number(x.inflow||0)===Number(v.inflow||0) && Number(x.outflow||0)===Number(v.outflow||0)));
-      });
-      saveState(0); renderAllViews(); toast(`واؤچر ${v.voucherNo} ڈیلیٹ ہو گیا`);
-    }
-    function printVoucherRow(idx){
-      const v=state.vouchers[idx]; if(!v) return;
-      openVoucherPrint(v.voucherNo, v.date, v.folder||v.type, v.partyName, v.settlement||v.mode, [{date:v.date,label:v.mode||v.folder,inflow:v.inflow,outflow:v.outflow,note:v.narration}]);
-    }
-    function findVoucherIdx(x){
-      return (state.vouchers||[]).findIndex(v=>v.voucherNo===x.voucherNo && v.date===x.date && v.partyName===x.partyName && Number(v.inflow||0)===Number(x.inflow||0) && Number(v.outflow||0)===Number(x.outflow||0));
-    }
+    function deleteVoucher(idx){ const v=state.vouchers[idx]; if(!v) return; if(!confirm(`واؤچر ${v.voucherNo} ڈیلیٹ کریں؟`)) return; state.vouchers.splice(idx,1); ['loans','neudra'].forEach(k=>{state[k]=(state[k]||[]).filter(x=>!(x.voucherNo===v.voucherNo&&x.date===v.date&&x.partyName===v.partyName&&Number(x.inflow||0)===Number(v.inflow||0)&&Number(x.outflow||0)===Number(v.outflow||0)));}); saveState(0); renderAllViews(); toast(`واؤچر ${v.voucherNo} ڈیلیٹ ہو گیا`); }
+    function printVoucherRow(idx){ const v=state.vouchers[idx]; if(!v) return; openVoucherPrint(v.voucherNo,v.date,v.folder||v.type,v.partyName,v.settlement||v.mode,[{date:v.date,label:v.mode||v.folder,inflow:v.inflow,outflow:v.outflow,note:v.narration}]); }
+    function findVoucherIdx(x){ return (state.vouchers||[]).findIndex(v=>v.voucherNo===x.voucherNo&&v.date===x.date&&v.partyName===x.partyName&&Number(v.inflow||0)===Number(x.inflow||0)&&Number(v.outflow||0)===Number(x.outflow||0)); }
 
-    // === RENDERERS ===
-    function renderTrialBalance(){
-      const el = document.getElementById('dashboardRecentBody');
-      if(!el) return;
-      const recent = (state.vouchers||[]).slice(-10).reverse();
-      el.innerHTML = recent.map(v=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||v.type||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td class="num">${v.inflow?fmt(v.inflow):'—'}</td><td class="num">${v.outflow?fmt(v.outflow):'—'}</td><td>${esc(v.narration||'')}</td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">ابھی کوئی واؤچر نہیں</td></tr>';
-    }
-
+    function renderTrialBalance(){ const el=document.getElementById('dashboardRecentBody'); if(!el) return; const recent=(state.vouchers||[]).slice(-10).reverse(); el.innerHTML=recent.map(v=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||v.type||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td class="num">${v.inflow?fmt(v.inflow):'—'}</td><td class="num">${v.outflow?fmt(v.outflow):'—'}</td><td>${esc(v.narration||'')}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:#64748b;">ابھی کوئی واؤچر نہیں</td></tr>'; }
     function renderReports(){
-      const vList=state.vouchers||[];
-      const fill=(id,vals,def)=>{ const el=document.getElementById(id); if(!el)return; const cur=el.value; el.innerHTML=`<option value="">${def}</option>`+[...new Set(vals.filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(''); el.value=cur; };
-      fill('repVendor', vList.map(v=>v.partyName), 'All Vendors');
-      fill('repEvent', vList.map(v=>v.eventName), 'All Events');
-      const vf=document.getElementById('repVendor')?.value||'', ef=document.getElementById('repEvent')?.value||'';
-      const q=(document.getElementById('repSearch')?.value||'').trim().toLowerCase();
-      const from=document.getElementById('repFrom')?.value||'', to=document.getElementById('repTo')?.value||'';
-      const rows=vList.filter(v=>{
-        const f=String(v.folder||v.type||'').toLowerCase();
-        if(currentReportHead!=='all' && !f.includes(currentReportHead)) return false;
-        if(vf && v.partyName!==vf) return false;
-        if(ef && v.eventName!==ef) return false;
-        if(from && (v.date||'')<from) return false;
-        if(to && (v.date||'')>to) return false;
-        if(q && !`${v.voucherNo||''} ${v.partyName||''} ${v.mode||''} ${v.narration||''}`.toLowerCase().includes(q)) return false;
-        return true;
-      }).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-
-      let run=0, tDr=0, tCr=0;
-      const bodyHtml = rows.map(v=>{
-        const dr=Number(v.outflow||0), cr=Number(v.inflow||0);
-        tDr+=dr; tCr+=cr; run+=(cr-dr);
-        return `<tr>
-          <td>${fmtDMY(v.date)}</td>
-          <td>${esc(v.voucherNo||'')}${v.sourceRef?` / ${esc(v.sourceRef)}`:''}</td>
-          <td>${esc(v.partyName||'—')}</td>
-          <td>${esc(v.mode||v.folder||'')} ${v.narration?'— '+esc(v.narration):''}</td>
-          <td class="num">${dr?fmt(dr):'—'}</td>
-          <td class="num">${cr?fmt(cr):'—'}</td>
-          <td class="num"><b>${fmt(Math.abs(run))} ${run>=0?'Cr.':'Dr.'}</b></td>
-        </tr>`;
-      }).join('');
-
-      if(currentReportHead === 'trial'){
-        const map = new Map();
-        (state.coa||[]).forEach(a=>map.set(a.code, {code:a.code, name:a.name, category:a.category||'', side:a.normalSide||'Debit', dr:0, cr:0}));
-        (state.vouchers||[]).forEach(v=>{
-          const code = v.coaCode || '99-99-999';
-          if(!map.has(code)) map.set(code, {code, name:'Unmapped Account', category:'Suspense', side:'Debit', dr:0, cr:0});
-          const r = map.get(code);
-          r.dr += Number(v.outflow||0);
-          r.cr += Number(v.inflow||0);
-        });
-        let tDr=0, tCr=0;
-        const tbRows=[...map.values()].filter(r=>{
-          if(q && !`${r.code} ${r.name} ${r.category}`.toLowerCase().includes(q)) return false;
-          return true;
-        }).map(r=>{
-          tDr+=r.dr; tCr+=r.cr;
-          const net = r.cr - r.dr;
-          return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;
-        }).join('');
-        document.getElementById('officialReportPreviewArea').innerHTML = `
-          <div class="official-sheet">
-            ${buildOfficialHeader('TRIAL BALANCE (COA)', vf||null)}
-            <table class="official-table">
-              <thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Net Balance</th></tr></thead>
-              <tbody>
-                ${tbRows || '<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی اکاؤنٹ نہیں ملا</td></tr>'}
-                <tr class="total-row"><td colspan="4">GRAND TOTAL</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td><td class="num">${fmt(Math.abs(tCr-tDr))} ${(tCr-tDr)>=0?'Cr.':'Dr.'}</td></tr>
-              </tbody>
-            </table>
-            <div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div>
-          </div>`;
+      const vList=state.vouchers||[]; const fill=(id,vals,def)=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML=`<option value="">${def}</option>`+[...new Set(vals.filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');el.value=cur;};
+      fill('repVendor',vList.map(v=>v.partyName),'All Vendors'); fill('repEvent',vList.map(v=>v.eventName),'All Events');
+      const vf=document.getElementById('repVendor')?.value||'', ef=document.getElementById('repEvent')?.value||'', q=(document.getElementById('repSearch')?.value||'').trim().toLowerCase(), from=document.getElementById('repFrom')?.value||'', to=document.getElementById('repTo')?.value||'';
+      const rows=vList.filter(v=>{const f=String(v.folder||v.type||'').toLowerCase();if(currentReportHead!=='all'&&!f.includes(currentReportHead))return false;if(vf&&v.partyName!==vf)return false;if(ef&&v.eventName!==ef)return false;if(from&&(v.date||'')<from)return false;if(to&&(v.date||'')>to)return false;if(q&&!`${v.voucherNo||''} ${v.partyName||''} ${v.mode||''} ${v.narration||''}`.toLowerCase().includes(q))return false;return true;}).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+      let run=0,tDr=0,tCr=0;
+      const bodyHtml=rows.map(v=>{const dr=Number(v.outflow||0),cr=Number(v.inflow||0);tDr+=dr;tCr+=cr;run+=(cr-dr);return `<tr><td>${fmtDMY(v.date)}</td><td>${esc(v.voucherNo||'')}${v.sourceRef?` / ${esc(v.sourceRef)}`:''}</td><td>${esc(v.partyName||'—')}</td><td>${esc(v.mode||v.folder||'')} ${v.narration?'— '+esc(v.narration):''}</td><td class="num">${dr?fmt(dr):'—'}</td><td class="num">${cr?fmt(cr):'—'}</td><td class="num"><b>${fmt(Math.abs(run))} ${run>=0?'Cr.':'Dr.'}</b></td></tr>`;}).join('');
+      if(currentReportHead==='trial'){
+        const map=new Map(); (state.coa||[]).forEach(a=>map.set(a.code,{code:a.code,name:a.name,category:a.category||'',side:a.normalSide||'Debit',dr:0,cr:0}));
+        (state.vouchers||[]).forEach(v=>{const code=v.coaCode||'99-99-999';if(!map.has(code))map.set(code,{code,name:'Unmapped Account',category:'Suspense',side:'Debit',dr:0,cr:0});const r=map.get(code);r.dr+=Number(v.outflow||0);r.cr+=Number(v.inflow||0);});
+        let tbDr=0,tbCr=0;
+        const tbRows=[...map.values()].filter(r=>!q||`${r.code} ${r.name} ${r.category}`.toLowerCase().includes(q)).map(r=>{tbDr+=r.dr;tbCr+=r.cr;const net=r.cr-r.dr;return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;}).join('');
+        document.getElementById('officialReportPreviewArea').innerHTML=`<div class="official-sheet">${buildOfficialHeader('TRIAL BALANCE (COA)',vf||null)}<table class="official-table"><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Net Balance</th></tr></thead><tbody>${tbRows||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی اکاؤنٹ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">GRAND TOTAL</td><td class="num">${fmt(tbDr)}</td><td class="num">${fmt(tbCr)}</td><td class="num">${fmt(Math.abs(tbCr-tbDr))} ${(tbCr-tbDr)>=0?'Cr.':'Dr.'}</td></tr></tbody></table><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
         return;
       }
-      const titleTag = vf ? 'VENDOR ACCOUNT STATEMENT' : (currentReportHead.toUpperCase() + ' REPORT');
-      const net = tCr - tDr;
-      document.getElementById('officialReportPreviewArea').innerHTML = `
-        <div class="official-sheet">
-          ${buildOfficialHeader(titleTag, vf||null)}
-          <table class="official-table">
-            <thead><tr><th>Date</th><th>Voucher / Ref</th><th>Vendor / Party</th><th>Particulars / Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Running Balance</th></tr></thead>
-            <tbody>
-              ${bodyHtml || '<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں ملا</td></tr>'}
-              <tr class="total-row">
-                <td colspan="4">TOTAL (${rows.length} Entries) • Closing Balance: ${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</td>
-                <td class="num">${fmt(tDr)}</td>
-                <td class="num">${fmt(tCr)}</td>
-                <td class="num">${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="official-sigs">
-            <div><div class="official-sig-line">Prepared By</div></div>
-            <div><div class="official-sig-line">Verified By</div></div>
-            <div><div class="official-sig-line">Authorized Signature</div></div>
-          </div>
-        </div>`;
+      const titleTag=vf?'VENDOR ACCOUNT STATEMENT':(currentReportHead.toUpperCase()+' REPORT'), net=tCr-tDr;
+      document.getElementById('officialReportPreviewArea').innerHTML=`<div class="official-sheet">${buildOfficialHeader(titleTag,vf||null)}<table class="official-table"><thead><tr><th>Date</th><th>Voucher / Ref</th><th>Vendor / Party</th><th>Particulars / Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Running Balance</th></tr></thead><tbody>${bodyHtml||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">TOTAL (${rows.length} Entries) • Closing Balance: ${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td><td class="num">${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</td></tr></tbody></table><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
     }
-
     function renderVouchersLog(){
-      const vList=state.vouchers||[];
-      const fEl=document.getElementById('vlogFolder'), pEl=document.getElementById('vlogParty'), qEl=document.getElementById('vlogSearch');
-      const curP=pEl?.value||'';
-      if(pEl){ pEl.innerHTML='<option value="">All Parties</option>'+[...new Set(vList.map(v=>v.partyName).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(''); pEl.value=curP; }
+      const vList=state.vouchers||[], fEl=document.getElementById('vlogFolder'), pEl=document.getElementById('vlogParty'), qEl=document.getElementById('vlogSearch'), curP=pEl?.value||'';
+      if(pEl){pEl.innerHTML='<option value="">All Parties</option>'+[...new Set(vList.map(v=>v.partyName).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');pEl.value=curP;}
       const fVal=(fEl?.value||'').toLowerCase(), pVal=pEl?.value||'', qVal=(qEl?.value||'').trim().toLowerCase();
-      const rows=vList.map((v,idx)=>({v,idx})).filter(({v})=>{
-        if(fVal && String(v.folder||v.type||'').toLowerCase()!==fVal) return false;
-        if(pVal && v.partyName!==pVal) return false;
-        if(qVal && !`${v.voucherNo||''} ${v.coaCode||''} ${v.partyName||''} ${v.narration||''}`.toLowerCase().includes(qVal)) return false;
-        return true;
-      });
-      document.getElementById('vouchersBody').innerHTML=rows.map(({v,idx})=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.settlement||v.mode||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editVoucher(${idx})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${idx})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${idx})">Print</button></td></tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی واؤچر نہیں</td></tr>';
+      const rows=vList.map((v,idx)=>({v,idx})).filter(({v})=>(!fVal||String(v.folder||v.type||'').toLowerCase()===fVal)&&(!pVal||v.partyName===pVal)&&(!qVal||`${v.voucherNo||''} ${v.coaCode||''} ${v.partyName||''} ${v.narration||''}`.toLowerCase().includes(qVal)));
+      document.getElementById('vouchersBody').innerHTML=rows.map(({v,idx})=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.settlement||v.mode||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editVoucher(${idx})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${idx})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${idx})">Print</button></td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی واؤچر نہیں</td></tr>';
     }
-
     function renderLoans(){
-      const lList=state.loans||[];
-      const vEl=document.getElementById('loanFilterVendor'), tEl=document.getElementById('loanFilterType');
-      const curV=vEl?.value||'';
-      if(vEl){ vEl.innerHTML='<option value="">All Vendors</option>'+[...new Set(lList.map(v=>v.partyName).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(''); vEl.value=curV; }
-      const vVal=vEl?.value||'', tVal=(tEl?.value||'').toLowerCase(), qVal=(document.getElementById('loanFilterSearch')?.value||'').trim().toLowerCase();
-      const from=document.getElementById('loanFrom')?.value||'', to=document.getElementById('loanTo')?.value||'';
-      const rows=lList.filter(v=>{
-        if(vVal && v.partyName!==vVal) return false;
-        if(tVal && !String(v.mode||'').toLowerCase().includes(tVal)) return false;
-        if(from && (v.date||'')<from) return false;
-        if(to && (v.date||'')>to) return false;
-        if(qVal && !`${v.voucherNo||''} ${v.partyName||''} ${v.mode||''} ${v.narration||''}`.toLowerCase().includes(qVal)) return false;
-        return true;
-      });
-      let tIn=0, tOut=0;
-      const html=rows.map(v=>{
-        tIn+=Number(v.inflow||0); tOut+=Number(v.outflow||0);
-        const vi=findVoucherIdx(v);
-        return `<tr><td>${fmtDMY(v.date)}</td><td>${esc(v.voucherNo||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.mode||'')}</td><td>${esc(v.settlement||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print">${vi>=0?`<button class="act-btn act-edit" onclick="editVoucher(${vi})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${vi})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${vi})">Print</button>`:''}</td></tr>`;
-      }).join('');
+      const lList=state.loans||[], vEl=document.getElementById('loanFilterVendor'), tEl=document.getElementById('loanFilterType'), curV=vEl?.value||'';
+      if(vEl){vEl.innerHTML='<option value="">All Vendors</option>'+[...new Set(lList.map(v=>v.partyName).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');vEl.value=curV;}
+      const vVal=vEl?.value||'', tVal=(tEl?.value||'').toLowerCase(), qVal=(document.getElementById('loanFilterSearch')?.value||'').trim().toLowerCase(), from=document.getElementById('loanFrom')?.value||'', to=document.getElementById('loanTo')?.value||'';
+      const rows=lList.filter(v=>(!vVal||v.partyName===vVal)&&(!tVal||String(v.mode||'').toLowerCase().includes(tVal))&&(!from||(v.date||'')>=from)&&(!to||(v.date||'')<=to)&&(!qVal||`${v.voucherNo||''} ${v.partyName||''} ${v.mode||''} ${v.narration||''}`.toLowerCase().includes(qVal)));
+      let tIn=0,tOut=0;
+      const html=rows.map(v=>{tIn+=Number(v.inflow||0);tOut+=Number(v.outflow||0);const vi=findVoucherIdx(v);return `<tr><td>${fmtDMY(v.date)}</td><td>${esc(v.voucherNo||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.mode||'')}</td><td>${esc(v.settlement||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print">${vi>=0?`<button class="act-btn act-edit" onclick="editVoucher(${vi})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${vi})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${vi})">Print</button>`:''}</td></tr>`;}).join('');
       document.getElementById('loansBody').innerHTML=(html||'<tr><td colspan="9" style="text-align:center;color:#64748b;">کوئی لون ریکارڈ نہیں</td></tr>')+`<tr class="grand-total"><td colspan="5">TOTAL (${rows.length}) • Net: ${fmt(tIn-tOut)}</td><td class="num">${fmt(tIn)}</td><td class="num">${fmt(tOut)}</td><td colspan="2"></td></tr>`;
     }
-
-    function renderCOA(){
-      const q=(document.getElementById('coaSearch')?.value||'').trim().toLowerCase();
-      document.getElementById('coaBody').innerHTML=(state.coa||[]).map((a,i)=>({a,i})).filter(({a})=>!q||`${a.code} ${a.name} ${a.category}`.toLowerCase().includes(q)).map(({a,i})=>`<tr><td><b>${esc(a.code)}</b></td><td>${esc(a.name)}</td><td>${esc(a.category||'')}</td><td>${esc(a.normalSide||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editCOA(${i})">Edit</button><button class="act-btn act-del" onclick="deleteCOA(${i})">Delete</button></td></tr>`).join('');
-    }
-    function mergeSelectedCOA(){ const src=document.getElementById('mergeSourceCode').value, dst=document.getElementById('mergeTargetCode').value; if(!src||!dst||src===dst)return toast('دو مختلف کوڈز چنیں'); if(!confirm(`Merge ${src} → ${dst}?`))return; ['vouchers','neudra','loans'].forEach(k=>{ state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v); }); state.coa=(state.coa||[]).filter(a=>a.code!==src); saveState(0); renderAllViews(); toast('Merge مکمل'); }
-    function editCOA(i){ const a=state.coa[i], n=prompt('Account Name:',a.name); if(n!==null){ a.name=n.trim()||a.name; saveState(0); renderAllViews(); } }
-    function deleteCOA(i){ if(confirm(`Delete ${state.coa[i].code}?`)){ state.coa.splice(i,1); saveState(0); renderAllViews(); } }
-
-    function quickAddParty(targetId){
-      const name=prompt('Party / Vendor Name:'); if(!name||!name.trim())return;
-      const phone=prompt('Phone (optional):','')||'';
-      const address=prompt('Address (optional):','')||'';
-      state.parties.push({partyId:'P-'+String(state.parties.length+1).padStart(3,'0'), name:name.trim(), phone:phone.trim(), address:address.trim()});
-      saveState(0); renderAllViews();
-      if(targetId){ const el=document.getElementById(targetId); if(el) el.value=name.trim(); }
-    }
-    function editParty(i){
-      const p=state.parties[i];
-      const n=prompt('Name:',p.name); if(n===null)return;
-      p.name=n.trim()||p.name; p.phone=prompt('Phone:',p.phone||'')||p.phone; p.address=prompt('Address:',p.address||'')||p.address;
-      saveState(0); renderAllViews();
-    }
-    function deleteParty(i){ if(confirm(`Delete ${state.parties[i].name}?`)){ state.parties.splice(i,1); saveState(0); renderAllViews(); } }
-    function renderParties(){
-      document.getElementById('partiesBody').innerHTML=(state.parties||[]).map((p,i)=>`<tr><td>${esc(p.partyId||'')}</td><td>${esc(p.name||'')}</td><td>${esc(p.parentage||'')}</td><td>${esc(p.phone||'')}</td><td>${esc(p.address||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editParty(${i})">Edit</button><button class="act-btn act-del" onclick="deleteParty(${i})">Del</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">کوئی پارٹی نہیں</td></tr>';
-    }
+    function renderCOA(){ const q=(document.getElementById('coaSearch')?.value||'').trim().toLowerCase(); document.getElementById('coaBody').innerHTML=(state.coa||[]).map((a,i)=>({a,i})).filter(({a})=>!q||`${a.code} ${a.name} ${a.category}`.toLowerCase().includes(q)).map(({a,i})=>`<tr><td><b>${esc(a.code)}</b></td><td>${esc(a.name)}</td><td>${esc(a.category||'')}</td><td>${esc(a.normalSide||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editCOA(${i})">Edit</button><button class="act-btn act-del" onclick="deleteCOA(${i})">Delete</button></td></tr>`).join(''); }
+    function mergeSelectedCOA(){ const src=document.getElementById('mergeSourceCode').value,dst=document.getElementById('mergeTargetCode').value;if(!src||!dst||src===dst)return toast('دو مختلف کوڈز چنیں');if(!confirm(`Merge ${src} → ${dst}?`))return;['vouchers','neudra','loans'].forEach(k=>{state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v);});state.coa=(state.coa||[]).filter(a=>a.code!==src);saveState(0);renderAllViews();toast('Merge مکمل'); }
+    function editCOA(i){ const a=state.coa[i],n=prompt('Account Name:',a.name);if(n!==null){a.name=n.trim()||a.name;saveState(0);renderAllViews();} }
+    function deleteCOA(i){ if(confirm(`Delete ${state.coa[i].code}?`)){state.coa.splice(i,1);saveState(0);renderAllViews();} }
+    function quickAddParty(targetId){ const name=prompt('Party / Vendor Name:');if(!name||!name.trim())return;const phone=prompt('Phone (optional):','')||'';const address=prompt('Address (optional):','')||'';state.parties.push({partyId:'P-'+String(state.parties.length+1).padStart(3,'0'),name:name.trim(),phone:phone.trim(),address:address.trim()});saveState(0);renderAllViews();if(targetId){const el=document.getElementById(targetId);if(el)el.value=name.trim();} }
+    function editParty(i){ const p=state.parties[i],n=prompt('Name:',p.name);if(n===null)return;p.name=n.trim()||p.name;p.phone=prompt('Phone:',p.phone||'')||p.phone;p.address=prompt('Address:',p.address||'')||p.address;saveState(0);renderAllViews(); }
+    function deleteParty(i){ if(confirm(`Delete ${state.parties[i].name}?`)){state.parties.splice(i,1);saveState(0);renderAllViews();} }
+    function renderParties(){ document.getElementById('partiesBody').innerHTML=(state.parties||[]).map((p,i)=>`<tr><td>${esc(p.partyId||'')}</td><td>${esc(p.name||'')}</td><td>${esc(p.parentage||'')}</td><td>${esc(p.phone||'')}</td><td>${esc(p.address||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editParty(${i})">Edit</button><button class="act-btn act-del" onclick="deleteParty(${i})">Del</button></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:#64748b;">کوئی پارٹی نہیں</td></tr>'; }
 
     function attachSearchableSelect(input, getItems, onSelect){
       if(!input || input.dataset.searchableBound) return;
-      input.dataset.searchableBound = '1';
-      input.removeAttribute('list');
-      const wrap = input.parentElement;
-      if(getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
-      const menu = document.createElement('div');
-      menu.style.cssText = 'position:absolute;top:100%;left:0;right:0;z-index:9995;background:#fff;border:1px solid #0b2545;border-radius:8px;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(15,23,42,.18);display:none;';
+      input.dataset.searchableBound='1'; input.removeAttribute('list');
+      const wrap=input.parentElement; if(getComputedStyle(wrap).position==='static') wrap.style.position='relative';
+      const menu=document.createElement('div'); menu.style.cssText='position:absolute;top:100%;left:0;right:0;z-index:9995;background:#fff;border:1px solid #0b2545;border-radius:8px;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(15,23,42,.18);display:none;';
       wrap.appendChild(menu);
-
-      const renderMenu = ()=>{
-        const q = (input.value||'').trim().toLowerCase();
-        const items = getItems();
-        const matches = items.filter(it => !q || String(it.label).toLowerCase().includes(q) || String(it.value).toLowerCase().includes(q)).slice(0,150);
-        if(!matches.length){ menu.style.display='none'; return; }
-        menu.innerHTML = matches.map((it,idx)=>`<div data-i="${idx}" style="padding:7px 10px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #eef2f6;">${esc(it.label)}</div>`).join('');
-        menu.querySelectorAll('div').forEach((div,idx)=>{
-          div.onmousedown = (e)=>{
-            e.preventDefault();
-            const chosen = matches[idx];
-            input.value = chosen.value;
-            menu.style.display = 'none';
-            if(onSelect) onSelect(chosen);
-            input.dispatchEvent(new Event('change',{bubbles:true}));
-          };
-        });
-        menu.style.display = 'block';
+      const renderMenu=()=>{
+        const q=(input.value||'').trim().toLowerCase(), matches=getItems().filter(it=>!q||String(it.label).toLowerCase().includes(q)||String(it.value).toLowerCase().includes(q)).slice(0,150);
+        if(!matches.length){menu.style.display='none';return;}
+        menu.innerHTML=matches.map((it,idx)=>`<div data-i="${idx}" style="padding:7px 10px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #eef2f6;">${esc(it.label)}</div>`).join('');
+        menu.querySelectorAll('div').forEach((div,idx)=>{ div.onmousedown=(e)=>{e.preventDefault();const chosen=matches[idx];input.value=chosen.value;menu.style.display='none';if(onSelect)onSelect(chosen);input.dispatchEvent(new Event('change',{bubbles:true}));}; });
+        menu.style.display='block';
       };
-
-      input.addEventListener('focus', renderMenu);
-      input.addEventListener('input', renderMenu);
-      input.addEventListener('blur', ()=>setTimeout(()=>{ menu.style.display='none'; }, 140));
+      input.addEventListener('focus',renderMenu); input.addEventListener('input',renderMenu); input.addEventListener('blur',()=>setTimeout(()=>{menu.style.display='none';},140));
     }
-
     function initSearchableInputs(){
-      const getCoaItems = ()=>(state.coa||[]).map(a=>({value:`${a.code} — ${a.name}`, label:`${a.code} — ${a.name}`}));
-      const getCoaCodeItems = ()=>(state.coa||[]).map(a=>({value:a.code, label:`${a.code} — ${a.name}`}));
-      const getPartyCoaItems = ()=>{
-        const p=(state.parties||[]).map(x=>({value:x.name, label:`Party: ${x.name}`}));
-        return p.concat(getCoaItems());
-      };
-      attachSearchableSelect(document.getElementById('vCoa'), getCoaItems);
-      attachSearchableSelect(document.getElementById('instItemCoa'), getCoaItems);
-      attachSearchableSelect(document.getElementById('evCoa'), getCoaCodeItems);
-      attachSearchableSelect(document.getElementById('vParty'), getPartyCoaItems, ()=>renderVLoanLock());
-      attachSearchableSelect(document.getElementById('instVendor'), getPartyCoaItems);
-      attachSearchableSelect(document.getElementById('evParty'), getPartyCoaItems);
-      const getEventItems = () => {
-        const opts = [...document.querySelectorAll('#eventList option')].map(o=>o.value).filter(Boolean);
-        return [...new Set(opts)].map(v=>({value:v, label:v}));
-      };
-      attachSearchableSelect(document.getElementById('vnEvent'), getEventItems);
-      attachSearchableSelect(document.getElementById('vnParty'), getPartyCoaItems);
+      const getCoaItems=()=>(state.coa||[]).map(a=>({value:`${a.code} — ${a.name}`,label:`${a.code} — ${a.name}`}));
+      const getCoaCodeItems=()=>(state.coa||[]).map(a=>({value:a.code,label:`${a.code} — ${a.name}`}));
+      const getPartyCoaItems=()=>(state.parties||[]).map(x=>({value:x.name,label:`Party: ${x.name}`})).concat(getCoaItems());
+      attachSearchableSelect(document.getElementById('vCoa'),getCoaItems);
+      attachSearchableSelect(document.getElementById('instItemCoa'),getCoaItems);
+      attachSearchableSelect(document.getElementById('evCoa'),getCoaCodeItems);
+      attachSearchableSelect(document.getElementById('vParty'),getPartyCoaItems,()=>renderVLoanLock());
+      attachSearchableSelect(document.getElementById('instVendor'),getPartyCoaItems);
+      attachSearchableSelect(document.getElementById('evParty'),getPartyCoaItems);
+      const getEventItems=()=>[...new Set([...document.querySelectorAll('#eventList option')].map(o=>o.value).filter(Boolean))].map(v=>({value:v,label:v}));
+      attachSearchableSelect(document.getElementById('vnEvent'),getEventItems);
+      attachSearchableSelect(document.getElementById('vnParty'),getPartyCoaItems,(ch)=>syncVendorFromNeudraHeader(ch.value));
+      attachSearchableSelect(document.getElementById('vnHeaderVendor'),getPartyCoaItems,(ch)=>syncVendorFromNeudraHeader(ch.value));
     }
 
     function renderAllViews(){
-      const vList=state.vouchers||[], lList=state.loans||[];
-      const inc=vList.reduce((s,v)=>s+Number(v.inflow||0),0), out=vList.reduce((s,v)=>s+Number(v.outflow||0),0);
-      const lIn=lList.reduce((s,v)=>s+Number(v.inflow||0),0), lOut=lList.reduce((s,v)=>s+Number(v.outflow||0),0);
-      const apTotal=Object.values(state.constBills||{}).reduce((s,b)=>s+Math.max(0,Number(b.total||0)-Number(b.paid||0)),0);
-
-      document.getElementById('kpiIncome').textContent=fmt(inc);
-      document.getElementById('kpiExpense').textContent=fmt(out);
-      document.getElementById('kpiNet').textContent=fmt(inc-out);
-      document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`;
-      document.getElementById('kpiAP').textContent=fmt(apTotal);
-      document.getElementById('kpiCount').textContent=String(vList.length);
-      document.getElementById('voucherNoLabel').textContent=nextVoucherNo();
-
+      const vList=state.vouchers||[],lList=state.loans||[],inc=vList.reduce((s,v)=>s+Number(v.inflow||0),0),out=vList.reduce((s,v)=>s+Number(v.outflow||0),0),lIn=lList.reduce((s,v)=>s+Number(v.inflow||0),0),lOut=lList.reduce((s,v)=>s+Number(v.outflow||0),0),apTotal=Object.values(state.constBills||{}).reduce((s,b)=>s+Math.max(0,Number(b.total||0)-Number(b.paid||0)),0);
+      document.getElementById('kpiIncome').textContent=fmt(inc); document.getElementById('kpiExpense').textContent=fmt(out); document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`; document.getElementById('kpiAP').textContent=fmt(apTotal); document.getElementById('kpiCount').textContent=String(vList.length); document.getElementById('voucherNoLabel').textContent=nextVoucherNo();
       ['dashboard','reports','voucher','vouchers'].forEach(k=>document.getElementById('cnt-'+k).textContent=String(vList.length));
-      document.getElementById('cnt-neudra').textContent=String((state.neudra||[]).length);
-      document.getElementById('cnt-loans').textContent=String(lList.length);
-      document.getElementById('cnt-installments').textContent=String((state.installments||[]).length);
-      document.getElementById('cnt-construction').textContent=String(Object.keys(state.constBills||{}).length);
-      document.getElementById('cnt-parties').textContent=String((state.parties||[]).length);
-      document.getElementById('cnt-coa').textContent=String((state.coa||[]).length);
-
+      document.getElementById('cnt-neudra').textContent=String((state.neudra||[]).length); document.getElementById('cnt-loans').textContent=String(lList.length); document.getElementById('cnt-installments').textContent=String((state.installments||[]).length); document.getElementById('cnt-construction').textContent=String(Object.keys(state.constBills||{}).length); document.getElementById('cnt-parties').textContent=String((state.parties||[]).length); document.getElementById('cnt-coa').textContent=String((state.coa||[]).length);
       const coaOpts=(state.coa||[]).map(a=>`<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)}</option>`).join('');
-      document.getElementById('mergeSourceCode').innerHTML=coaOpts;
-      document.getElementById('mergeTargetCode').innerHTML=coaOpts;
+      document.getElementById('mergeSourceCode').innerHTML=coaOpts; document.getElementById('mergeTargetCode').innerHTML=coaOpts;
       const coaListHtml=(state.coa||[]).map(a=>`<option value="${esc(a.code)} — ${esc(a.name)}"></option>`).join('');
-      document.getElementById('coaList').innerHTML=coaListHtml;
-      document.getElementById('partyAndCoaList').innerHTML=(state.parties||[]).map(p=>`<option value="${esc(p.name)}"></option>`).join('')+coaListHtml;
-      const coaEvents = (state.coa||[])
-        .filter(a => {
-          const c = String(a.code||'');
-          const txt = `${a.code||''} ${a.name||''} ${a.category||''}`.toLowerCase();
-          return c.startsWith('50-') || txt.includes('event') || txt.includes('wedding') || txt.includes('neudra') || txt.includes('شادی') || txt.includes('نیوندرا');
-        })
-        .map(a => `${a.code} — ${a.name}`);
-      const events=[...new Set(
-        (state.neudra||[]).map(v=>v.eventName)
-        .concat((state.vouchers||[]).filter(v=>String(v.folder||v.type||'').toLowerCase()==='neudra').map(v=>v.eventName))
-        .concat(coaEvents)
-        .concat(['شادی سعدیہ عباس','شادی نازیہ عباس'])
-        .filter(Boolean)
-      )];
+      document.getElementById('coaList').innerHTML=coaListHtml; document.getElementById('partyAndCoaList').innerHTML=(state.parties||[]).map(p=>`<option value="${esc(p.name)}"></option>`).join('')+coaListHtml;
+      const coaEvents=(state.coa||[]).filter(a=>{const c=String(a.code||''),txt=`${a.code||''} ${a.name||''} ${a.category||''}`.toLowerCase();return c.startsWith('50-')||txt.includes('event')||txt.includes('wedding')||txt.includes('neudra')||txt.includes('شادی')||txt.includes('نیوندرا');}).map(a=>`${a.code} — ${a.name}`);
+      const events=[...new Set((state.neudra||[]).map(v=>v.eventName).concat((state.vouchers||[]).filter(v=>String(v.folder||v.type||'').toLowerCase()==='neudra').map(v=>v.eventName)).concat(coaEvents).concat(['شادی سعدیہ عباس','شادی نازیہ عباس']).filter(Boolean))];
       document.getElementById('eventList').innerHTML=events.map(e=>`<option value="${esc(e)}"></option>`).join('');
-
-      document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>{
-        const vi=findVoucherIdx(v);
-        return `<tr><td>${fmtDMY(v.date)}</td><td>${esc(v.voucherNo||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.eventName||'')}</td><td>${esc(v.mode||'')}</td><td>${esc(v.settlement||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print">${vi>=0?`<button class="act-btn act-edit" onclick="editVoucher(${vi})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${vi})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${vi})">Print</button>`:''}</td></tr>`;
-      }).join('') || '<tr><td colspan="11" style="text-align:center;color:#64748b;">کوئی نیوندرا ریکارڈ نہیں</td></tr>';
-
-      renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction();
-      renderVouchersLog(); renderLoans(); renderReports(); updateDateHints(); renderBackupReminder();
+      document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>{const vi=findVoucherIdx(v);return `<tr><td>${fmtDMY(v.date)}</td><td>${esc(v.voucherNo||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.eventName||'')}</td><td>${esc(v.mode||'')}</td><td>${esc(v.settlement||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print">${vi>=0?`<button class="act-btn act-edit" onclick="editVoucher(${vi})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${vi})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${vi})">Print</button>`:''}</td></tr>`;}).join('')||'<tr><td colspan="11" style="text-align:center;color:#64748b;">کوئی نیوندرا ریکارڈ نہیں</td></tr>';
+      renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); updateDateHints(); renderBackupReminder();
     }
 
-    function exportJSON(){
-      const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-      const url=URL.createObjectURL(b);
-      const a=document.createElement('a'); a.href=url; a.download=`abbas-talib-v27-0-${new Date().toISOString().slice(0,10)}.json`; a.click();
-      setTimeout(()=>URL.revokeObjectURL(url), 1000);
-      localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder();
-    }
-    function importJSON(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p); normalizeInstallments(); saveState(0); renderAllViews(); toast('JSON لوڈ ہو گیا'); }catch(err){ toast(err.message); } }; r.readAsText(f); }
-    function resetDemoData(){ if(confirm('Reset to Default COA?')){ state=structuredClone(DEFAULT_STATE); saveState(0); renderAllViews(); } }
-    async function pushToFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ'); try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})}); if(!r.ok)throw new Error(r.status); toast('کلاؤڈ پر محفوظ ہو گیا'); }catch(e){ toast(e.message); } }
-    async function pullFromFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ'); try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`); if(!r.ok)throw new Error(r.status); const j=await r.json(); if(j?.data){ state=Object.assign(structuredClone(DEFAULT_STATE),j.data); saveState(0); renderAllViews(); toast('ڈیٹا لوڈ ہو گیا'); } }catch(e){ toast(e.message); } }
+    function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=`abbas-talib-v27-0-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
+    function importJSON(e){ const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p);normalizeInstallments();saveState(0);renderAllViews();toast('JSON لوڈ ہو گیا');}catch(err){toast(err.message);}};r.readAsText(f); }
+    function resetDemoData(){ if(confirm('Reset to Default COA?')){state=structuredClone(DEFAULT_STATE);saveState(0);renderAllViews();} }
+    async function pushToFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ');try{const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})});if(!r.ok)throw new Error(r.status);toast('کلاؤڈ پر محفوظ ہو گیا');}catch(e){toast(e.message);} }
+    async function pullFromFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ');try{const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`);if(!r.ok)throw new Error(r.status);const j=await r.json();if(j?.data){state=Object.assign(structuredClone(DEFAULT_STATE),j.data);saveState(0);renderAllViews();toast('ڈیٹا لوڈ ہو گیا');}}catch(e){toast(e.message);} }
 
-    // Keyboard Enter = Next Field inside Voucher Panel
-    document.addEventListener('keydown', (e)=>{
-      if(e.key!=='Enter') return;
-      const target=e.target;
-      if(!target || !['INPUT','SELECT'].includes(target.tagName)) return;
-      const panel=target.closest('#panel-voucher');
-      if(!panel) return;
+    document.addEventListener('keydown',(e)=>{
+      if(e.key!=='Enter')return;const target=e.target;if(!target||!['INPUT','SELECT'].includes(target.tagName))return;
+      const panel=target.closest('#panel-voucher');if(!panel)return;
       const fields=[...panel.querySelectorAll('input:not([readonly]):not([type="hidden"]):not([disabled]), select:not([disabled])')].filter(el=>el.offsetParent!==null);
-      const i=fields.indexOf(target);
-      if(i>=0 && i<fields.length-1){ e.preventDefault(); fields[i+1].focus(); }
+      const i=fields.indexOf(target);if(i>=0&&i<fields.length-1){e.preventDefault();fields[i+1].focus();}
     });
-
-    window.addEventListener('online',()=>{ updateNetworkStatus(); toast('انٹرنیٹ بحال'); });
-    window.addEventListener('offline',()=>{ updateNetworkStatus(); toast('آف لائن موڈ'); });
+    window.addEventListener('online',()=>{updateNetworkStatus();toast('انٹرنیٹ بحال');});
+    window.addEventListener('offline',()=>{updateNetworkStatus();toast('آف لائن موڈ');});
     const today=new Date().toISOString().slice(0,10);
-    ['vDate','vlDate','instDate'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=today; });
-    updateNetworkStatus(); renderAllViews(); initSearchableInputs(); onModeChange();
+    ['vDate','vlDate','instDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
+    updateNetworkStatus(); renderAllViews(); initSearchableInputs(); applyCarrySnapshot(); onModeChange(); renderVoucherLines();
+    ['vDate','vType','vSettlement','vCoa','vParty','vRef','vnDir','vnEvent','vnParty','vnItem'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',saveCarrySnapshot);});
   </script>
 </body>
 </html>
