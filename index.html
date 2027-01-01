@@ -1018,11 +1018,32 @@
       if(!confirm('یہ پلان ڈیلیٹ کریں؟')) return;
       state.installments.splice(idx,1); saveState(0); renderAllViews();
     }
+    function normalizeInstallments(){
+      if(!Array.isArray(state.installments)){
+        state.installments = Object.values(state.installments || {});
+      }
+      state.installments.forEach(p=>{
+        const sched = Array.isArray(p.schedule) ? p.schedule : [];
+        p.months = Number(p.months ?? p.installmentsCount ?? p.tenure ?? sched.length ?? 0);
+        const calcTotal = sched.reduce((s,r)=>s + Number(r.amount ?? r.installmentAmount ?? 0), 0);
+        p.total = Number(p.total ?? p.totalAmount ?? p.amount ?? calcTotal ?? 0);
+        p.schedule = sched.map((r,idx)=>({
+          ...r,
+          no: r.no ?? r.qistNo ?? r.installmentNo ?? r.monthNo ?? (idx+1),
+          amount: Number(r.amount ?? r.installmentAmount ?? 0),
+          paid: Boolean(r.paid ?? r.isPaid),
+          paidDate: r.paidDate ?? r.paymentDate ?? '',
+          voucherNo: r.voucherNo ?? r.voucher ?? ''
+        }));
+      });
+    }
+
     function renderInstallments(){
+      normalizeInstallments();
       const wrap=document.getElementById('installmentPlansContainer');
       if(!state.installments.length){ wrap.innerHTML='<p style="color:#64748b;">ابھی کوئی Installment یا BC پلان موجود نہیں۔ اوپر "+ New Plan" پر کلک کریں۔</p>'; return; }
       wrap.innerHTML = state.installments.map((p,pi)=>{
-        const paidTotal = p.schedule.reduce((s,r)=>s+(r.paid?Number(r.amount):0),0);
+        const paidTotal = p.schedule.reduce((s,r)=>s+(r.paid?Number(r.paidAmount ?? r.amount ?? 0):0),0);
         const rows = p.schedule.map((r,ri)=>`<tr>
           <td>#${r.no}</td>
           <td>${fmtDMY(r.dueDate)}</td>
@@ -1403,7 +1424,7 @@
       setTimeout(()=>URL.revokeObjectURL(url), 1000);
       localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder();
     }
-    function importJSON(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p); saveState(0); renderAllViews(); toast('JSON لوڈ ہو گیا'); }catch(err){ toast(err.message); } }; r.readAsText(f); }
+    function importJSON(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p); normalizeInstallments(); saveState(0); renderAllViews(); toast('JSON لوڈ ہو گیا'); }catch(err){ toast(err.message); } }; r.readAsText(f); }
     function resetDemoData(){ if(confirm('Reset to Default COA?')){ state=structuredClone(DEFAULT_STATE); saveState(0); renderAllViews(); } }
     async function pushToFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ'); try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})}); if(!r.ok)throw new Error(r.status); toast('کلاؤڈ پر محفوظ ہو گیا'); }catch(e){ toast(e.message); } }
     async function pullFromFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ'); try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`); if(!r.ok)throw new Error(r.status); const j=await r.json(); if(j?.data){ state=Object.assign(structuredClone(DEFAULT_STATE),j.data); saveState(0); renderAllViews(); toast('ڈیٹا لوڈ ہو گیا'); } }catch(e){ toast(e.message); } }
