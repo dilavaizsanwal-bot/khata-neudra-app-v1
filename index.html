@@ -262,6 +262,13 @@
           <label class="fld">Search<input type="text" id="repSearch" placeholder="Party, ref, type, remarks..." oninput="renderReports()" /></label>
           <label class="fld">From Date<input type="date" id="repFrom" onchange="renderReports()" /></label>
           <label class="fld">To Date<input type="date" id="repTo" onchange="renderReports()" /></label>
+          <label class="fld" style="justify-content:center;">
+            <span>Trial Balance Filter</span>
+            <span style="display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:12px;">
+              <input type="checkbox" id="tbHideZero" checked onchange="renderReports()" />
+              <span>صرف ٹرانزیکشن والے (Hide Zero)</span>
+            </span>
+          </label>
         </div>
         <div id="officialReportPreviewArea"></div>
       </div>
@@ -1305,11 +1312,33 @@
       saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,'construction',b.vendor,settlement,[{date,label:`Balance Pay for ${bNo}`,inflow:0,outflow:amt,note:`Remaining: ${fmt(b.total-b.paid)}`}]);
     }
     function payBillFromTab(billNo){ const b=state.constBills[billNo]; if(!b) return; switchTab('voucher'); document.getElementById('vType').value='construction'; onModeChange(); document.getElementById('vParty').value=b.vendor; setConstSubMode('pay'); document.getElementById('cPendingBillSelect').value=billNo; onSelectPendingBill(); }
-    function deleteConstBill(billNo){ if(!confirm(`Delete Construction Bill ${billNo}?`)) return; delete state.constBills[billNo]; saveState(0); renderAllViews(); }
+    function deleteConstBill(billKey){
+      const key = String(billKey||'');
+      const keys = Object.keys(state.constBills||{});
+      const targetKey = (key in (state.constBills||{})) ? key : (keys.find(k => (state.constBills[k]?.billNo||'') === key) ?? '');
+      const label = state.constBills?.[targetKey]?.billNo || targetKey || '(Empty Bill)';
+      if(!confirm(`Delete Construction Bill ${label}?`)) return;
+      if(targetKey && state.constBills){
+        delete state.constBills[targetKey];
+      } else if(Array.isArray(state.constBills)){
+        const idx = Number(billKey);
+        if(!isNaN(idx) && idx>=0) state.constBills.splice(idx,1);
+      } else if(keys.length){
+        keys.forEach(k=>{ if(!state.constBills[k] || !state.constBills[k].billNo) delete state.constBills[k]; });
+      }
+      saveState(0); renderAllViews(); toast('کنسٹرکشن بل ڈیلیٹ ہو گیا');
+    }
     function renderConstruction(){
-      const bills=Object.values(state.constBills||{}); let tTotal=0, tPaid=0;
-      const rows=bills.map(b=>{ const bal=Math.max(0,b.total-b.paid); tTotal+=Number(b.total||0); tPaid+=Number(b.paid||0); const st=bal<=0.01?'<span class="badge badge-paid">Paid</span>':b.paid>0?'<span class="badge badge-part">Partial</span>':'<span class="badge badge-unpaid">Payable</span>'; return `<tr><td>${esc(b.billNo)}</td><td>${fmtDMY(b.date)}</td><td>${esc(b.vendor)}</td><td>${esc(b.desc)}</td><td>${b.qty} ${esc(b.uom)} × ${fmt(b.rate)}</td><td class="num">${fmt(b.total)}</td><td class="num">${fmt(b.paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td>${st}</td><td class="no-print">${bal>0.01?`<button class="act-btn act-pay" onclick="payBillFromTab('${esc(b.billNo)}')">Pay Bal</button>`:''}<button class="act-btn act-del" onclick="deleteConstBill('${esc(b.billNo)}')">Del</button></td></tr>`; }).join('');
-      document.getElementById('constBody').innerHTML=(rows||'<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی کنسٹرکشن بل نہیں</td></tr>')+`<tr class="grand-total"><td colspan="5">TOTAL (${bills.length} Bills)</td><td class="num">${fmt(tTotal)}</td><td class="num">${fmt(tPaid)}</td><td class="num">${fmt(tTotal-tPaid)}</td><td colspan="2"></td></tr>`;
+      const entries=Object.entries(state.constBills||{}); let tTotal=0, tPaid=0;
+      const rows=entries.map(([key,b])=>{
+        const total=Number(b?.total||0), paid=Number(b?.paid||0), bal=Math.max(0,total-paid);
+        tTotal+=total; tPaid+=paid;
+        const st=bal<=0.01?'<span class="badge badge-paid">Paid</span>':paid>0?'<span class="badge badge-part">Partial</span>':'<span class="badge badge-unpaid">Payable</span>';
+        const safeKey=esc(key).replace(/'/g,"\'");
+        const safeBillNo=esc(b?.billNo||key).replace(/'/g,"\'");
+        return `<tr><td>${esc(b?.billNo||'')}</td><td>${fmtDMY(b?.date||'')}</td><td>${esc(b?.vendor||'')}</td><td>${esc(b?.desc||'')}</td><td>${Number(b?.qty||0)} ${esc(b?.uom||'')} × ${fmt(b?.rate||0)}</td><td class="num">${fmt(total)}</td><td class="num">${fmt(paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td>${st}</td><td class="no-print">${bal>0.01?`<button class="act-btn act-pay" onclick="payBillFromTab('${safeBillNo}')">Pay Bal</button>`:''}<button class="act-btn act-del" onclick="deleteConstBill('${safeKey}')">Del</button></td></tr>`;
+      }).join('');
+      document.getElementById('constBody').innerHTML=(rows||'<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی کنسٹرکشن بل نہیں</td></tr>')+`<tr class="grand-total"><td colspan="5">TOTAL (${entries.length} Bills)</td><td class="num">${fmt(tTotal)}</td><td class="num">${fmt(tPaid)}</td><td class="num">${fmt(tTotal-tPaid)}</td><td colspan="2"></td></tr>`;
     }
 
     function addVoucher(){
@@ -1352,7 +1381,11 @@
         const map=new Map(); (state.coa||[]).forEach(a=>map.set(a.code,{code:a.code,name:a.name,category:a.category||'',side:a.normalSide||'Debit',dr:0,cr:0}));
         (state.vouchers||[]).forEach(v=>{const code=v.coaCode||'99-99-999';if(!map.has(code))map.set(code,{code,name:'Unmapped Account',category:'Suspense',side:'Debit',dr:0,cr:0});const r=map.get(code);r.dr+=Number(v.outflow||0);r.cr+=Number(v.inflow||0);});
         let tbDr=0,tbCr=0;
-        const tbRows=[...map.values()].filter(r=>!q||`${r.code} ${r.name} ${r.category}`.toLowerCase().includes(q)).map(r=>{tbDr+=r.dr;tbCr+=r.cr;const net=r.cr-r.dr;return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;}).join('');
+        const hideZero = document.getElementById('tbHideZero')?.checked !== false;
+        const tbRows=[...map.values()].filter(r=>{
+          if(hideZero && Number(r.dr||0)===0 && Number(r.cr||0)===0) return false;
+          return !q||`${r.code} ${r.name} ${r.category}`.toLowerCase().includes(q);
+        }).map(r=>{tbDr+=r.dr;tbCr+=r.cr;const net=r.cr-r.dr;return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;}).join('');
         document.getElementById('officialReportPreviewArea').innerHTML=`<div class="official-sheet">${buildOfficialHeader('TRIAL BALANCE (COA)',vf||null)}<table class="official-table"><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Net Balance</th></tr></thead><tbody>${tbRows||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی اکاؤنٹ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">GRAND TOTAL</td><td class="num">${fmt(tbDr)}</td><td class="num">${fmt(tbCr)}</td><td class="num">${fmt(Math.abs(tbCr-tbDr))} ${(tbCr-tbDr)>=0?'Cr.':'Dr.'}</td></tr></tbody></table><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
         return;
       }
