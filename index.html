@@ -120,22 +120,22 @@
     .neudra-detail-table th { background:#f1f5f9; color:#0f172a; padding:7px 8px; border:1px solid #cbd5e1; font-weight:700; }
     .neudra-detail-table td { padding:7px 8px; border:1px solid #cbd5e1; vertical-align:top; }
     .neudra-total-row td { background:#fef3c7; font-weight:800; color:#0f172a; }
-    .official-sheet { background:#fff; color:#111827; padding:22px 26px; border:1px solid #cbd5e1; border-radius:8px; font-family:"Segoe UI", Arial, sans-serif; }
-    .official-top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0b2545; padding-bottom:10px; margin-bottom:12px; }
-    .official-company { font-size:21px; font-weight:800; color:#0b2545; margin:0; letter-spacing:.3px; }
-    .official-sub { font-size:12px; color:#475569; margin:3px 0 0; }
-    .official-tag { background:#0b2545; color:#fff; padding:6px 14px; border-radius:4px; font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
-    .official-vendor-box { background:#f8fafc; border:1px solid #94a3b8; border-left:5px solid #0b2545; padding:10px 14px; border-radius:4px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12.5px; }
-    .official-divider { border:0; border-top:2px solid #0b2545; margin:10px 0 12px; }
-    .official-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; background:#f8fafc; border:1px solid #cbd5e1; padding:10px 12px; border-radius:6px; margin-bottom:12px; font-size:12.5px; }
-    .official-table { width:100%; border-collapse:collapse; margin-top:6px; font-size:11.8px; min-width:auto; }
-    .official-table th { background:#0b2545; color:#fff; padding:7px 8px; border:1px solid #0b2545; text-align:left; }
-    .official-table td { padding:6px 8px; border:1px solid #cbd5e1; vertical-align:top; }
-    .official-table th.num, .official-table td.num { text-align:right; font-variant-numeric:tabular-nums; }
-    .official-table tr.total-row td { background:#e2e8f0; font-weight:800; border-top:2px solid #0b2545; font-size:12px; }
-    .official-words { margin-top:10px; padding:8px 12px; background:#f1f5f9; border-left:4px solid #0b2545; font-size:12px; font-weight:700; }
-    .official-sigs { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:42px; text-align:center; font-size:12px; }
-    .official-sig-line { border-top:1px solid #334155; padding-top:5px; font-weight:700; }
+    .official-sheet { background:#fff; color:#111827; padding:14px 18px; border:1px solid #cbd5e1; border-radius:8px; font-family:"Segoe UI", Arial, sans-serif; font-size:11px; }
+    .official-top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0b2545; padding-bottom:6px; margin-bottom:8px; }
+    .official-company { font-size:16px; font-weight:800; color:#0b2545; margin:0; letter-spacing:.2px; }
+    .official-sub { font-size:10.5px; color:#475569; margin:2px 0 0; }
+    .official-tag { background:#0b2545; color:#fff; padding:4px 10px; border-radius:4px; font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; }
+    .official-vendor-box { background:#f8fafc; border:1px solid #94a3b8; border-left:4px solid #0b2545; padding:7px 10px; border-radius:4px; margin-bottom:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:11px; }
+    .official-divider { border:0; border-top:1.5px solid #0b2545; margin:7px 0 8px; }
+    .official-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:6px; background:#f8fafc; border:1px solid #cbd5e1; padding:7px 10px; border-radius:6px; margin-bottom:8px; font-size:11px; }
+    .official-table { width:100%; border-collapse:collapse; margin-top:4px; font-size:10.4px; min-width:auto; }
+    .official-table th { background:#0b2545; color:#fff; padding:5px 6px; border:1px solid #0b2545; text-align:left; white-space:nowrap; }
+    .official-table td { padding:4px 6px; border:1px solid #cbd5e1; vertical-align:top; }
+    .official-table th.num, .official-table td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .official-table tr.total-row td { background:#e2e8f0; font-weight:800; border-top:1.5px solid #0b2545; font-size:10.8px; }
+    .official-words { margin-top:7px; padding:6px 10px; background:#f1f5f9; border-left:3px solid #0b2545; font-size:10.5px; font-weight:700; }
+    .official-sigs { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:26px; text-align:center; font-size:10.5px; }
+    .official-sig-line { border-top:1px solid #334155; padding-top:4px; font-weight:700; }
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       .sidebar,.topbar,.overview,.kpi-grid,.backup-reminder,.no-print,.toast,.modal-backdrop:not(.printing) { display:none !important; }
@@ -145,7 +145,7 @@
       #printModal.printing { position:static !important; display:block !important; background:#fff !important; padding:0 !important; }
       #printModal.printing .modal-box { width:100% !important; max-height:none !important; box-shadow:none !important; padding:0 !important; overflow:visible !important; }
       .official-sheet { border:0; padding:0; }
-      table { min-width:auto; font-size:11px; }
+      table { min-width:auto; font-size:9.8px; } .official-table th, .official-table td { padding:3.5px 5px; }
     }
   </style>
 </head>
@@ -1043,7 +1043,7 @@
       saveCarrySnapshot();
       saveState(1);
       renderAllViews();
-      openVoucherPrint(vNo, first.date, first.type, first.partyName, first.settlement, rows.map(r=>({date:r.date,label:`Line ${r.lineNo}: ${r.coaCode} • ${r.mode}`,inflow:r.inflow,outflow:r.outflow,note:r.narration})));
+      openVoucherPrint(vNo, first.date, first.type, first.partyName, first.settlement, rows.map(r=>({date:r.date,label:r.mode,inflow:r.inflow,outflow:r.outflow,note:r.narration,eventName:r.eventName||''})), first.eventName||'');
     }
 
     function openNewCoaModal(targetInputId=null, defaultHeadPrefix=''){
@@ -1083,10 +1083,29 @@
       }
       return `<div class="official-top"><div><h2 class="official-company">M. ABBAS TALIB EXPENSE</h2><p class="official-sub">Official Accounting &amp; Financial Control Statement • PKR</p></div><div class="official-tag">${esc(titleTag)}</div></div>${vendorBlock}`;
     }
-    function openVoucherPrint(vNo, date, folder, party, settlement, rows){
+    function cleanVoucherLabel(lbl){
+      return String(lbl||'')
+        .replace(/^Line\s*\d+\s*:\s*/i, '')
+        .replace(/^[0-9]+(?:-[0-9]+)+\s*•\s*/i, '')
+        .trim();
+    }
+    function cleanVoucherNote(note){
+      const raw = String(note||'').trim();
+      if(/^Event:\s*/i.test(raw)) return '—';
+      return raw.replace(/\s*\|\s*Event:\s*[^|]+/i, '').trim() || '—';
+    }
+    function openVoucherPrint(vNo, date, folder, party, settlement, rows, eventName=''){
       let tDr=0, tCr=0;
-      const bodyRows = rows.map((r,i)=>{ const dr=Number(r.outflow||0), cr=Number(r.inflow||0); tDr+=dr; tCr+=cr; return `<tr><td>${i+1}</td><td>${fmtDMY(r.date||date)}</td><td>${esc(r.label||folder||'')}</td><td>${esc(r.note||'')}</td><td class="num">${dr?fmt(dr):'—'}</td><td class="num">${cr?fmt(cr):'—'}</td></tr>`; }).join('');
-      const html = `<div class="official-sheet">${buildOfficialHeader(String(folder||'OFFICIAL').toUpperCase()+' VOUCHER')}<div class="official-meta"><div><strong>Voucher No:</strong> ${esc(vNo)}</div><div><strong>Date:</strong> ${fmtDMY(date)}</div><div><strong>Party / Vendor:</strong> ${esc(party||'—')}</div><div><strong>Account / Mode:</strong> ${esc(settlement||'—')}</div></div><table class="official-table"><thead><tr><th style="width:36px;">#</th><th>Date</th><th>Description / Type</th><th>Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th></tr></thead><tbody>${bodyRows}<tr class="total-row"><td colspan="4">TOTAL AMOUNT (PKR)</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td></tr></tbody></table><div class="official-words">Amount in Words: ${numToWordsPKR(Math.max(tDr,tCr))}</div><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Checked / Approved By</div></div><div><div class="official-sig-line">Receiver's Signature</div></div></div></div>`;
+      const evFromRows = eventName || (rows||[]).map(r=>r.eventName||'').find(Boolean) || '';
+      const bodyRows = rows.map((r,i)=>{
+        const dr=Number(r.outflow||0), cr=Number(r.inflow||0);
+        tDr+=dr; tCr+=cr;
+        const lbl = cleanVoucherLabel(r.label||folder||'');
+        const note = cleanVoucherNote(r.note||'');
+        return `<tr><td>${i+1}</td><td style="white-space:nowrap;">${fmtDMY(r.date||date)}</td><td>${esc(lbl)}</td><td>${esc(note)}</td><td class="num">${dr?fmt(dr):'—'}</td><td class="num">${cr?fmt(cr):'—'}</td></tr>`;
+      }).join('');
+      const eventMeta = evFromRows ? `<div><strong>Event:</strong> ${esc(evFromRows)}</div>` : '';
+      const html = `<div class="official-sheet">${buildOfficialHeader(String(folder||'OFFICIAL').toUpperCase()+' VOUCHER')}<div class="official-meta"><div><strong>Voucher No:</strong> ${esc(vNo)}</div><div><strong>Date:</strong> ${fmtDMY(date)}</div><div><strong>Party / Vendor:</strong> ${esc(party||'—')}</div>${eventMeta}<div><strong>Account / Mode:</strong> ${esc(settlement||'—')}</div></div><table class="official-table"><thead><tr><th style="width:32px;">#</th><th>Date</th><th>Description / Item</th><th>Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th></tr></thead><tbody>${bodyRows}<tr class="total-row"><td colspan="4">TOTAL AMOUNT (PKR)</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td></tr></tbody></table><div class="official-words">Amount in Words: ${numToWordsPKR(Math.max(tDr,tCr))}</div><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Checked / Approved By</div></div><div><div class="official-sig-line">Receiver's Signature</div></div></div></div>`;
       document.getElementById('printModalBody').innerHTML = html;
       document.getElementById('printModal').classList.add('show');
     }
@@ -1162,7 +1181,7 @@
       state.vouchers.push(v); state.neudra.push(v);
       ['vnAmount','vnQty','vnGiftDetail','vnOtherDetail','vnNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       saveCarrySnapshot(); saveState(1); renderAllViews();
-      openVoucherPrint(vNo, date, 'neudra', party, settlement, [{date,label:`${eventName||'Neudra'} (${item})`,inflow:v.inflow,outflow:v.outflow,note}]);
+      openVoucherPrint(vNo, date, 'neudra', party, settlement, [{date,label:item,inflow:v.inflow,outflow:v.outflow,note:note||'—',eventName}],eventName||'');
     }
 
     function previewInstSchedule(){ const total=Number(document.getElementById('instTotal').value||0); const months=Math.max(1,parseInt(document.getElementById('instMonths').value||1,10)); const hint=document.getElementById('instPreviewHint'); hint.innerHTML=total>0?`کل رقم: <b>${fmt(total)}</b> | اقساط: <b>${months}</b> | ماہانہ قسط: <b>${fmt(Math.round(total/months))} PKR</b>`:'ماہانہ قسط کی رقم خودکار طور پر یہاں نظر آئے گی۔'; }
@@ -1262,7 +1281,7 @@
         const qEl = document.getElementById('wQty'); if(qEl) qEl.value='1';
         saveCarrySnapshot(); saveState(1); renderAllViews();
         toast(`ویڈنگ واؤچر ${vNo} محفوظ ہو گیا`);
-        openVoucherPrint(vNo,date,'wedding',party,settlement,[{date,label:`${headCode} • ${detailLabel}`,inflow:0,outflow:total,note:note||`Event: ${eventName||'Wedding'}`}]);
+        openVoucherPrint(vNo,date,'wedding',party,settlement,[{date,label:detailLabel,inflow:0,outflow:total,note:note||'—',eventName}],eventName||'Wedding');
       }catch(err){
         console.error(err);
         toast('Save error: ' + (err?.message || err));
@@ -1312,7 +1331,13 @@
       saveState(0); renderAllViews(); closeEditVoucherModal(); toast(`واؤچر ${v.voucherNo} اپ ڈیٹ ہو گیا`);
     }
     function deleteVoucher(idx){ const v=state.vouchers[idx]; if(!v) return; if(!confirm(`واؤچر ${v.voucherNo} ڈیلیٹ کریں؟`)) return; state.vouchers.splice(idx,1); ['loans','neudra'].forEach(k=>{state[k]=(state[k]||[]).filter(x=>!(x.voucherNo===v.voucherNo&&x.date===v.date&&x.partyName===v.partyName&&Number(x.inflow||0)===Number(v.inflow||0)&&Number(x.outflow||0)===Number(v.outflow||0)));}); saveState(0); renderAllViews(); toast(`واؤچر ${v.voucherNo} ڈیلیٹ ہو گیا`); }
-    function printVoucherRow(idx){ const v=state.vouchers[idx]; if(!v) return; openVoucherPrint(v.voucherNo,v.date,v.folder||v.type,v.partyName,v.settlement||v.mode,[{date:v.date,label:v.mode||v.folder,inflow:v.inflow,outflow:v.outflow,note:v.narration}]); }
+    function printVoucherRow(idx){
+      const v=state.vouchers[idx]; if(!v) return;
+      const batch = v.voucherNo ? (state.vouchers||[]).filter(x=>x.voucherNo===v.voucherNo) : [v];
+      const evName = batch.map(x=>x.eventName||'').find(Boolean) || '';
+      const rows = batch.map(x=>({date:x.date,label:x.mode||x.folder,inflow:x.inflow,outflow:x.outflow,note:x.narration,eventName:x.eventName||''}));
+      openVoucherPrint(v.voucherNo,v.date,v.folder||v.type,v.partyName,v.settlement||v.mode,rows,evName);
+    }
     function findVoucherIdx(x){ return (state.vouchers||[]).findIndex(v=>v.voucherNo===x.voucherNo&&v.date===x.date&&v.partyName===x.partyName&&Number(v.inflow||0)===Number(x.inflow||0)&&Number(v.outflow||0)===Number(x.outflow||0)); }
 
     function renderTrialBalance(){ const el=document.getElementById('dashboardRecentBody'); if(!el) return; const recent=(state.vouchers||[]).slice(-10).reverse(); el.innerHTML=recent.map(v=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||v.type||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td class="num">${v.inflow?fmt(v.inflow):'—'}</td><td class="num">${v.outflow?fmt(v.outflow):'—'}</td><td>${esc(v.narration||'')}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:#64748b;">ابھی کوئی واؤچر نہیں</td></tr>'; }
