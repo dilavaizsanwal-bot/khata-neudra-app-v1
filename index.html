@@ -1189,54 +1189,62 @@
       const rEl = document.getElementById('wRate');
       const tEl = document.getElementById('wTotal');
       if(!qEl || !rEl || !tEl) return;
-      const q = Number(qEl.value||0), r = Number(rEl.value||0);
+      const q = Number(toEnDigits(qEl.value||0))||0, r = Number(toEnDigits(rEl.value||0))||0;
       if(!fromDirectTotal){
         if(q > 0 && r > 0) tEl.value = (q * r).toFixed(2);
       } else {
-        const tot = Number(tEl.value||0);
+        const tot = Number(toEnDigits(tEl.value||0))||0;
         if(q > 0 && tot > 0 && r === 0) rEl.value = (tot / q).toFixed(2);
       }
     }
     function saveWeddingExpenseVoucher(){
-      const date = document.getElementById('vDate').value;
-      const party = (document.getElementById('vParty').value || document.getElementById('vnHeaderVendor')?.value || '').trim();
-      const settlement = document.getElementById('vSettlement').value;
-      const headCode = document.getElementById('wHeadCode').value || '50-02-001';
-      const eventName = document.getElementById('wEvent').value.trim();
-      const item = document.getElementById('wItem').value.trim() || 'Wedding Expense';
-      const uom = document.getElementById('wUom').value;
-      const qty = Number(document.getElementById('wQty').value||0);
-      const rate = Number(document.getElementById('wRate').value||0);
-      let total = Number(document.getElementById('wTotal').value||0);
-      if(total <= 0 && qty > 0 && rate > 0) total = qty * rate;
-      if(total <= 0) return toast('مقدار/ریٹ یا ٹوٹل پرائس درج کریں');
-      const note = document.getElementById('wNote').value.trim();
-      const allowMinus = document.getElementById('wAllowMinus')?.checked !== false;
-      const autoSplit = Boolean(document.getElementById('wAutoSplit')?.checked);
-      const vNo = nextVoucherNo();
-      const detailLabel = `${item} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
+      try{
+        const date = document.getElementById('vDate')?.value || new Date().toISOString().slice(0,10);
+        const party = (document.getElementById('vParty')?.value || document.getElementById('vnHeaderVendor')?.value || '').trim();
+        const settlement = document.getElementById('vSettlement')?.value || '01-01-01-001 — Cash in Hand';
+        const headRaw = document.getElementById('wHeadCode')?.value || '50-02-001';
+        const headCode = extractCode(headRaw) || '50-02-001';
+        const eventName = (document.getElementById('wEvent')?.value || '').trim();
+        const item = (document.getElementById('wItem')?.value || '').trim() || 'Wedding Expense';
+        const uom = document.getElementById('wUom')?.value || 'Job';
+        const qty = Number(toEnDigits(document.getElementById('wQty')?.value || 0)) || 0;
+        const rate = Number(toEnDigits(document.getElementById('wRate')?.value || 0)) || 0;
+        let total = Number(toEnDigits(document.getElementById('wTotal')?.value || 0)) || 0;
+        if(total <= 0 && qty > 0 && rate > 0) total = qty * rate;
+        if(total <= 0) return toast('مقدار/ریٹ یا ٹوٹل پرائس درج کریں');
+        const note = (document.getElementById('wNote')?.value || '').trim();
+        const allowMinus = document.getElementById('wAllowMinus')?.checked !== false;
+        const autoSplit = Boolean(document.getElementById('wAutoSplit')?.checked);
+        if(!Array.isArray(state.vouchers)) state.vouchers = [];
+        const vNo = nextVoucherNo();
+        const detailLabel = `${item} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
 
-      const fundBal = (state.vouchers||[]).reduce((s,v)=>{
-        const c = String(v.coaCode||'');
-        if(c.startsWith('50-01') || c.startsWith('50-02')) return s + Number(v.inflow||0) - Number(v.outflow||0);
-        return s;
-      }, 0);
+        const fundBal = state.vouchers.reduce((s,v)=>{
+          const c = String(v.coaCode||'');
+          if(c.startsWith('50-01') || c.startsWith('50-02')) return s + Number(v.inflow||0) - Number(v.outflow||0);
+          return s;
+        }, 0);
 
-      if(autoSplit && fundBal > 0 && total > fundBal){
-        const fromFund = Number(fundBal.toFixed(2));
-        const fromCash = Number((total - fromFund).toFixed(2));
-        state.vouchers.push({voucherNo:vNo,lineNo:1,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement:'Wedding Fund (50-01/50-02)',inflow:0,outflow:fromFund,amount:fromFund,narration:`Auto-Split Fund ${note?'| '+note:''}`});
-        state.vouchers.push({voucherNo:vNo,lineNo:2,date,folder:'wedding',type:'wedding',coaCode:'01-01-01-001',partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:fromCash,amount:fromCash,narration:`Auto-Split Cash ${note?'| '+note:''}`});
-      } else {
-        const afterBal = fundBal - total;
-        const minusTag = (!allowMinus && afterBal < 0) ? ' [Warning: Fund Minus]' : (afterBal < 0 ? ` [Fund Minus: ${fmt(afterBal)}]` : '');
-        state.vouchers.push({voucherNo:vNo,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:total,amount:total,narration:(note?note+' ':'')+minusTag});
+        if(autoSplit && fundBal > 0 && total > fundBal){
+          const fromFund = Number(fundBal.toFixed(2));
+          const fromCash = Number((total - fromFund).toFixed(2));
+          state.vouchers.push({voucherNo:vNo,lineNo:1,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement:'Wedding Fund (50-01/50-02)',inflow:0,outflow:fromFund,amount:fromFund,narration:`Auto-Split Fund ${note?'| '+note:''}`});
+          state.vouchers.push({voucherNo:vNo,lineNo:2,date,folder:'wedding',type:'wedding',coaCode:'01-01-01-001',partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:fromCash,amount:fromCash,narration:`Auto-Split Cash ${note?'| '+note:''}`});
+        } else {
+          const afterBal = fundBal - total;
+          const minusTag = (!allowMinus && afterBal < 0) ? ' [Warning: Fund Minus]' : (afterBal < 0 ? ` [Fund Minus: ${fmt(afterBal)}]` : '');
+          state.vouchers.push({voucherNo:vNo,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:total,amount:total,narration:(note?note+' ':'')+minusTag});
+        }
+
+        ['wItem','wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+        const qEl = document.getElementById('wQty'); if(qEl) qEl.value='1';
+        saveCarrySnapshot(); saveState(1); renderAllViews();
+        toast(`ویڈنگ واؤچر ${vNo} محفوظ ہو گیا`);
+        openVoucherPrint(vNo,date,'wedding',party,settlement,[{date,label:`${headCode} • ${detailLabel}`,inflow:0,outflow:total,note:note||`Event: ${eventName||'Wedding'}`}]);
+      }catch(err){
+        console.error(err);
+        toast('Save error: ' + (err?.message || err));
       }
-
-      ['wItem','wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-      document.getElementById('wQty').value='1';
-      saveCarrySnapshot(); saveState(1); renderAllViews();
-      openVoucherPrint(vNo,date,'wedding',party,settlement,[{date,label:`${headCode} • ${detailLabel}`,inflow:0,outflow:total,note:note||`Event: ${eventName||'Wedding'}`}]);
     }
 
     function saveConstPurchase(){
