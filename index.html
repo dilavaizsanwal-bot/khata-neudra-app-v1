@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M. Abbas Talib Expense — V26.3 Core</title>
+  <title>M. Abbas Talib Expense — V26.4 Core</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23ffffff'>AT</text></svg>" />
   <style>
     :root { --navy:#0b2545; --navy-2:#13315c; --bg:#f3f6fa; --card:#fff; --border:#dce3ec; --text:#162232; --muted:#64748b; --green:#16a34a; --red:#dc2626; --blue:#2563eb; --amber:#d97706; --purple:#7c3aed; }
@@ -45,7 +45,7 @@
     .card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
     .tab-panel { display:none; }
     .tab-panel.active { display:block; }
-    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:12px; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:12px; }
     label.fld { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
     .fld.hidden-fld { display:none; }
     .date-num-hint { font-size:11px; color:var(--navy); font-weight:700; }
@@ -67,9 +67,9 @@
     .btn.primary { background:var(--green); }
     .btn.secondary { background:#e2e8f0; color:var(--text); }
     .btn.warn { background:var(--amber); color:#fff; }
-    .act-btn { border:0; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer; margin-right:4px; }
-    .act-edit{background:#dbeafe;color:#1d4ed8} .act-del{background:#fee2e2;color:#b91c1c}
-    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:680px; }
+    .act-btn { border:0; border-radius:6px; padding:4px 7px; font-size:11px; font-weight:700; cursor:pointer; margin-right:3px; }
+    .act-edit{background:#dbeafe;color:#1d4ed8} .act-del{background:#fee2e2;color:#b91c1c} .act-print{background:#e2e8f0;color:#0f172a}
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:700px; }
     th, td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
     th { background:#f1f5f9; color:var(--navy); font-weight:700; white-space:nowrap; }
     td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
@@ -91,7 +91,7 @@
     <div>
       <div class="brand">
         <img src="logo.jpg" alt="Logo" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><rect width='80' height='80' rx='16' fill='#0b2545'/><text x='40' y='47' text-anchor='middle' font-family='Arial' font-size='24' font-weight='bold' fill='#fff'>AT</text></svg>`);" />
-        <div><h1>M. Abbas Talib Expense</h1><p>V24 Pakistan • V26.3 Core</p></div>
+        <div><h1>M. Abbas Talib Expense</h1><p>V24 Pakistan • V26.4 Core</p></div>
       </div>
       <div class="nav-list">
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard',this)"><span>Dashboard &amp; Trial Balance</span><span class="tab-count" id="cnt-dashboard">0</span></button>
@@ -156,12 +156,12 @@
     <datalist id="eventList"></datalist>
 
     <section class="tab-panel active" id="panel-dashboard">
-      <div class="card"><div class="card-head"><strong>Trial Balance Summary (COA)</strong></div><table><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th class="num">Net Balance (PKR)</th></tr></thead><tbody id="trialBalanceBody"></tbody></table></div>
+      <div class="card"><div class="card-head"><strong>Trial Balance Summary (COA)</strong><button class="btn no-print" onclick="window.print()">Print / Save PDF</button></div><table><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Inflow (+)</th><th class="num">Outflow (-)</th><th class="num">Net Balance (PKR)</th></tr></thead><tbody id="trialBalanceBody"></tbody></table></div>
     </section>
 
     <section class="tab-panel" id="panel-reports">
       <div class="card">
-        <div class="card-head no-print"><strong>Reports &amp; Statements (Head Segregation)</strong><button class="btn" onclick="window.print()">Print Report</button></div>
+        <div class="card-head no-print"><strong>Reports &amp; Statements (Head Segregation)</strong><button class="btn" onclick="window.print()">Print / Save PDF</button></div>
         <div class="report-pills no-print" id="reportPills">
           <button class="r-pill active" data-head="all" onclick="setReportHead('all',this)">All Heads</button>
           <button class="r-pill" data-head="loan" onclick="setReportHead('loan',this)">Udhar / Loan</button>
@@ -254,13 +254,28 @@
     </section>
 
     <section class="tab-panel" id="panel-neudra"><div class="card"><div class="card-head"><strong>Neudrajaat Ledger</strong></div><table><thead><tr><th>Date</th><th>Ref</th><th>COA</th><th>Party</th><th>Event</th><th>Mode</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="neudraBody"></tbody></table></div></section>
-    <section class="tab-panel" id="panel-loans"><div class="card"><div class="card-head"><strong>Loan Ledger</strong></div><table><thead><tr><th>Date</th><th>Voucher</th><th>Party</th><th>Type</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="loansBody"></tbody></table></div></section>
+
+    <section class="tab-panel" id="panel-loans">
+      <div class="card">
+        <div class="card-head no-print"><strong>Udhar / Loan Ledger</strong><button class="btn" onclick="window.print()">Print / Save PDF</button></div>
+        <div class="form-grid no-print">
+          <label class="fld">Vendor<select id="loanFilterVendor" onchange="renderLoans()"><option value="">All Vendors</option></select></label>
+          <label class="fld">Loan Type<select id="loanFilterType" onchange="renderLoans()"><option value="">All Types</option><option value="Loan Given">Loan Given</option><option value="Loan Taken">Loan Taken</option><option value="Loan Pay Back">Loan Pay Back</option><option value="Loan Receive Back">Loan Receive Back</option></select></label>
+          <label class="fld">Search<input type="text" id="loanFilterSearch" placeholder="Remarks, voucher..." oninput="renderLoans()" /></label>
+          <label class="fld">From Date<input type="date" id="loanFrom" onchange="renderLoans()" /></label>
+          <label class="fld">To Date<input type="date" id="loanTo" onchange="renderLoans()" /></label>
+        </div>
+        <table><thead><tr><th>Date</th><th>Voucher</th><th>Party</th><th>Type</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="loansBody"></tbody></table>
+      </div>
+    </section>
+
     <section class="tab-panel" id="panel-installments"><div class="card"><div class="card-head"><strong>Installments &amp; BC Plans</strong></div><div id="installmentPlansContainer"></div></div></section>
     <section class="tab-panel" id="panel-parties"><div class="card"><div class="card-head"><strong>Parties</strong></div><table><thead><tr><th>ID</th><th>Name</th><th>Parentage</th><th>Phone</th><th>Address</th></tr></thead><tbody id="partiesBody"></tbody></table></div></section>
+
     <section class="tab-panel" id="panel-coa">
       <div class="card">
-        <div class="card-head"><strong>Chart of Accounts (COA)</strong></div>
-        <div class="merge-box">
+        <div class="card-head no-print"><strong>Chart of Accounts (COA)</strong><button class="btn" onclick="window.print()">Print / Save PDF</button></div>
+        <div class="merge-box no-print">
           <strong>Merge Two COA Codes (تمام ڈیٹا سمیت ضم کریں)</strong>
           <div class="form-grid" style="margin-top:8px;margin-bottom:8px;">
             <label class="fld">Source Code<select id="mergeSourceCode"></select></label>
@@ -268,10 +283,21 @@
           </div>
           <button type="button" class="btn warn" onclick="mergeSelectedCOA()">Merge Selected Codes</button>
         </div>
-        <table><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th>Actions</th></tr></thead><tbody id="coaBody"></tbody></table>
+        <table><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="no-print">Actions</th></tr></thead><tbody id="coaBody"></tbody></table>
       </div>
     </section>
-    <section class="tab-panel" id="panel-vouchers"><div class="card"><div class="card-head"><strong>Vouchers Log</strong></div><table><thead><tr><th>Voucher</th><th>Date</th><th>Folder</th><th>COA</th><th>Party</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="vouchersBody"></tbody></table></div></section>
+
+    <section class="tab-panel" id="panel-vouchers">
+      <div class="card">
+        <div class="card-head no-print"><strong>Vouchers &amp; Print Log</strong><button class="btn" onclick="window.print()">Print / Save PDF</button></div>
+        <div class="form-grid no-print">
+          <label class="fld">Folder<select id="vlogFolder" onchange="renderVouchersLog()"><option value="">All Folders</option><option value="income">income</option><option value="expense">expense</option><option value="loan">loan</option><option value="neudra">neudra</option><option value="construction">construction</option><option value="installment">installment</option></select></label>
+          <label class="fld">Party<select id="vlogParty" onchange="renderVouchersLog()"><option value="">All Parties</option></select></label>
+          <label class="fld">Search<input type="text" id="vlogSearch" placeholder="V-015, COA, remarks..." oninput="renderVouchersLog()" /></label>
+        </div>
+        <table><thead><tr><th>Voucher</th><th>Date</th><th>Folder</th><th>COA</th><th>Party</th><th>Settlement</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead><tbody id="vouchersBody"></tbody></table>
+      </div>
+    </section>
   </main>
 
   <div class="modal-backdrop" id="printModal">
@@ -326,6 +352,8 @@
       const tb=btn||document.querySelector(`.nav-btn[data-tab="${tab}"]`);
       if(tb){ tb.classList.add('active'); document.getElementById('pageTitle').textContent=tb.querySelector('span').textContent; }
       if(tab==='reports') renderReports();
+      if(tab==='loans') renderLoans();
+      if(tab==='vouchers') renderVouchersLog();
     }
     function openPdfStyleReports(){ switchTab('reports'); }
     function setReportHead(head,btn){ currentReportHead=head; document.querySelectorAll('.r-pill').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active'); renderReports(); }
@@ -367,7 +395,10 @@
         state.vouchers.push(v); state.loans.push(v);
       });
       const rows=[...vLoanDraft], count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveState(count); renderAllViews();
-      document.getElementById('printModalBody').innerHTML=`<h3>Loan Voucher: ${vNo}</h3><p><b>Vendor:</b> ${party} | <b>Settlement:</b> ${settlement}</p><table><thead><tr><th>Date</th><th>Type</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDMY(r.date)}</td><td>${LOAN_LABELS[r.kind]}</td><td class="num">${fmt(r.inflow)}</td><td class="num">${fmt(r.outflow)}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>`;
+      openVoucherPrint(vNo, party, settlement, rows.map(r=>({date:r.date,label:LOAN_LABELS[r.kind],inflow:r.inflow,outflow:r.outflow,note:r.note})));
+    }
+    function openVoucherPrint(vNo, party, settlement, rows){
+      document.getElementById('printModalBody').innerHTML=`<h3>Voucher: ${vNo}</h3><p><b>Party:</b> ${party||'-'} | <b>Settlement:</b> ${settlement||'-'}</p><table><thead><tr><th>Date</th><th>Type</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDMY(r.date)}</td><td>${r.label||''}</td><td class="num">${fmt(r.inflow)}</td><td class="num">${fmt(r.outflow)}</td><td>${r.note||''}</td></tr>`).join('')}</tbody></table>`;
       document.getElementById('printModal').classList.add('show');
     }
     function closePrintModal(){ document.getElementById('printModal').classList.remove('show'); }
@@ -397,6 +428,93 @@
       saveState(1); renderAllViews(); toast('واؤچر محفوظ ہو گیا');
     }
 
+    function editVoucher(idx){
+      const v = state.vouchers[idx];
+      if (!v) return;
+      const newDate = prompt('Date (YYYY-MM-DD):', v.date || '');
+      if (newDate === null) return;
+      const newParty = prompt('Party / Vendor:', v.partyName || '');
+      if (newParty === null) return;
+      const newAmt = prompt('Amount (PKR):', String(v.inflow || v.outflow || v.amount || 0));
+      if (newAmt === null) return;
+      const amt = Number(newAmt);
+      if (isNaN(amt) || amt < 0) return toast('غلط رقم');
+      const newNote = prompt('Remarks:', v.narration || '');
+      if (newNote === null) return;
+      const oldVNo = v.voucherNo, oldDate = v.date, oldParty = v.partyName;
+      v.date = newDate.trim() || v.date;
+      v.partyName = newParty.trim();
+      if (Number(v.inflow || 0) > 0) v.inflow = amt; else v.outflow = amt;
+      v.amount = amt;
+      v.narration = newNote.trim();
+      ['loans','neudra'].forEach(k=>{
+        (state[k]||[]).forEach(x=>{
+          if(x.voucherNo===oldVNo && x.date===oldDate && x.partyName===oldParty){
+            x.date=v.date; x.partyName=v.partyName; x.inflow=v.inflow; x.outflow=v.outflow; x.amount=v.amount; x.narration=v.narration;
+          }
+        });
+      });
+      saveState(0); renderAllViews(); toast(`واؤچر ${v.voucherNo} اپ ڈیٹ ہو گیا`);
+    }
+
+    function deleteVoucher(idx){
+      const v = state.vouchers[idx];
+      if (!v) return;
+      if (!confirm(`واؤچر ${v.voucherNo} (${v.partyName || ''} - ${fmt(v.inflow || v.outflow)}) ڈیلیٹ کریں؟`)) return;
+      state.vouchers.splice(idx, 1);
+      ['loans','neudra'].forEach(k=>{
+        state[k] = (state[k]||[]).filter(x => !(x.voucherNo===v.voucherNo && x.date===v.date && x.partyName===v.partyName && Number(x.inflow||0)===Number(v.inflow||0) && Number(x.outflow||0)===Number(v.outflow||0)));
+      });
+      saveState(0); renderAllViews(); toast(`واؤچر ${v.voucherNo} ڈیلیٹ ہو گیا`);
+    }
+
+    function printVoucherRow(idx){
+      const v = state.vouchers[idx];
+      if (!v) return;
+      openVoucherPrint(v.voucherNo, v.partyName, v.settlement || v.mode, [{date:v.date,label:v.folder||v.type,inflow:v.inflow,outflow:v.outflow,note:v.narration}]);
+    }
+
+    function renderVouchersLog(){
+      const vList = state.vouchers || [];
+      const fEl = document.getElementById('vlogFolder'), pEl = document.getElementById('vlogParty'), qEl = document.getElementById('vlogSearch');
+      const curP = pEl?.value || '';
+      if (pEl) {
+        pEl.innerHTML = '<option value="">All Parties</option>' + [...new Set(vList.map(v=>v.partyName).filter(Boolean))].sort().map(x=>`<option value="${x}">${x}</option>`).join('');
+        pEl.value = curP;
+      }
+      const fVal = (fEl?.value||'').toLowerCase(), pVal = pEl?.value||'', qVal = (qEl?.value||'').trim().toLowerCase();
+      const rows = vList.map((v,idx)=>({v,idx})).filter(({v})=>{
+        if (fVal && String(v.folder||v.type||'').toLowerCase() !== fVal) return false;
+        if (pVal && v.partyName !== pVal) return false;
+        if (qVal && !`${v.voucherNo||''} ${v.coaCode||''} ${v.partyName||''} ${v.narration||''}`.toLowerCase().includes(qVal)) return false;
+        return true;
+      });
+      document.getElementById('vouchersBody').innerHTML = rows.map(({v,idx})=>`<tr><td>${v.voucherNo||''}</td><td>${fmtDMY(v.date)}</td><td>${v.folder||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.settlement||v.mode||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td><td class="no-print"><button class="act-btn act-edit" onclick="editVoucher(${idx})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${idx})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${idx})">Print</button></td></tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی واؤچر نہیں</td></tr>';
+    }
+
+    function renderLoans(){
+      const lList = state.loans || [];
+      const vEl = document.getElementById('loanFilterVendor'), tEl = document.getElementById('loanFilterType');
+      const curV = vEl?.value || '';
+      if (vEl) {
+        vEl.innerHTML = '<option value="">All Vendors</option>' + [...new Set(lList.map(v=>v.partyName).filter(Boolean))].sort().map(x=>`<option value="${x}">${x}</option>`).join('');
+        vEl.value = curV;
+      }
+      const vVal = vEl?.value||'', tVal = (tEl?.value||'').toLowerCase(), qVal = (document.getElementById('loanFilterSearch')?.value||'').trim().toLowerCase();
+      const from = document.getElementById('loanFrom')?.value||'', to = document.getElementById('loanTo')?.value||'';
+      const rows = lList.filter(v=>{
+        if (vVal && v.partyName !== vVal) return false;
+        if (tVal && !String(v.mode||'').toLowerCase().includes(tVal)) return false;
+        if (from && (v.date||'') < from) return false;
+        if (to && (v.date||'') > to) return false;
+        if (qVal && !`${v.voucherNo||''} ${v.partyName||''} ${v.mode||''} ${v.narration||''}`.toLowerCase().includes(qVal)) return false;
+        return true;
+      });
+      let tIn=0, tOut=0;
+      const html = rows.map(v=>{ tIn+=Number(v.inflow||0); tOut+=Number(v.outflow||0); return `<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.partyName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`; }).join('');
+      document.getElementById('loansBody').innerHTML = (html || '<tr><td colspan="8" style="text-align:center;color:#64748b;">کوئی لون ریکارڈ نہیں</td></tr>') + `<tr class="grand-total"><td colspan="5">TOTAL (${rows.length}) • Net Balance: ${fmt(tIn - tOut)}</td><td class="num">${fmt(tIn)}</td><td class="num">${fmt(tOut)}</td><td></td></tr>`;
+    }
+
     function renderReports(){
       const vList=state.vouchers||[];
       const fill=(id,vals,def)=>{ const el=document.getElementById(id); if(!el)return; const cur=el.value; el.innerHTML=`<option value="">${def}</option>`+[...new Set(vals.filter(Boolean))].sort().map(x=>`<option value="${x}">${x}</option>`).join(''); el.value=cur; };
@@ -417,7 +535,7 @@
       });
       let tIn=0,tOut=0;
       const html=rows.map(v=>{ tIn+=Number(v.inflow||0); tOut+=Number(v.outflow||0); return `<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.folder||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.mode||''} / ${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`; }).join('');
-      document.getElementById('reportTableBody').innerHTML=(html||'<tr><td colspan="9" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں</td></tr>')+`<tr class="grand-total"><td colspan="6">TOTAL (${rows.length})</td><td class="num">${fmt(tIn)}</td><td class="num">${fmt(tOut)}</td><td></td></tr>`;
+      document.getElementById('reportTableBody').innerHTML=(html||'<tr><td colspan="9" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں</td></tr>')+`<tr class="grand-total"><td colspan="6">TOTAL (${rows.length}) • Net Balance: ${fmt(tIn - tOut)}</td><td class="num">${fmt(tIn)}</td><td class="num">${fmt(tOut)}</td><td></td></tr>`;
     }
 
     function mergeSelectedCOA(){ const src=document.getElementById('mergeSourceCode').value, dst=document.getElementById('mergeTargetCode').value; if(!src||!dst||src===dst)return toast('دو مختلف کوڈز چنیں'); if(!confirm(`Merge ${src} → ${dst}?`))return; ['vouchers','neudra','loans'].forEach(k=>{ state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v); }); state.coa=(state.coa||[]).filter(a=>a.code!==src); saveState(0); renderAllViews(); toast('Merge مکمل'); }
@@ -443,14 +561,12 @@
       const coaListHtml=(state.coa||[]).map(a=>`<option value="${a.code} — ${a.name}"></option>`).join('');
       document.getElementById('coaList').innerHTML=coaListHtml;
       document.getElementById('partyAndCoaList').innerHTML=(state.parties||[]).map(p=>`<option value="${p.name}"></option>`).join('')+coaListHtml;
-      document.getElementById('coaBody').innerHTML=(state.coa||[]).map((a,i)=>`<tr><td>${a.code}</td><td>${a.name}</td><td>${a.category||''}</td><td>${a.normalSide||''}</td><td><button class="act-btn act-edit" onclick="editCOA(${i})">Edit</button><button class="act-btn act-del" onclick="deleteCOA(${i})">Delete</button></td></tr>`).join('');
-      document.getElementById('vouchersBody').innerHTML=vList.map(v=>`<tr><td>${v.voucherNo||''}</td><td>${fmtDMY(v.date)}</td><td>${v.folder||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.settlement||v.mode||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
+      document.getElementById('coaBody').innerHTML=(state.coa||[]).map((a,i)=>`<tr><td>${a.code}</td><td>${a.name}</td><td>${a.category||''}</td><td>${a.normalSide||''}</td><td class="no-print"><button class="act-btn act-edit" onclick="editCOA(${i})">Edit</button><button class="act-btn act-del" onclick="deleteCOA(${i})">Delete</button></td></tr>`).join('');
       document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.eventName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
-      document.getElementById('loansBody').innerHTML=lList.map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.partyName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
-      renderReports(); updateDateHints(); renderBackupReminder();
+      renderVouchersLog(); renderLoans(); renderReports(); updateDateHints(); renderBackupReminder();
     }
 
-    function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`abbas-talib-v26-3-${new Date().toISOString().slice(0,10)}.json`; a.click(); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
+    function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`abbas-talib-v26-4-${new Date().toISOString().slice(0,10)}.json`; a.click(); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
     function importJSON(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p); saveState(0); renderAllViews(); toast('JSON لوڈ ہو گیا'); }catch(err){ toast(err.message); } }; r.readAsText(f); }
     function resetDemoData(){ if(confirm('Reset?')){ state=structuredClone(DEFAULT_STATE); saveState(0); renderAllViews(); } }
     async function pushToFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ'); try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})}); if(!r.ok)throw new Error(r.status); toast('کلاؤڈ پر محفوظ ہو گیا'); }catch(e){ toast(e.message); } }
