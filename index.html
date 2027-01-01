@@ -276,13 +276,13 @@
               <option value="01-01-01-005 — Credit Card">Credit Card (کریڈٹ کارڈ)</option>
             </select>
           </label>
-          <label class="fld">COA Account (Searchable)
+          <label class="fld fld-coa">COA Account (Searchable)
             <div class="combo-row">
               <input type="text" id="vCoa" list="coaList" placeholder="Search COA code or name..." />
               <button type="button" class="mini-add green" title="Add New COA Code" onclick="openNewCoaModal('vCoa')">+ COA</button>
             </div>
           </label>
-          <label class="fld">Vendor / Party
+          <label class="fld fld-party">Vendor / Party
             <div class="combo-row">
               <input type="text" id="vParty" list="partyAndCoaList" placeholder="Search vendor or party..." oninput="renderVLoanLock(); onConstVendorChange();" />
               <button type="button" class="mini-add" title="Add New Party" onclick="quickAddParty('vParty')">+</button>
@@ -764,6 +764,9 @@
       document.getElementById('vNeudraBatchBox').classList.toggle('show', t==='neudra');
       document.getElementById('vInstBox').classList.toggle('show', t==='installment');
       document.getElementById('vConstBox').classList.toggle('show', t==='construction');
+      const hideCoaPartyForNeudra = (t === 'neudra');
+      document.querySelector('.fld-coa')?.classList.toggle('hidden-fld', hideCoaPartyForNeudra);
+      document.querySelector('.fld-party')?.classList.toggle('hidden-fld', hideCoaPartyForNeudra);
       document.getElementById('vAmountFld').classList.toggle('hidden-fld', isSpecial);
       document.getElementById('vNoteFld').classList.toggle('hidden-fld', isSpecial);
       document.getElementById('saveVoucherBtn').style.display = isSpecial ? 'none' : 'inline-block';
@@ -930,7 +933,7 @@
     }
 
     // === NEUDRAJAAT ===
-    function toggleVNeudraLock(){ vNeudraLocked=!vNeudraLocked; ['vDate','vParty','vnDir','vnEvent'].forEach(id=>document.getElementById(id).disabled=vNeudraLocked); toast(vNeudraLocked?'نیوندرا ہیڈر لاک':'ان لاک'); }
+    function toggleVNeudraLock(){ vNeudraLocked=!vNeudraLocked; ['vDate','vnDir','vnEvent'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=vNeudraLocked; }); toast(vNeudraLocked?'نیوندرا ہیڈر لاک':'ان لاک'); }
     function saveNeudraVoucher(){
       const date=document.getElementById('vDate').value;
       const party=document.getElementById('vParty').value.trim();
@@ -942,7 +945,8 @@
       const note=document.getElementById('vnNote').value.trim();
       if(amt<=0) return toast('رقم درج کریں');
       const vNo=nextVoucherNo();
-      const coaCode = extractCode(document.getElementById('vCoa').value) || (dir==='inflow'?'50-01-000':'50-20-000');
+      const evCoa = extractCode(eventName);
+      const coaCode = (evCoa && evCoa.startsWith('50-')) ? evCoa : (extractCode(document.getElementById('vCoa').value) || (dir==='inflow'?'50-01-000':'50-20-000'));
       const v={voucherNo:vNo,sourceRef:document.getElementById('vRef').value.trim(),date,folder:'neudra',type:'neudra',coaCode,partyName:party,eventName,mode:item,settlement,inflow:dir==='inflow'?amt:0,outflow:dir==='outflow'?amt:0,amount:amt,narration:note};
       state.vouchers.push(v); state.neudra.push(v);
       document.getElementById('vnAmount').value=''; document.getElementById('vnNote').value='';
@@ -1411,7 +1415,7 @@
       const renderMenu = ()=>{
         const q = (input.value||'').trim().toLowerCase();
         const items = getItems();
-        const matches = items.filter(it => !q || String(it.label).toLowerCase().includes(q) || String(it.value).toLowerCase().includes(q)).slice(0,40);
+        const matches = items.filter(it => !q || String(it.label).toLowerCase().includes(q) || String(it.value).toLowerCase().includes(q)).slice(0,150);
         if(!matches.length){ menu.style.display='none'; return; }
         menu.innerHTML = matches.map((it,idx)=>`<div data-i="${idx}" style="padding:7px 10px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #eef2f6;">${esc(it.label)}</div>`).join('');
         menu.querySelectorAll('div').forEach((div,idx)=>{
@@ -1445,6 +1449,11 @@
       attachSearchableSelect(document.getElementById('vParty'), getPartyCoaItems, ()=>renderVLoanLock());
       attachSearchableSelect(document.getElementById('instVendor'), getPartyCoaItems);
       attachSearchableSelect(document.getElementById('evParty'), getPartyCoaItems);
+      const getEventItems = () => {
+        const opts = [...document.querySelectorAll('#eventList option')].map(o=>o.value).filter(Boolean);
+        return [...new Set(opts)].map(v=>({value:v, label:v}));
+      };
+      attachSearchableSelect(document.getElementById('vnEvent'), getEventItems);
     }
 
     function renderAllViews(){
@@ -1475,7 +1484,20 @@
       const coaListHtml=(state.coa||[]).map(a=>`<option value="${esc(a.code)} — ${esc(a.name)}"></option>`).join('');
       document.getElementById('coaList').innerHTML=coaListHtml;
       document.getElementById('partyAndCoaList').innerHTML=(state.parties||[]).map(p=>`<option value="${esc(p.name)}"></option>`).join('')+coaListHtml;
-      const events=[...new Set((state.neudra||[]).map(v=>v.eventName).filter(Boolean).concat(['شادی سعدیہ عباس','شادی نازیہ عباس']))];
+      const coaEvents = (state.coa||[])
+        .filter(a => {
+          const c = String(a.code||'');
+          const txt = `${a.code||''} ${a.name||''} ${a.category||''}`.toLowerCase();
+          return c.startsWith('50-') || txt.includes('event') || txt.includes('wedding') || txt.includes('neudra') || txt.includes('شادی') || txt.includes('نیوندرا');
+        })
+        .map(a => `${a.code} — ${a.name}`);
+      const events=[...new Set(
+        (state.neudra||[]).map(v=>v.eventName)
+        .concat((state.vouchers||[]).filter(v=>String(v.folder||v.type||'').toLowerCase()==='neudra').map(v=>v.eventName))
+        .concat(coaEvents)
+        .concat(['شادی سعدیہ عباس','شادی نازیہ عباس'])
+        .filter(Boolean)
+      )];
       document.getElementById('eventList').innerHTML=events.map(e=>`<option value="${esc(e)}"></option>`).join('');
 
       document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>{
