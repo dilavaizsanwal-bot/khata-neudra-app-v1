@@ -133,7 +133,7 @@
         <div><h1>M. Abbas Talib Expense</h1><p>V27.0 • Official Edition</p></div>
       </div>
       <div class="nav-list">
-        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard',this)"><span>Dashboard &amp; Trial Balance</span><span class="tab-count" id="cnt-dashboard">0</span></button>
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard',this)"><span>Dashboard</span><span class="tab-count" id="cnt-dashboard">0</span></button>
         <button class="nav-btn" data-tab="reports" onclick="switchTab('reports',this)"><span>Official Reports &amp; Statements</span><span class="tab-count" id="cnt-reports">0</span></button>
         <button class="nav-btn" data-tab="voucher" onclick="switchTab('voucher',this)"><span>Voucher Entry (All Modes)</span><span class="tab-count" id="cnt-voucher">0</span></button>
         <button class="nav-btn" data-tab="neudra" onclick="switchTab('neudra',this)"><span>Neudrajaat (Event Ledger)</span><span class="tab-count" id="cnt-neudra">0</span></button>
@@ -156,7 +156,7 @@
 
   <main class="main">
     <div class="topbar">
-      <h2 id="pageTitle">Dashboard &amp; Trial Balance</h2>
+      <h2 id="pageTitle">Dashboard</h2>
       <div class="status-pills">
         <span class="pill online" id="netStatusPill">Online</span>
         <span class="pill" id="storageStatus">LocalStorage Synced</span>
@@ -202,14 +202,15 @@
     <section class="tab-panel active" id="panel-dashboard">
       <div class="card">
         <div class="card-head">
-          <strong>Trial Balance Summary (COA)</strong>
-          <div style="display:flex;gap:8px;">
-            <button class="btn no-print" onclick="printTrialBalanceOfficial()">Official Print / PDF</button>
+          <strong>Quick Summary &amp; Recent Vouchers</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary" onclick="switchTab('reports'); setReportHead('trial', document.querySelector('#reportPills .r-pill[data-head=trial]'));">Open Trial Balance in Reports</button>
+            <button class="btn primary" onclick="switchTab('voucher')">+ New Voucher</button>
           </div>
         </div>
         <table>
-          <thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Debit / Outflow (Dr.)</th><th class="num">Credit / Inflow (Cr.)</th><th class="num">Net Balance (PKR)</th></tr></thead>
-          <tbody id="trialBalanceBody"></tbody>
+          <thead><tr><th>Voucher</th><th>Date</th><th>Folder</th><th>COA</th><th>Party</th><th class="num">Inflow (Cr.)</th><th class="num">Outflow (Dr.)</th><th>Remarks</th></tr></thead>
+          <tbody id="dashboardRecentBody"></tbody>
         </table>
       </div>
     </section>
@@ -231,6 +232,7 @@
           <button class="r-pill" data-head="construction" onclick="setReportHead('construction',this)">Construction</button>
           <button class="r-pill" data-head="income" onclick="setReportHead('income',this)">Income</button>
           <button class="r-pill" data-head="expense" onclick="setReportHead('expense',this)">Expense</button>
+          <button class="r-pill" data-head="trial" onclick="setReportHead('trial',this)">Trial Balance (COA)</button>
         </div>
         <div class="form-grid no-print">
           <label class="fld">Vendor / Party<select id="repVendor" onchange="renderReports()"><option value="">All Vendors</option></select></label>
@@ -875,12 +877,10 @@
     }
 
     function printTrialBalanceOfficial(){
-      const html = `<div class="official-sheet">${buildOfficialHeader('TRIAL BALANCE (COA)')}
-        <table class="official-table"><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Side</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Net Balance</th></tr></thead>
-        <tbody>${document.getElementById('trialBalanceBody').innerHTML}</tbody></table>
-        <div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Checked By</div></div><div><div class="official-sig-line">Authorized Sign</div></div></div></div>`;
-      document.getElementById('printModalBody').innerHTML = html;
-      document.getElementById('printModal').classList.add('show');
+      switchTab('reports');
+      const btn = document.querySelector('#reportPills .r-pill[data-head="trial"]');
+      setReportHead('trial', btn);
+      openOfficialStatementPrint();
     }
 
     function openOfficialStatementPrint(){
@@ -1234,22 +1234,10 @@
 
     // === RENDERERS ===
     function renderTrialBalance(){
-      const map = new Map();
-      (state.coa||[]).forEach(a=>map.set(a.code, {code:a.code, name:a.name, category:a.category||'', side:a.normalSide||'Debit', dr:0, cr:0}));
-      (state.vouchers||[]).forEach(v=>{
-        const code = v.coaCode || '99-99-999';
-        if(!map.has(code)) map.set(code, {code, name:'Unmapped Account', category:'Suspense', side:'Debit', dr:0, cr:0});
-        const r = map.get(code);
-        r.dr += Number(v.outflow||0);
-        r.cr += Number(v.inflow||0);
-      });
-      let tDr=0, tCr=0;
-      const rows=[...map.values()].map(r=>{
-        tDr+=r.dr; tCr+=r.cr;
-        const net = r.cr - r.dr;
-        return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;
-      }).join('');
-      document.getElementById('trialBalanceBody').innerHTML = rows + `<tr class="grand-total"><td colspan="4">GRAND TOTAL</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td><td class="num">${fmt(Math.abs(tCr-tDr))} ${(tCr-tDr)>=0?'Cr.':'Dr.'}</td></tr>`;
+      const el = document.getElementById('dashboardRecentBody');
+      if(!el) return;
+      const recent = (state.vouchers||[]).slice(-10).reverse();
+      el.innerHTML = recent.map(v=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||v.type||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td class="num">${v.inflow?fmt(v.inflow):'—'}</td><td class="num">${v.outflow?fmt(v.outflow):'—'}</td><td>${esc(v.narration||'')}</td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">ابھی کوئی واؤچر نہیں</td></tr>';
     }
 
     function renderReports(){
@@ -1286,6 +1274,39 @@
         </tr>`;
       }).join('');
 
+      if(currentReportHead === 'trial'){
+        const map = new Map();
+        (state.coa||[]).forEach(a=>map.set(a.code, {code:a.code, name:a.name, category:a.category||'', side:a.normalSide||'Debit', dr:0, cr:0}));
+        (state.vouchers||[]).forEach(v=>{
+          const code = v.coaCode || '99-99-999';
+          if(!map.has(code)) map.set(code, {code, name:'Unmapped Account', category:'Suspense', side:'Debit', dr:0, cr:0});
+          const r = map.get(code);
+          r.dr += Number(v.outflow||0);
+          r.cr += Number(v.inflow||0);
+        });
+        let tDr=0, tCr=0;
+        const tbRows=[...map.values()].filter(r=>{
+          if(q && !`${r.code} ${r.name} ${r.category}`.toLowerCase().includes(q)) return false;
+          return true;
+        }).map(r=>{
+          tDr+=r.dr; tCr+=r.cr;
+          const net = r.cr - r.dr;
+          return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;
+        }).join('');
+        document.getElementById('officialReportPreviewArea').innerHTML = `
+          <div class="official-sheet">
+            ${buildOfficialHeader('TRIAL BALANCE (COA)', vf||null)}
+            <table class="official-table">
+              <thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Net Balance</th></tr></thead>
+              <tbody>
+                ${tbRows || '<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی اکاؤنٹ نہیں ملا</td></tr>'}
+                <tr class="total-row"><td colspan="4">GRAND TOTAL</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td><td class="num">${fmt(Math.abs(tCr-tDr))} ${(tCr-tDr)>=0?'Cr.':'Dr.'}</td></tr>
+              </tbody>
+            </table>
+            <div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div>
+          </div>`;
+        return;
+      }
       const titleTag = vf ? 'VENDOR ACCOUNT STATEMENT' : (currentReportHead.toUpperCase() + ' REPORT');
       const net = tCr - tDr;
       document.getElementById('officialReportPreviewArea').innerHTML = `
@@ -1377,6 +1398,55 @@
       document.getElementById('partiesBody').innerHTML=(state.parties||[]).map((p,i)=>`<tr><td>${esc(p.partyId||'')}</td><td>${esc(p.name||'')}</td><td>${esc(p.parentage||'')}</td><td>${esc(p.phone||'')}</td><td>${esc(p.address||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editParty(${i})">Edit</button><button class="act-btn act-del" onclick="deleteParty(${i})">Del</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">کوئی پارٹی نہیں</td></tr>';
     }
 
+    function attachSearchableSelect(input, getItems, onSelect){
+      if(!input || input.dataset.searchableBound) return;
+      input.dataset.searchableBound = '1';
+      input.removeAttribute('list');
+      const wrap = input.parentElement;
+      if(getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+      const menu = document.createElement('div');
+      menu.style.cssText = 'position:absolute;top:100%;left:0;right:0;z-index:9995;background:#fff;border:1px solid #0b2545;border-radius:8px;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(15,23,42,.18);display:none;';
+      wrap.appendChild(menu);
+
+      const renderMenu = ()=>{
+        const q = (input.value||'').trim().toLowerCase();
+        const items = getItems();
+        const matches = items.filter(it => !q || String(it.label).toLowerCase().includes(q) || String(it.value).toLowerCase().includes(q)).slice(0,40);
+        if(!matches.length){ menu.style.display='none'; return; }
+        menu.innerHTML = matches.map((it,idx)=>`<div data-i="${idx}" style="padding:7px 10px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #eef2f6;">${esc(it.label)}</div>`).join('');
+        menu.querySelectorAll('div').forEach((div,idx)=>{
+          div.onmousedown = (e)=>{
+            e.preventDefault();
+            const chosen = matches[idx];
+            input.value = chosen.value;
+            menu.style.display = 'none';
+            if(onSelect) onSelect(chosen);
+            input.dispatchEvent(new Event('change',{bubbles:true}));
+          };
+        });
+        menu.style.display = 'block';
+      };
+
+      input.addEventListener('focus', renderMenu);
+      input.addEventListener('input', renderMenu);
+      input.addEventListener('blur', ()=>setTimeout(()=>{ menu.style.display='none'; }, 140));
+    }
+
+    function initSearchableInputs(){
+      const getCoaItems = ()=>(state.coa||[]).map(a=>({value:`${a.code} — ${a.name}`, label:`${a.code} — ${a.name}`}));
+      const getCoaCodeItems = ()=>(state.coa||[]).map(a=>({value:a.code, label:`${a.code} — ${a.name}`}));
+      const getPartyCoaItems = ()=>{
+        const p=(state.parties||[]).map(x=>({value:x.name, label:`Party: ${x.name}`}));
+        return p.concat(getCoaItems());
+      };
+      attachSearchableSelect(document.getElementById('vCoa'), getCoaItems);
+      attachSearchableSelect(document.getElementById('instItemCoa'), getCoaItems);
+      attachSearchableSelect(document.getElementById('evCoa'), getCoaCodeItems);
+      attachSearchableSelect(document.getElementById('vParty'), getPartyCoaItems, ()=>renderVLoanLock());
+      attachSearchableSelect(document.getElementById('instVendor'), getPartyCoaItems);
+      attachSearchableSelect(document.getElementById('evParty'), getPartyCoaItems);
+    }
+
     function renderAllViews(){
       const vList=state.vouchers||[], lList=state.loans||[];
       const inc=vList.reduce((s,v)=>s+Number(v.inflow||0),0), out=vList.reduce((s,v)=>s+Number(v.outflow||0),0);
@@ -1445,7 +1515,7 @@
     window.addEventListener('offline',()=>{ updateNetworkStatus(); toast('آف لائن موڈ'); });
     const today=new Date().toISOString().slice(0,10);
     ['vDate','vlDate','instDate'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=today; });
-    updateNetworkStatus(); renderAllViews(); onModeChange();
+    updateNetworkStatus(); renderAllViews(); initSearchableInputs(); onModeChange();
   </script>
 </body>
 </html>
