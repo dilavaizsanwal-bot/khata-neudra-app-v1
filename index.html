@@ -1250,11 +1250,7 @@
       const name = prompt('نئی آئٹم / شے کا نام لکھیں:');
       if(!name || !name.trim()) return;
       const clean = name.trim();
-      const kind = prompt('فیلڈ کی قسم چنیں:
-1 = Amount (صرف رقم)
-2 = Qty + UOM + Remarks
-3 = Gift Detail + Remarks
-4 = Other Detail + Remarks', '1') || '1';
+      const kind = prompt('فیلڈ کی قسم چنیں:\n1 = Amount (صرف رقم)\n2 = Qty + UOM + Remarks\n3 = Gift Detail + Remarks\n4 = Other Detail + Remarks', '1') || '1';
       const modeMap = {'1':'amount','2':'qty_uom','3':'gift','4':'other'};
       state.neudraCustomItems = state.neudraCustomItems || {};
       state.neudraCustomItems[clean] = modeMap[kind] || 'amount';
