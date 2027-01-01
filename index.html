@@ -84,6 +84,96 @@
       body { background:#fff; display:block; }
       .main { padding:0; }
     }
+    /* === OFFICIAL PRINT & STATEMENT STYLE (PART A) === */
+.official-sheet {
+  background: #fff;
+  color: #111827;
+  padding: 18px 22px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+.official-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 3px solid #0b2545;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.official-company { font-size: 20px; font-weight: 800; color: #0b2545; margin: 0; }
+.official-sub { font-size: 12px; color: #475569; margin: 2px 0 0; }
+.official-tag {
+  background: #0b2545;
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+.official-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+}
+.official-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+.official-table th {
+  background: #0b2545;
+  color: #fff;
+  padding: 7px 8px;
+  border: 1px solid #0b2545;
+  text-align: left;
+}
+.official-table td { padding: 7px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+.official-table th.num, .official-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.official-table tr.total-row td {
+  background: #e2e8f0;
+  font-weight: 800;
+  border-top: 2px solid #0b2545;
+}
+.official-words {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #f1f5f9;
+  border-left: 4px solid #0b2545;
+  font-size: 12px;
+  font-weight: 600;
+}
+.official-sigs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 38px;
+  text-align: center;
+  font-size: 12px;
+}
+.official-sig-line { border-top: 1px solid #334155; padding-top: 5px; font-weight: 700; }
+
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body.print-modal-open > *:not(#printModal) { display: none !important; }
+  #printModal.printing {
+    position: static !important;
+    display: block !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  #printModal.printing .modal-box {
+    width: 100% !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .official-sheet { border: 0; padding: 0; }
+}
   </style>
 </head>
 <body>
