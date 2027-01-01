@@ -779,6 +779,17 @@
       ['pullCloudBtn','pushCloudBtn'].forEach(id=>{ const b=document.getElementById(id); if(b)b.classList.toggle('disabled-cloud',!on); });
     }
     function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),3500); }
+    
+    function toEnDigits(val){
+      return String(val ?? '').replace(/[۰-۹٠-٩]/g, ch => {
+        const map = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+        return map[ch] ?? ch;
+      });
+    }
+    function fmtEn(n){
+      return toEnDigits(Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0, maximumFractionDigits:2}));
+    }
+
     function fmt(n){ return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0, maximumFractionDigits:2}); }
     function fmtDMY(iso){ const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}-${m[2]}-${m[1]}`:iso||''; }
     function updateDateHints(){ const d=document.getElementById('vDate')?.value||''; document.getElementById('vDateNumHint').textContent=d?`Numeric: ${fmtDMY(d)}`:'DD-MM-YYYY'; }
@@ -1216,11 +1227,11 @@
       if(!name||!name.trim()) return;
       const isEventMode = (document.getElementById('vType')?.value === 'neudra') || (targetId && targetId.startsWith('vn'));
       const autoCode = isEventMode ? nextEventVendorCode() : ('P-'+String((state.parties?.length||0)+1).padStart(3,'0'));
-      const code = prompt('Vendor Code (آٹو کوڈ تیار ہے، بدل بھی سکتے ہیں):', autoCode) || autoCode;
+      const code = isEventMode ? autoCode : (prompt('Vendor Code (آٹو کوڈ تیار ہے، بدل بھی سکتے ہیں):', autoCode) || autoCode);
       const parentage = prompt('Parentage / ولدیت (optional):','')||'';
       const phone = prompt('Phone (optional):','')||'';
       const address = prompt('Address (optional):','')||'';
-      const entry = {partyId:code.trim(), name:name.trim(), parentage:parentage.trim(), phone:phone.trim(), address:address.trim()};
+      const entry = {partyId:String(code).trim(), name:name.trim(), parentage:parentage.trim(), phone:phone.trim(), address:address.trim()};
       state.parties.push(entry);
       saveState(0); renderAllViews();
       const displayVal = isEventMode ? `${entry.partyId} — ${entry.name}` : entry.name;
@@ -1443,7 +1454,7 @@
         const parentage = localizeNeudraText(p.parentage || '', reportLang);
         const addr = localizeNeudraText(p.address || '—', reportLang);
         const nameCol = `<b>${p.partyId?esc(p.partyId)+' ':''}${esc(dispName)}</b>${parentage?`<div style="font-size:11.5px;color:#475569;">${esc(t.parentageLbl)}: ${esc(parentage)}</div>`:''}`;
-        return `<tr><td>${idx}</td><td>${nameCol}</td><td>${esc(addr)}</td><td class="num">${fmt(pIn)}</td><td class="num">${fmt(pOut)}</td><td class="num"><b>${bal<0?'-':''}${fmt(Math.abs(bal))}</b></td></tr>`;
+        return `<tr><td>${toEnDigits(idx)}</td><td>${nameCol}</td><td>${esc(addr)}</td><td class="num">${toEnDigits(fmt(pIn))}</td><td class="num">${toEnDigits(fmt(pOut))}</td><td class="num"><b>${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</b></td></tr>`;
       }).join('');
 
       const detailCards = [...groups.entries()].map(([name, rows])=>{
@@ -1461,8 +1472,8 @@
           return `<tr>
             <td>${fmtDMY(r.date)}</td>
             <td>${esc(ev)}</td>
-            <td>${cr?`<div>${esc(modeTxt)} <b>${fmt(cr)}</b></div>`:'—'}</td>
-            <td>${dr?`<div>${esc(modeTxt)} <b>${fmt(dr)}</b></div>`:'—'}</td>
+            <td>${cr?`<div>${esc(modeTxt)} <b>${toEnDigits(fmt(cr))}</b></div>`:'—'}</td>
+            <td>${dr?`<div>${esc(modeTxt)} <b>${toEnDigits(fmt(dr))}</b></div>`:'—'}</td>
             <td>${esc(noteTxt)}${r.voucherNo?` <span style="color:#64748b;font-size:11px;">(${esc(r.voucherNo)})</span>`:''}</td>
           </tr>`;
         }).join('');
@@ -1470,7 +1481,7 @@
         return `<div class="neudra-party-card">
           <div class="neudra-party-head">
             <div><strong>${p.partyId?esc(p.partyId)+' — ':''}${esc(dispName)}</strong></div>
-            <div style="font-size:12.5px;font-weight:800;color:#881337;">${t.balance}: ${bal<0?'-':''}${fmt(Math.abs(bal))}</div>
+            <div style="font-size:12.5px;font-weight:800;color:#881337;">${t.balance}: ${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</div>
           </div>
           <div class="neudra-party-meta">${t.parentageLbl}: ${esc(parentage)} — ${t.addressLbl}: ${esc(addr)} — ${t.phoneLbl}: ${esc(p.phone||'—')}</div>
           <table class="neudra-detail-table">
@@ -1478,9 +1489,9 @@
             <tbody>${rHtml}
               <tr class="neudra-total-row">
                 <td colspan="2">${t.total}</td>
-                <td>${fmt(pIn)}</td>
-                <td>${fmt(pOut)}</td>
-                <td>${t.balance}: ${bal<0?'-':''}${fmt(Math.abs(bal))}</td>
+                <td>${toEnDigits(fmt(pIn))}</td>
+                <td>${toEnDigits(fmt(pOut))}</td>
+                <td>${t.balance}: ${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</td>
               </tr>
             </tbody>
           </table>
@@ -1488,7 +1499,7 @@
       }).join('');
 
       const gBal = gIn - gOut;
-      const todayStr = fmtDMY(new Date().toISOString().slice(0,10));
+      const todayStr = toEnDigits(fmtDMY(new Date().toISOString().slice(0,10)));
       area.innerHTML = `
         <div class="neudra-banner-hdr">
           <h3>${esc(t.brand)}</h3>
@@ -1500,9 +1511,9 @@
             ${sumRows}
             <tr class="neudra-total-row">
               <td colspan="3">${t.total}</td>
-              <td class="num">${fmt(gIn)}</td>
-              <td class="num">${fmt(gOut)}</td>
-              <td class="num">${gBal<0?'-':''}${fmt(Math.abs(gBal))}</td>
+              <td class="num">${toEnDigits(fmt(gIn))}</td>
+              <td class="num">${toEnDigits(fmt(gOut))}</td>
+              <td class="num">${gBal<0?'-':''}${toEnDigits(fmt(Math.abs(gBal)))}</td>
             </tr>
           </tbody>
         </table>
@@ -1512,7 +1523,9 @@
 
     function renderAllViews(){
       const vList=state.vouchers||[],lList=state.loans||[],inc=vList.reduce((s,v)=>s+Number(v.inflow||0),0),out=vList.reduce((s,v)=>s+Number(v.outflow||0),0),lIn=lList.reduce((s,v)=>s+Number(v.inflow||0),0),lOut=lList.reduce((s,v)=>s+Number(v.outflow||0),0),apTotal=Object.values(state.constBills||{}).reduce((s,b)=>s+Math.max(0,Number(b.total||0)-Number(b.paid||0)),0);
-      document.getElementById('kpiIncome').textContent=fmt(inc); document.getElementById('kpiExpense').textContent=fmt(out); document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`; document.getElementById('kpiAP').textContent=fmt(apTotal); document.getElementById('kpiCount').textContent=String(vList.length); document.getElementById('voucherNoLabel').textContent=nextVoucherNo();
+      document.getElementById('kpiIncome').textContent=fmt(inc); document.getElementById('kpiExpense').textContent=fmt(out); document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`; document.getElementById('kpiAP').textContent=fmt(apTotal); const uniqueVoucherNos = new Set(vList.map(v=>v.voucherNo).filter(Boolean));
+      const voucherCount = uniqueVoucherNos.size || vList.length;
+      document.getElementById('kpiCount').textContent=toEnDigits(voucherCount); document.getElementById('voucherNoLabel').textContent=nextVoucherNo();
       ['dashboard','reports','voucher','vouchers'].forEach(k=>document.getElementById('cnt-'+k).textContent=String(vList.length));
       document.getElementById('cnt-neudra').textContent=String((state.neudra||[]).length); document.getElementById('cnt-loans').textContent=String(lList.length); document.getElementById('cnt-installments').textContent=String((state.installments||[]).length); document.getElementById('cnt-construction').textContent=String(Object.keys(state.constBills||{}).length); document.getElementById('cnt-parties').textContent=String((state.parties||[]).length); document.getElementById('cnt-coa').textContent=String((state.coa||[]).length);
       const coaOpts=(state.coa||[]).map(a=>`<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)}</option>`).join('');
