@@ -381,21 +381,39 @@
               </div>
             </label>
             <label class="fld">اشیا / Item Mode (Dropdown)
-              <select id="vnItem">
-                <option value="نقد / Cash">نقد / Cash</option>
-                <option value="سلامی / Salami">سلامی / Salami</option>
-                <option value="نیوندرا / Neudra">نیوندرا / Neudra</option>
-                <option value="کپڑا / Kapra">کپڑا / Kapra</option>
-                <option value="سوٹ / Suit">سوٹ / Suit</option>
-                <option value="مٹھائی / Mithai">مٹھائی / Mithai</option>
-                <option value="مالا / Mala">مالا / Mala</option>
-                <option value="گفٹ / Gift">گفٹ / Gift</option>
-                <option value="دیگ / Deg">دیگ / Deg</option>
-                <option value="کھانا / Food">کھانا / Food</option>
-              </select>
+              <div class="combo-row">
+                <select id="vnItem" onchange="onNeudraItemChange()">
+                  <option value="Salami">1- Salami (سلامی)</option>
+                  <option value="Neudra">2- Neudra (نیوندرا)</option>
+                  <option value="Mala">3- Mala (مالا)</option>
+                  <option value="Gana">4- Gana (گنہ)</option>
+                  <option value="Sehra">5- Sehra (سہرہ)</option>
+                  <option value="Mehndi">6- Mehndi (مہندی)</option>
+                  <option value="Cheene">7- Cheene (چینی)</option>
+                  <option value="Dresses">8- Dresses (کپڑے / سوٹ)</option>
+                  <option value="Gift">9- Gift (گفٹ)</option>
+                  <option value="Other">10- Other (دیگر اشیا)</option>
+                </select>
+                <button type="button" class="mini-add green" title="Add New Item to Dropdown" onclick="quickAddNeudraItem()">+</button>
+              </div>
             </label>
-            <label class="fld">Amount (PKR)<input type="number" id="vnAmount" min="0" step="any" placeholder="0" /></label>
-            <label class="fld">Remarks / تفصیل<input type="text" id="vnNote" placeholder="تفصیل..." /></label>
+            <label class="fld" id="vnAmountFld">Amount (PKR)<input type="number" id="vnAmount" min="0" step="any" placeholder="0" /></label>
+            <label class="fld hidden-fld" id="vnQtyFld">Qty (مقدار)<input type="number" id="vnQty" min="0" step="any" placeholder="0" /></label>
+            <label class="fld hidden-fld" id="vnUomFld">UOM (اکائی)
+              <div class="combo-row">
+                <select id="vnUom">
+                  <option value="Kg">Kg (کلو)</option>
+                  <option value="Bag">Bag (بوری)</option>
+                  <option value="Suit">Suit (سوٹ)</option>
+                  <option value="Nos">Nos (عدد)</option>
+                  <option value="Box">Box (ڈبہ)</option>
+                </select>
+                <button type="button" class="mini-add" title="Add New UOM" onclick="quickAddNeudraUom()">+</button>
+              </div>
+            </label>
+            <label class="fld hidden-fld" id="vnGiftDetailFld">Gift Detail (گفٹ کی تفصیل)<input type="text" id="vnGiftDetail" placeholder="مثلاً: گھڑی، ڈنر سیٹ..." /></label>
+            <label class="fld hidden-fld" id="vnOtherDetailFld">Item Detail (اشیا کی تفصیل)<input type="text" id="vnOtherDetail" placeholder="تفصیل..." /></label>
+            <label class="fld" id="vnNoteFld">Remarks / تفصیل<input type="text" id="vnNote" placeholder="ریمارکس..." /></label>
           </div>
           <button type="button" class="btn primary" onclick="saveNeudraVoucher()">Save Neudra Voucher &amp; Official Print</button>
         </div>
@@ -1029,15 +1047,34 @@
       const dir=document.getElementById('vnDir').value;
       const eventName=document.getElementById('vnEvent').value.trim();
       const item=document.getElementById('vnItem').value;
-      const amt=Number(document.getElementById('vnAmount').value||0);
-      const note=document.getElementById('vnNote').value.trim();
-      if(amt<=0) return toast('رقم درج کریں');
+      const modeKind = getNeudraItemMode(item);
+      const amt = Number(document.getElementById('vnAmount').value||0);
+      const qty = Number(document.getElementById('vnQty').value||0);
+      const uom = document.getElementById('vnUom').value;
+      const giftDetail = document.getElementById('vnGiftDetail').value.trim();
+      const otherDetail = document.getElementById('vnOtherDetail').value.trim();
+      const note = document.getElementById('vnNote').value.trim();
+      let detailParts = [];
+      if(modeKind === 'amount'){
+        if(amt<=0) return toast('رقم درج کریں');
+      } else if(modeKind === 'qty_uom'){
+        if(qty<=0) return toast('مقدار (Qty) درج کریں');
+        detailParts.push(`Qty: ${qty} ${uom}`);
+      } else if(modeKind === 'gift'){
+        if(!giftDetail && !note) return toast('گفٹ کی تفصیل درج کریں');
+        if(giftDetail) detailParts.push(`Gift: ${giftDetail}`);
+      } else {
+        if(!otherDetail && !note) return toast('اشیا کی تفصیل درج کریں');
+        if(otherDetail) detailParts.push(`Item: ${otherDetail}`);
+      }
+      if(note) detailParts.push(note);
+      const finalNote = detailParts.join(' | ');
       const vNo=nextVoucherNo();
       const evCoa = extractCode(eventName);
       const coaCode = (evCoa && evCoa.startsWith('50-')) ? evCoa : (extractCode(document.getElementById('vCoa').value) || (dir==='inflow'?'50-01-000':'50-20-000'));
-      const v={voucherNo:vNo,sourceRef:document.getElementById('vRef').value.trim(),date,folder:'neudra',type:'neudra',coaCode,partyName:party,eventName,mode:item,settlement,inflow:dir==='inflow'?amt:0,outflow:dir==='outflow'?amt:0,amount:amt,narration:note};
+      const v={voucherNo:vNo,sourceRef:document.getElementById('vRef').value.trim(),date,folder:'neudra',type:'neudra',coaCode,partyName:party,eventName,mode:item,settlement,inflow:dir==='inflow'?amt:0,outflow:dir==='outflow'?amt:0,amount:amt,narration:finalNote};
       state.vouchers.push(v); state.neudra.push(v);
-      document.getElementById('vnAmount').value=''; document.getElementById('vnNote').value='';
+      ['vnAmount','vnQty','vnGiftDetail','vnOtherDetail','vnNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       saveCarrySnapshot(); saveState(1); renderAllViews();
       openVoucherPrint(vNo, date, 'neudra', party, settlement, [{date,label:`${eventName||'Neudra'} (${item})`,inflow:v.inflow,outflow:v.outflow,note}]);
     }
@@ -1167,7 +1204,104 @@
     function mergeSelectedCOA(){ const src=document.getElementById('mergeSourceCode').value,dst=document.getElementById('mergeTargetCode').value;if(!src||!dst||src===dst)return toast('دو مختلف کوڈز چنیں');if(!confirm(`Merge ${src} → ${dst}?`))return;['vouchers','neudra','loans'].forEach(k=>{state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v);});state.coa=(state.coa||[]).filter(a=>a.code!==src);saveState(0);renderAllViews();toast('Merge مکمل'); }
     function editCOA(i){ const a=state.coa[i],n=prompt('Account Name:',a.name);if(n!==null){a.name=n.trim()||a.name;saveState(0);renderAllViews();} }
     function deleteCOA(i){ if(confirm(`Delete ${state.coa[i].code}?`)){state.coa.splice(i,1);saveState(0);renderAllViews();} }
-    function quickAddParty(targetId){ const name=prompt('Party / Vendor Name:');if(!name||!name.trim())return;const phone=prompt('Phone (optional):','')||'';const address=prompt('Address (optional):','')||'';state.parties.push({partyId:'P-'+String(state.parties.length+1).padStart(3,'0'),name:name.trim(),phone:phone.trim(),address:address.trim()});saveState(0);renderAllViews();if(targetId){const el=document.getElementById(targetId);if(el)el.value=name.trim();} }
+    function nextEventVendorCode(){
+      const nums = (state.parties||[]).map(p=>{
+        const m = String(p.partyId||'').match(/08-02-01-(\d+)/);
+        return m ? parseInt(m[1],10) : 0;
+      });
+      return '08-02-01-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3,'0');
+    }
+    function quickAddParty(targetId){
+      const name=prompt('Party / Vendor Name:');
+      if(!name||!name.trim()) return;
+      const isEventMode = (document.getElementById('vType')?.value === 'neudra') || (targetId && targetId.startsWith('vn'));
+      const autoCode = isEventMode ? nextEventVendorCode() : ('P-'+String((state.parties?.length||0)+1).padStart(3,'0'));
+      const code = prompt('Vendor Code (آٹو کوڈ تیار ہے، بدل بھی سکتے ہیں):', autoCode) || autoCode;
+      const parentage = prompt('Parentage / ولدیت (optional):','')||'';
+      const phone = prompt('Phone (optional):','')||'';
+      const address = prompt('Address (optional):','')||'';
+      const entry = {partyId:code.trim(), name:name.trim(), parentage:parentage.trim(), phone:phone.trim(), address:address.trim()};
+      state.parties.push(entry);
+      saveState(0); renderAllViews();
+      const displayVal = isEventMode ? `${entry.partyId} — ${entry.name}` : entry.name;
+      if(targetId){ const el=document.getElementById(targetId); if(el) el.value=displayVal; }
+      if(isEventMode) syncVendorFromNeudraHeader(displayVal);
+      toast(`نیا وینڈر کوڈ ${entry.partyId} کے ساتھ محفوظ ہو گیا`);
+    }
+    const NEUDRA_ITEM_MODES = {
+      Salami:'amount', Neudra:'amount', Mala:'amount', Gana:'amount', Sehra:'amount', Mehndi:'amount',
+      Cheene:'qty_uom', Dresses:'qty_uom', Gift:'gift', Other:'other'
+    };
+    function getNeudraItemMode(itemName){
+      if(NEUDRA_ITEM_MODES[itemName]) return NEUDRA_ITEM_MODES[itemName];
+      const custom = (state.neudraCustomItems||{})[itemName];
+      return custom || 'amount';
+    }
+    function onNeudraItemChange(){
+      const item = document.getElementById('vnItem')?.value || 'Salami';
+      const mode = getNeudraItemMode(item);
+      document.getElementById('vnAmountFld')?.classList.toggle('hidden-fld', mode !== 'amount');
+      document.getElementById('vnQtyFld')?.classList.toggle('hidden-fld', mode !== 'qty_uom');
+      document.getElementById('vnUomFld')?.classList.toggle('hidden-fld', mode !== 'qty_uom');
+      document.getElementById('vnGiftDetailFld')?.classList.toggle('hidden-fld', mode !== 'gift');
+      document.getElementById('vnOtherDetailFld')?.classList.toggle('hidden-fld', mode !== 'other');
+    }
+    function quickAddNeudraItem(){
+      const name = prompt('نئی آئٹم / شے کا نام لکھیں:');
+      if(!name || !name.trim()) return;
+      const clean = name.trim();
+      const kind = prompt('فیلڈ کی قسم چنیں:
+1 = Amount (صرف رقم)
+2 = Qty + UOM + Remarks
+3 = Gift Detail + Remarks
+4 = Other Detail + Remarks', '1') || '1';
+      const modeMap = {'1':'amount','2':'qty_uom','3':'gift','4':'other'};
+      state.neudraCustomItems = state.neudraCustomItems || {};
+      state.neudraCustomItems[clean] = modeMap[kind] || 'amount';
+      saveState(0);
+      syncNeudraDropdowns(clean);
+      onNeudraItemChange();
+      toast(`نئی آئٹم "${clean}" شامل ہو گئی`);
+    }
+    function quickAddNeudraUom(){
+      const uom = prompt('نئی UOM / اکائی لکھیں (مثلاً: Pack, Dozen, Meter):');
+      if(!uom || !uom.trim()) return;
+      const clean = uom.trim();
+      state.neudraCustomUoms = state.neudraCustomUoms || [];
+      if(!state.neudraCustomUoms.includes(clean)) state.neudraCustomUoms.push(clean);
+      saveState(0);
+      syncNeudraDropdowns(null, clean);
+      toast(`نئی UOM "${clean}" شامل ہو گئی`);
+    }
+    function syncNeudraDropdowns(selectItem=null, selectUom=null){
+      const sel = document.getElementById('vnItem');
+      if(sel){
+        const cur = selectItem || sel.value;
+        const base = [
+          ['Salami','1- Salami (سلامی)'],
+          ['Neudra','2- Neudra (نیوندرا)'],
+          ['Mala','3- Mala (مالا)'],
+          ['Gana','4- Gana (گنہ)'],
+          ['Sehra','5- Sehra (سہرہ)'],
+          ['Mehndi','6- Mehndi (مہندی)'],
+          ['Cheene','7- Cheene (چینی)'],
+          ['Dresses','8- Dresses (کپڑے / سوٹ)'],
+          ['Gift','9- Gift (گفٹ)'],
+          ['Other','10- Other (دیگر اشیا)']
+        ];
+        const extras = Object.keys(state.neudraCustomItems||{}).filter(k=>!base.some(b=>b[0]===k)).map(k=>[k,k]);
+        sel.innerHTML = base.concat(extras).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+        if(cur) sel.value = cur;
+      }
+      const uSel = document.getElementById('vnUom');
+      if(uSel){
+        const curU = selectUom || uSel.value;
+        const baseU = [['Kg','Kg (کلو)'],['Bag','Bag (بوری)'],['Suit','Suit (سوٹ)'],['Nos','Nos (عدد)'],['Box','Box (ڈبہ)']];
+        const extU = (state.neudraCustomUoms||[]).filter(u=>!baseU.some(b=>b[0]===u)).map(u=>[u,u]);
+        uSel.innerHTML = baseU.concat(extU).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+        if(curU) uSel.value = curU;
+      }
+    }
     function editParty(i){ const p=state.parties[i],n=prompt('Name:',p.name);if(n===null)return;p.name=n.trim()||p.name;p.phone=prompt('Phone:',p.phone||'')||p.phone;p.address=prompt('Address:',p.address||'')||p.address;saveState(0);renderAllViews(); }
     function deleteParty(i){ if(confirm(`Delete ${state.parties[i].name}?`)){state.parties.splice(i,1);saveState(0);renderAllViews();} }
     function renderParties(){ document.getElementById('partiesBody').innerHTML=(state.parties||[]).map((p,i)=>`<tr><td>${esc(p.partyId||'')}</td><td>${esc(p.name||'')}</td><td>${esc(p.parentage||'')}</td><td>${esc(p.phone||'')}</td><td>${esc(p.address||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editParty(${i})">Edit</button><button class="act-btn act-del" onclick="deleteParty(${i})">Del</button></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:#64748b;">کوئی پارٹی نہیں</td></tr>'; }
@@ -1393,7 +1527,7 @@
       const events=[...new Set((state.neudra||[]).map(v=>v.eventName).concat((state.vouchers||[]).filter(v=>String(v.folder||v.type||'').toLowerCase()==='neudra').map(v=>v.eventName)).concat(coaEvents).concat(['شادی سعدیہ عباس','شادی نازیہ عباس']).filter(Boolean))];
       document.getElementById('eventList').innerHTML=events.map(e=>`<option value="${esc(e)}"></option>`).join('');
       document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>{const vi=findVoucherIdx(v);return `<tr><td>${fmtDMY(v.date)}</td><td>${esc(v.voucherNo||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.eventName||'')}</td><td>${esc(v.mode||'')}</td><td>${esc(v.settlement||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print">${vi>=0?`<button class="act-btn act-edit" onclick="editVoucher(${vi})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${vi})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${vi})">Print</button>`:''}</td></tr>`;}).join('')||'<tr><td colspan="11" style="text-align:center;color:#64748b;">کوئی نیوندرا ریکارڈ نہیں</td></tr>';
-      renderNeudraSpecimen(); renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); updateDateHints(); renderBackupReminder();
+      renderNeudraSpecimen(); renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); syncNeudraDropdowns(); onNeudraItemChange(); updateDateHints(); renderBackupReminder();
     }
 
     function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=`abbas-talib-v27-0-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
