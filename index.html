@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>M. Abbas Talib Expense — V27.0 Official Production</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23ffffff'>AT</text></svg>" />
   <style>
     :root { --navy:#0b2545; --navy-2:#13315c; --bg:#f3f6fa; --card:#fff; --border:#dce3ec; --text:#162232; --muted:#64748b; --green:#16a34a; --red:#dc2626; --blue:#2563eb; --amber:#d97706; --purple:#7c3aed; }
@@ -96,18 +99,25 @@
     .modal-box.sm { width:min(540px,95vw); }
     .toast { position:fixed; right:18px; bottom:18px; background:#0f172a; color:#fff; padding:11px 16px; border-radius:10px; font-size:13px; opacity:0; transform:translateY(10px); transition:all .25s ease; z-index:9999; pointer-events:none; }
     .toast.show { opacity:1; transform:translateY(0); }
-    .neudra-specimen { direction:rtl; text-align:right; background:#fff; border:2px solid #9f1239; border-radius:10px; padding:16px; margin-top:10px; }
-    .neudra-specimen.en { direction:ltr; text-align:left; border-color:#0b2545; }
-    .neudra-summary-table { width:100%; border-collapse:collapse; margin-bottom:16px; font-size:12.5px; min-width:auto; }
-    .neudra-summary-table th { background:#881337; color:#fff; padding:7px 9px; border:1px solid #fecdd3; }
+    body.urdu-mode, body.urdu-mode .neudra-specimen:not(.en) { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Urdu Typesetting", system-ui, sans-serif; }
+    body.urdu-mode .neudra-specimen:not(.en) th, body.urdu-mode .neudra-specimen:not(.en) td { line-height: 2.05; font-size: 13.5px; }
+    .neudra-specimen { direction:rtl; text-align:right; background:#fff; border:2px solid #9f1239; border-radius:10px; padding:18px; margin-top:10px; font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",system-ui,sans-serif; }
+    .neudra-specimen.en { direction:ltr; text-align:left; border-color:#0b2545; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+    .neudra-banner-hdr { text-align:center; border-bottom:2px solid #881337; padding-bottom:8px; margin-bottom:14px; }
+    .neudra-specimen.en .neudra-banner-hdr { border-bottom-color:#0b2545; }
+    .neudra-banner-hdr h3 { margin:0; font-size:20px; color:#0b2545; font-weight:800; }
+    .neudra-banner-hdr p { margin:4px 0 0; font-size:12.5px; color:#475569; }
+    .neudra-summary-table { width:100%; border-collapse:collapse; margin-bottom:18px; font-size:12.5px; min-width:auto; }
+    .neudra-summary-table th { background:#881337; color:#fff; padding:8px 9px; border:1px solid #fecdd3; font-weight:700; }
     .neudra-specimen.en .neudra-summary-table th { background:#0b2545; border-color:#cbd5e1; }
-    .neudra-summary-table td { padding:6px 9px; border:1px solid #e2e8f0; }
-    .neudra-party-card { border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px; background:#fffdf7; }
-    .neudra-party-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; border-bottom:2px solid #0b2545; padding-bottom:6px; margin-bottom:8px; }
-    .neudra-party-meta { font-size:12px; color:#475569; margin-bottom:8px; }
-    .neudra-detail-table { width:100%; border-collapse:collapse; font-size:12px; min-width:auto; }
-    .neudra-detail-table th { background:#f1f5f9; color:#0f172a; padding:6px 8px; border:1px solid #cbd5e1; }
-    .neudra-detail-table td { padding:6px 8px; border:1px solid #cbd5e1; vertical-align:top; }
+    .neudra-summary-table td { padding:7px 9px; border:1px solid #cbd5e1; }
+    .neudra-party-card { border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; background:#fffdf7; }
+    .neudra-party-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; border-bottom:2px solid #881337; padding-bottom:6px; margin-bottom:8px; }
+    .neudra-specimen.en .neudra-party-head { border-bottom-color:#0b2545; }
+    .neudra-party-meta { font-size:12.5px; color:#334155; margin-bottom:10px; background:#f8fafc; padding:6px 10px; border-radius:6px; border:1px solid #e2e8f0; }
+    .neudra-detail-table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:auto; }
+    .neudra-detail-table th { background:#f1f5f9; color:#0f172a; padding:7px 8px; border:1px solid #cbd5e1; font-weight:700; }
+    .neudra-detail-table td { padding:7px 8px; border:1px solid #cbd5e1; vertical-align:top; }
     .neudra-total-row td { background:#fef3c7; font-weight:800; color:#0f172a; }
     .official-sheet { background:#fff; color:#111827; padding:22px 26px; border:1px solid #cbd5e1; border-radius:8px; font-family:"Segoe UI", Arial, sans-serif; }
     .official-top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0b2545; padding-bottom:10px; margin-bottom:12px; }
@@ -1197,41 +1207,84 @@
     let reportLang = localStorage.getItem('khata_book_v27_lang') || 'ur';
     const NEUDRA_I18N = {
       ur: {
-        title: 'نیوندرا جات — اسپیسیمن رپورٹ',
-        summaryCols: ['#','ریکارڈ / کوڈ','نام / پارٹی','ولدیت / پتہ','لیا (Cr.)','دیا (Dr.)','بیلنس'],
-        partyTitle: 'تفصیلی کھاتہ',
-        parentage: 'ولدیت / پتہ',
-        phone: 'فون',
+        brand: 'محمد عباس طالب کھاتہ',
+        title: 'نیوندرا رپورٹ — تمام تقریبات',
+        summaryCols: ['نمبر','نام / ولدیت','پتہ','کل لیا','کل دیا','بیلنس'],
+        parentageLbl: 'ولدیت',
+        addressLbl: 'پتہ',
+        phoneLbl: 'فون',
         detailCols: ['تاریخ','تقریب','لیا','دیا','ریمارکس'],
         total: 'میزان',
         balance: 'بیلنس',
-        empty: 'کوئی نیوندرا ریکارڈ موجود نہیں۔'
+        empty: 'کوئی نیوندرا ریکارڈ موجود نہیں۔',
+        unknownParty: 'نامعلوم پارٹی',
+        cash: 'نقد',
+        salami: 'سلامی',
+        neudra: 'نیوندرا',
+        mala: 'مالا',
+        gift: 'گفٹ',
+        kapra: 'کپڑا',
+        suit: 'سوٹ',
+        mithai: 'مٹھائی'
       },
       en: {
-        title: 'Neudrajaat — Specimen Ledger Report',
-        summaryCols: ['#','Code / Ref','Party / Name','Parentage / Address','Received (Cr.)','Given (Dr.)','Balance'],
-        partyTitle: 'Detailed Ledger',
-        parentage: 'Parentage / Address',
-        phone: 'Phone',
+        brand: 'Muhammad Abbas Talib Khata',
+        title: 'Neudrajaat Report — All Events',
+        summaryCols: ['#','Name / Parentage','Address','Total Received','Total Given','Balance'],
+        parentageLbl: 'Parentage',
+        addressLbl: 'Address',
+        phoneLbl: 'Phone',
         detailCols: ['Date','Event','Received','Given','Remarks'],
         total: 'Total',
         balance: 'Balance',
-        empty: 'No Neudrajaat records found.'
+        empty: 'No Neudrajaat records found.',
+        unknownParty: 'Unknown Party',
+        cash: 'Cash',
+        salami: 'Salami',
+        neudra: 'Neudra',
+        mala: 'Mala',
+        gift: 'Gift',
+        kapra: 'Kapra',
+        suit: 'Suit',
+        mithai: 'Mithai'
       }
     };
+    function localizeNeudraText(txt, lang){
+      if(!txt) return '';
+      if(lang === 'en') return String(txt);
+      return String(txt)
+        .replace(/Wedding/gi, 'شادی')
+        .replace(/Neudrajaat/gi, 'نیوندرا جات')
+        .replace(/Neudra/gi, 'نیوندرا')
+        .replace(/Salami/gi, 'سلامی')
+        .replace(/Mala/gi, 'مالا')
+        .replace(/Cash/gi, 'نقد')
+        .replace(/Gift/gi, 'گفٹ')
+        .replace(/For /gi, 'برائے ')
+        .replace(/S\/O/gi, 'ولد')
+        .replace(/Son of/gi, 'ولد');
+    }
+    function applyBodyLangMode(){
+      document.body.classList.toggle('urdu-mode', reportLang === 'ur');
+      const btn = document.getElementById('langToggleBtn');
+      if(btn) btn.textContent = reportLang === 'ur' ? 'اردو (نستعلیق) / EN' : 'English / اردو';
+    }
     function toggleReportLang(){
       reportLang = (reportLang === 'ur') ? 'en' : 'ur';
       localStorage.setItem('khata_book_v27_lang', reportLang);
+      applyBodyLangMode();
       renderNeudraSpecimen();
-      toast(reportLang === 'ur' ? 'رپورٹ زبان: اردو' : 'Report Language: English');
+      toast(reportLang === 'ur' ? 'رپورٹ زبان: مکمل اردو (نستعلیق)' : 'Report Language: English');
     }
     function printNeudraSpecimenOfficial(){
       const area = document.getElementById('neudraSpecimenArea');
       if(!area) return;
-      document.getElementById('printModalBody').innerHTML = `<div class="official-sheet">${buildOfficialHeader(reportLang==='ur'?'NEUDRAJAAT SPECIMEN REPORT (URDU)':'NEUDRAJAAT SPECIMEN REPORT (EN)')}${area.innerHTML}</div>`;
+      const hdr = reportLang === 'ur' ? 'نیوندرا رپورٹ — تمام تقریبات' : 'NEUDRAJAAT REPORT — ALL EVENTS';
+      document.getElementById('printModalBody').innerHTML = `<div class="official-sheet">${buildOfficialHeader(hdr)}${area.innerHTML}</div>`;
       document.getElementById('printModal').classList.add('show');
     }
     function renderNeudraSpecimen(){
+      applyBodyLangMode();
       const area = document.getElementById('neudraSpecimenArea');
       if(!area) return;
       const t = NEUDRA_I18N[reportLang] || NEUDRA_I18N.ur;
@@ -1243,7 +1296,7 @@
       (state.parties||[]).forEach(p=>partyMap.set(p.name, p));
       const groups = new Map();
       list.forEach(v=>{
-        const key = v.partyName || (reportLang==='ur'?'نامعلوم پارٹی':'Unknown Party');
+        const key = v.partyName || t.unknownParty;
         if(!groups.has(key)) groups.set(key, []);
         groups.get(key).push(v);
       });
@@ -1256,32 +1309,40 @@
         const pOut = rows.reduce((s,r)=>s+Number(r.outflow||0),0);
         const bal = pIn - pOut;
         gIn += pIn; gOut += pOut;
-        const meta = [p.parentage, p.address].filter(Boolean).join(' • ') || '—';
-        return `<tr><td>${idx}</td><td>${esc(p.partyId||rows[0]?.voucherNo||'—')}</td><td><b>${esc(name)}</b></td><td>${esc(meta)}</td><td class="num">${fmt(pIn)}</td><td class="num">${fmt(pOut)}</td><td class="num"><b>${bal<0?'-':''}${fmt(Math.abs(bal))}</b></td></tr>`;
+        const dispName = localizeNeudraText(name, reportLang);
+        const parentage = localizeNeudraText(p.parentage || '', reportLang);
+        const addr = localizeNeudraText(p.address || '—', reportLang);
+        const nameCol = `<b>${p.partyId?esc(p.partyId)+' ':''}${esc(dispName)}</b>${parentage?`<div style="font-size:11.5px;color:#475569;">${esc(t.parentageLbl)}: ${esc(parentage)}</div>`:''}`;
+        return `<tr><td>${idx}</td><td>${nameCol}</td><td>${esc(addr)}</td><td class="num">${fmt(pIn)}</td><td class="num">${fmt(pOut)}</td><td class="num"><b>${bal<0?'-':''}${fmt(Math.abs(bal))}</b></td></tr>`;
       }).join('');
 
       const detailCards = [...groups.entries()].map(([name, rows])=>{
         const p = partyMap.get(name) || {};
+        const dispName = localizeNeudraText(name, reportLang);
+        const parentage = localizeNeudraText(p.parentage || '—', reportLang);
+        const addr = localizeNeudraText(p.address || '—', reportLang);
         let pIn=0, pOut=0;
         const rHtml = rows.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(r=>{
           const cr=Number(r.inflow||0), dr=Number(r.outflow||0);
           pIn+=cr; pOut+=dr;
-          const itemLabel = esc(r.mode || '');
+          const ev = localizeNeudraText(r.eventName || r.coaCode || '—', reportLang);
+          const modeTxt = localizeNeudraText(r.mode || '', reportLang);
+          const noteTxt = localizeNeudraText(r.narration || '', reportLang);
           return `<tr>
             <td>${fmtDMY(r.date)}</td>
-            <td>${esc(r.eventName || r.coaCode || '—')}</td>
-            <td>${cr?`<div>${itemLabel} <b>${fmt(cr)}</b></div>`:'—'}</td>
-            <td>${dr?`<div>${itemLabel} <b>${fmt(dr)}</b></div>`:'—'}</td>
-            <td>${esc(r.narration || '')}${r.voucherNo?` <span style="color:#64748b;font-size:11px;">(${esc(r.voucherNo)})</span>`:''}</td>
+            <td>${esc(ev)}</td>
+            <td>${cr?`<div>${esc(modeTxt)} <b>${fmt(cr)}</b></div>`:'—'}</td>
+            <td>${dr?`<div>${esc(modeTxt)} <b>${fmt(dr)}</b></div>`:'—'}</td>
+            <td>${esc(noteTxt)}${r.voucherNo?` <span style="color:#64748b;font-size:11px;">(${esc(r.voucherNo)})</span>`:''}</td>
           </tr>`;
         }).join('');
         const bal = pIn - pOut;
         return `<div class="neudra-party-card">
           <div class="neudra-party-head">
-            <div><strong>${esc(p.partyId?p.partyId+' • ':'')}${esc(name)}</strong></div>
-            <div style="font-size:12px;font-weight:700;color:#0b2545;">${t.balance}: ${bal<0?'-':''}${fmt(Math.abs(bal))}</div>
+            <div><strong>${p.partyId?esc(p.partyId)+' — ':''}${esc(dispName)}</strong></div>
+            <div style="font-size:12.5px;font-weight:800;color:#881337;">${t.balance}: ${bal<0?'-':''}${fmt(Math.abs(bal))}</div>
           </div>
-          <div class="neudra-party-meta">${t.parentage}: ${esc([p.parentage,p.address].filter(Boolean).join(', ')||'—')} • ${t.phone}: ${esc(p.phone||'—')}</div>
+          <div class="neudra-party-meta">${t.parentageLbl}: ${esc(parentage)} — ${t.addressLbl}: ${esc(addr)} — ${t.phoneLbl}: ${esc(p.phone||'—')}</div>
           <table class="neudra-detail-table">
             <thead><tr>${t.detailCols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
             <tbody>${rHtml}
@@ -1297,14 +1358,18 @@
       }).join('');
 
       const gBal = gIn - gOut;
+      const todayStr = fmtDMY(new Date().toISOString().slice(0,10));
       area.innerHTML = `
-        <h3 style="margin:0 0 10px;font-size:16px;">${esc(t.title)}</h3>
+        <div class="neudra-banner-hdr">
+          <h3>${esc(t.brand)}</h3>
+          <p><strong>${esc(t.title)}</strong> • ${todayStr}</p>
+        </div>
         <table class="neudra-summary-table">
-          <thead><tr>${t.summaryCols.map((c,i)=>`<th class="${i>=4?'num':''}">${c}</th>`).join('')}</tr></thead>
+          <thead><tr>${t.summaryCols.map((c,i)=>`<th class="${i>=3?'num':''}">${c}</th>`).join('')}</tr></thead>
           <tbody>
             ${sumRows}
             <tr class="neudra-total-row">
-              <td colspan="4">${t.total}</td>
+              <td colspan="3">${t.total}</td>
               <td class="num">${fmt(gIn)}</td>
               <td class="num">${fmt(gOut)}</td>
               <td class="num">${gBal<0?'-':''}${fmt(Math.abs(gBal))}</td>
