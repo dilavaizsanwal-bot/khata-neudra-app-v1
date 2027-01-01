@@ -71,6 +71,7 @@
     .extra-box.loan-box { background:#eff6ff; border-color:#2563eb; }
     .extra-box.inst-box { background:#fffbeb; border-color:#d97706; }
     .extra-box.const-box { background:#faf5ff; border-color:#7c3aed; }
+    .extra-box.wedding-box { background:#fff1f2; border-color:#e11d48; }
     .report-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
     .r-pill { border:1px solid var(--border); background:#f8fafc; color:var(--text); padding:7px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; }
     .r-pill.active { background:var(--navy); color:#fff; border-color:var(--navy); }
@@ -296,6 +297,7 @@
                 <option value="loan">Udhar / Loan (ادھار / لون — Multi-Entry)</option>
                 <option value="installment">Installment / BC Plan (اقساط / کمیٹی)</option>
                 <option value="construction">Construction (کنسٹرکشن بل / ادائیگی)</option>
+                <option value="wedding">Wedding Expense (ویڈنگ ایکسپنس — آئٹم / ریٹ / ٹوٹل)</option>
               </select>
             </label>
             <label class="fld">Settlement / Cash-Bank Account
@@ -487,6 +489,53 @@
             <div class="hint-box" id="cPayBillInfo">وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔</div>
             <button type="button" class="btn primary" onclick="saveConstBalancePayment()">Save Balance Payment &amp; Print</button>
           </div>
+        </div>
+
+        <div class="extra-box wedding-box" id="vWeddingBox">
+          <div class="lock-banner" style="background:#ffe4e6;border-color:#e11d48;">
+            <div><strong>ویڈنگ ایکسپنس (Wedding Expense):</strong> وینڈر، اشیا، کوانٹیٹی، یونٹ ریٹ یا براہِ راست ٹوٹل درج کریں۔ فنڈ مائنس میں جانے کی اجازت ہے۔</div>
+          </div>
+          <div class="form-grid">
+            <label class="fld">Wedding Head / Sub-Code
+              <select id="wHeadCode">
+                <option value="50-02-001">50-02-001 — Wedding Sadia Abbas</option>
+                <option value="50-02-002">50-02-002 — Catering / Food (کھانا)</option>
+                <option value="50-02-003">50-02-003 — Jahez / Dowry (جہیز)</option>
+                <option value="50-02-004">50-02-004 — Marquee / Hall &amp; Decor</option>
+              </select>
+            </label>
+            <label class="fld">Event Name
+              <input type="text" id="wEvent" list="eventList" placeholder="مثلاً: شادی سعدیہ عباس" />
+            </label>
+            <label class="fld">Item / Description (شے / تفصیل)
+              <input type="text" id="wItem" placeholder="مثلاً: دیگیں، فرنیچر، سوٹ..." />
+            </label>
+            <label class="fld">UOM (اکائی)
+              <select id="wUom">
+                <option value="Job">Job (کام)</option>
+                <option value="Nos">Nos (عدد)</option>
+                <option value="Suit">Suit (سوٹ)</option>
+                <option value="Deg">Deg (دیگ)</option>
+                <option value="Set">Set (سیٹ)</option>
+                <option value="Kg">Kg (کلو)</option>
+              </select>
+            </label>
+            <label class="fld">Qty (مقدار)<input type="number" id="wQty" min="0" step="any" value="1" oninput="calcWeddingTotal(false)" /></label>
+            <label class="fld">Unit Rate (یونٹ ریٹ)<input type="number" id="wRate" min="0" step="any" value="0" oninput="calcWeddingTotal(false)" /></label>
+            <label class="fld">Total Price (ٹوٹل پرائس — براہِ راست بھی لکھ سکتے ہیں)<input type="number" id="wTotal" min="0" step="any" value="0" oninput="calcWeddingTotal(true)" /></label>
+            <label class="fld">Remarks<input type="text" id="wNote" placeholder="تفصیل..." /></label>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12.5px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="wAllowMinus" checked />
+              <span>Allow Wedding Fund Minus (فنڈ مائنس میں جانے دیں)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="wAutoSplit" />
+              <span>Auto-Split excess to Cash in Hand</span>
+            </label>
+          </div>
+          <button type="button" class="btn primary" onclick="saveWeddingExpenseVoucher()">Save Wedding Expense &amp; Official Print</button>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -728,6 +777,9 @@
       { code:'50-01-000', name:'Neudrajaat Income', category:'Neudrajaat Income', normalSide:'Credit' },
       { code:'50-02-001', name:'Wedding Sadia Abbas', category:'Neudrajaat Event', normalSide:'Debit' },
       { code:'50-20-000', name:'Neudrajaat Expense', category:'Neudrajaat Expense', normalSide:'Debit' },
+      { code:'50-02-002', name:'Wedding Expense - Catering / Food', category:'Wedding Expense', normalSide:'Debit' },
+      { code:'50-02-003', name:'Wedding Expense - Jahez / Dowry', category:'Wedding Expense', normalSide:'Debit' },
+      { code:'50-02-004', name:'Wedding Expense - Marquee / Hall & Decor', category:'Wedding Expense', normalSide:'Debit' },
       { code:'99-99-999', name:'Unmapped / Suspense Account', category:'Suspense', normalSide:'Debit' }
     ];
 
@@ -826,11 +878,12 @@
 
     function onModeChange(){
       const t=document.getElementById('vType').value;
-      const isSpecial = ['loan','neudra','installment','construction'].includes(t);
+      const isSpecial = ['loan','neudra','installment','construction','wedding'].includes(t);
       document.getElementById('vLoanBatchBox').classList.toggle('show', t==='loan');
       document.getElementById('vNeudraBatchBox').classList.toggle('show', t==='neudra');
       document.getElementById('vInstBox').classList.toggle('show', t==='installment');
       document.getElementById('vConstBox').classList.toggle('show', t==='construction');
+      document.getElementById('vWeddingBox').classList.toggle('show', t==='wedding');
       const hideCoaPartyForNeudra = (t === 'neudra');
       document.querySelector('.fld-coa')?.classList.toggle('hidden-fld', hideCoaPartyForNeudra);
       document.querySelector('.fld-party')?.classList.toggle('hidden-fld', hideCoaPartyForNeudra);
@@ -1130,6 +1183,62 @@
     function calcConstTotal(){ const q=Number(document.getElementById('cQty').value||0), r=Number(document.getElementById('cRate').value||0), tot=q*r, paid=Number(document.getElementById('cPaidNow').value||0); document.getElementById('cTotal').value=tot.toFixed(2); document.getElementById('cBalance').value=Math.max(0,tot-paid).toFixed(2); }
     function onConstVendorChange(){ const sel=document.getElementById('cPendingBillSelect'); if(!sel) return; const vendor=document.getElementById('vParty').value.trim(); const bills=Object.values(state.constBills||{}).filter(b=>(!vendor||b.vendor===vendor)&&Number(b.total-b.paid)>0.01); sel.innerHTML='<option value="">-- Payable بل منتخب کریں --</option>'+bills.map(b=>`<option value="${esc(b.billNo)}">${esc(b.billNo)} | ${esc(b.vendor)} | ${esc(b.desc)} | Balance: ${fmt(b.total-b.paid)}</option>`).join(''); onSelectPendingBill(); }
     function onSelectPendingBill(){ const bNo=document.getElementById('cPendingBillSelect')?.value, info=document.getElementById('cPayBillInfo'); if(!info) return; const b=state.constBills[bNo]; if(!b){ info.textContent='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔'; return; } const bal=b.total-b.paid; info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`; document.getElementById('cPayAmt').value=bal.toFixed(2); }
+
+    function calcWeddingTotal(fromDirectTotal=false){
+      const qEl = document.getElementById('wQty');
+      const rEl = document.getElementById('wRate');
+      const tEl = document.getElementById('wTotal');
+      if(!qEl || !rEl || !tEl) return;
+      const q = Number(qEl.value||0), r = Number(rEl.value||0);
+      if(!fromDirectTotal){
+        if(q > 0 && r > 0) tEl.value = (q * r).toFixed(2);
+      } else {
+        const tot = Number(tEl.value||0);
+        if(q > 0 && tot > 0 && r === 0) rEl.value = (tot / q).toFixed(2);
+      }
+    }
+    function saveWeddingExpenseVoucher(){
+      const date = document.getElementById('vDate').value;
+      const party = (document.getElementById('vParty').value || document.getElementById('vnHeaderVendor')?.value || '').trim();
+      const settlement = document.getElementById('vSettlement').value;
+      const headCode = document.getElementById('wHeadCode').value || '50-02-001';
+      const eventName = document.getElementById('wEvent').value.trim();
+      const item = document.getElementById('wItem').value.trim() || 'Wedding Expense';
+      const uom = document.getElementById('wUom').value;
+      const qty = Number(document.getElementById('wQty').value||0);
+      const rate = Number(document.getElementById('wRate').value||0);
+      let total = Number(document.getElementById('wTotal').value||0);
+      if(total <= 0 && qty > 0 && rate > 0) total = qty * rate;
+      if(total <= 0) return toast('مقدار/ریٹ یا ٹوٹل پرائس درج کریں');
+      const note = document.getElementById('wNote').value.trim();
+      const allowMinus = document.getElementById('wAllowMinus')?.checked !== false;
+      const autoSplit = Boolean(document.getElementById('wAutoSplit')?.checked);
+      const vNo = nextVoucherNo();
+      const detailLabel = `${item} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
+
+      const fundBal = (state.vouchers||[]).reduce((s,v)=>{
+        const c = String(v.coaCode||'');
+        if(c.startsWith('50-01') || c.startsWith('50-02')) return s + Number(v.inflow||0) - Number(v.outflow||0);
+        return s;
+      }, 0);
+
+      if(autoSplit && fundBal > 0 && total > fundBal){
+        const fromFund = Number(fundBal.toFixed(2));
+        const fromCash = Number((total - fromFund).toFixed(2));
+        state.vouchers.push({voucherNo:vNo,lineNo:1,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement:'Wedding Fund (50-01/50-02)',inflow:0,outflow:fromFund,amount:fromFund,narration:`Auto-Split Fund ${note?'| '+note:''}`});
+        state.vouchers.push({voucherNo:vNo,lineNo:2,date,folder:'wedding',type:'wedding',coaCode:'01-01-01-001',partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:fromCash,amount:fromCash,narration:`Auto-Split Cash ${note?'| '+note:''}`});
+      } else {
+        const afterBal = fundBal - total;
+        const minusTag = (!allowMinus && afterBal < 0) ? ' [Warning: Fund Minus]' : (afterBal < 0 ? ` [Fund Minus: ${fmt(afterBal)}]` : '');
+        state.vouchers.push({voucherNo:vNo,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:total,amount:total,narration:(note?note+' ':'')+minusTag});
+      }
+
+      ['wItem','wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      document.getElementById('wQty').value='1';
+      saveCarrySnapshot(); saveState(1); renderAllViews();
+      openVoucherPrint(vNo,date,'wedding',party,settlement,[{date,label:`${headCode} • ${detailLabel}`,inflow:0,outflow:total,note:note||`Event: ${eventName||'Wedding'}`}]);
+    }
+
     function saveConstPurchase(){
       const date=document.getElementById('vDate').value, vendor=document.getElementById('vParty').value.trim(), settlement=document.getElementById('vSettlement').value, desc=document.getElementById('cDesc').value.trim(), uom=document.getElementById('cUom').value, qty=Number(document.getElementById('cQty').value||0), rate=Number(document.getElementById('cRate').value||0), total=qty*rate, paidNow=Math.min(total,Number(document.getElementById('cPaidNow').value||0));
       if(!vendor||!desc||total<=0) return toast('وینڈر، تفصیل، مقدار اور ریٹ درج کریں');
