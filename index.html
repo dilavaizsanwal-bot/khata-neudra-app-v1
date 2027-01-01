@@ -96,6 +96,19 @@
     .modal-box.sm { width:min(540px,95vw); }
     .toast { position:fixed; right:18px; bottom:18px; background:#0f172a; color:#fff; padding:11px 16px; border-radius:10px; font-size:13px; opacity:0; transform:translateY(10px); transition:all .25s ease; z-index:9999; pointer-events:none; }
     .toast.show { opacity:1; transform:translateY(0); }
+    .neudra-specimen { direction:rtl; text-align:right; background:#fff; border:2px solid #9f1239; border-radius:10px; padding:16px; margin-top:10px; }
+    .neudra-specimen.en { direction:ltr; text-align:left; border-color:#0b2545; }
+    .neudra-summary-table { width:100%; border-collapse:collapse; margin-bottom:16px; font-size:12.5px; min-width:auto; }
+    .neudra-summary-table th { background:#881337; color:#fff; padding:7px 9px; border:1px solid #fecdd3; }
+    .neudra-specimen.en .neudra-summary-table th { background:#0b2545; border-color:#cbd5e1; }
+    .neudra-summary-table td { padding:6px 9px; border:1px solid #e2e8f0; }
+    .neudra-party-card { border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px; background:#fffdf7; }
+    .neudra-party-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; border-bottom:2px solid #0b2545; padding-bottom:6px; margin-bottom:8px; }
+    .neudra-party-meta { font-size:12px; color:#475569; margin-bottom:8px; }
+    .neudra-detail-table { width:100%; border-collapse:collapse; font-size:12px; min-width:auto; }
+    .neudra-detail-table th { background:#f1f5f9; color:#0f172a; padding:6px 8px; border:1px solid #cbd5e1; }
+    .neudra-detail-table td { padding:6px 8px; border:1px solid #cbd5e1; vertical-align:top; }
+    .neudra-total-row td { background:#fef3c7; font-weight:800; color:#0f172a; }
     .official-sheet { background:#fff; color:#111827; padding:22px 26px; border:1px solid #cbd5e1; border-radius:8px; font-family:"Segoe UI", Arial, sans-serif; }
     .official-top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0b2545; padding-bottom:10px; margin-bottom:12px; }
     .official-company { font-size:21px; font-weight:800; color:#0b2545; margin:0; letter-spacing:.3px; }
@@ -162,6 +175,7 @@
         <span class="pill" id="storageStatus">LocalStorage Synced</span>
         <span class="pill">Enter = Next Field</span>
         <span class="pill">Date: DD-MM-YYYY</span>
+        <button type="button" class="pill" id="langToggleBtn" onclick="toggleReportLang()" style="cursor:pointer;background:#0b2545;color:#fff;border-color:#0b2545;">اردو / EN</button>
         <span class="pill" id="savedTime">Ready</span>
       </div>
     </div>
@@ -469,9 +483,13 @@
     <section class="tab-panel" id="panel-neudra">
       <div class="card">
         <div class="card-head">
-          <strong>Neudrajaat Event Ledger</strong>
-          <button class="btn no-print" onclick="printSimpleSectionOfficial('NEUDRAJAAT EVENT LEDGER', 'neudraTable')">Official Print / PDF</button>
+          <strong>Neudrajaat Event Ledger (Specimen Report)</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="btn secondary" onclick="toggleReportLang()">اردو / English</button>
+            <button class="btn no-print" onclick="printNeudraSpecimenOfficial()">Official Print / PDF</button>
+          </div>
         </div>
+        <div id="neudraSpecimenArea" class="neudra-specimen"></div>
         <table id="neudraTable">
           <thead><tr><th>Date</th><th>Ref</th><th>COA</th><th>Party</th><th>Event</th><th>Ashya / Mode</th><th>Settlement</th><th class="num">Inflow (Cr.)</th><th class="num">Outflow (Dr.)</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="neudraBody"></tbody>
@@ -889,10 +907,17 @@
         <td class="no-print"><button class="act-btn act-del" onclick="removeVoucherLine(${i})">Del</button></td>
       </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:#64748b;">ابھی کوئی ملٹی-لائن ڈرافٹ نہیں</td></tr>';
     }
+    function getNextBatchVoucherNo(){
+      const existing = new Set((state.vouchers||[]).map(v=>v.voucherNo).filter(Boolean));
+      let n = (existing.size || 0) + 1;
+      let code = 'V-' + String(n).padStart(3,'0');
+      while(existing.has(code)){ n++; code = 'V-' + String(n).padStart(3,'0'); }
+      return code;
+    }
     function saveMultiLineVoucher(){
       if(!voucherLines.length) return toast('پہلے کم از کم ایک لائن شامل کریں');
-      const vNo = nextVoucherNo();
-      const rows = voucherLines.map(r=>({ ...r, voucherNo:vNo }));
+      const vNo = getNextBatchVoucherNo();
+      const rows = voucherLines.map((r,idx)=>({ ...r, voucherNo:vNo, lineNo:idx+1, multiLineBatch:true }));
       rows.forEach(v=>{
         state.vouchers.push(v);
         if(v.type==='neudra') state.neudra.push(v);
@@ -902,9 +927,9 @@
       voucherLines = [];
       renderVoucherLines();
       saveCarrySnapshot();
-      saveState(rows.length);
+      saveState(1);
       renderAllViews();
-      openVoucherPrint(vNo, first.date, first.type, first.partyName, first.settlement, rows.map(r=>({date:r.date,label:r.coaCode+' • '+r.mode,inflow:r.inflow,outflow:r.outflow,note:r.narration})));
+      openVoucherPrint(vNo, first.date, first.type, first.partyName, first.settlement, rows.map(r=>({date:r.date,label:`Line ${r.lineNo}: ${r.coaCode} • ${r.mode}`,inflow:r.inflow,outflow:r.outflow,note:r.narration})));
     }
 
     function openNewCoaModal(targetInputId=null, defaultHeadPrefix=''){
@@ -982,7 +1007,7 @@
       if(!party||!vLoanDraft.length) return toast('وینڈر اور کم از کم ایک رو شامل کریں');
       const vNo=nextVoucherNo();
       vLoanDraft.forEach(r=>{ const v={voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:extractCode(document.getElementById('vCoa').value)||'01-02-001',partyName:party,mode:LOAN_LABELS[r.kind]||r.kind,settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note}; state.vouchers.push(v); state.loans.push(v); });
-      const rows=[...vLoanDraft], count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveCarrySnapshot(); saveState(count); renderAllViews();
+      const rows=[...vLoanDraft], count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveCarrySnapshot(); saveState(1); renderAllViews();
       openVoucherPrint(vNo, rows[0].date, 'loan', party, settlement, rows.map(r=>({date:r.date,label:LOAN_LABELS[r.kind],inflow:r.inflow,outflow:r.outflow,note:r.note})));
     }
 
@@ -1168,6 +1193,128 @@
       attachSearchableSelect(document.getElementById('vnHeaderVendor'),getPartyCoaItems,(ch)=>syncVendorFromNeudraHeader(ch.value));
     }
 
+
+    let reportLang = localStorage.getItem('khata_book_v27_lang') || 'ur';
+    const NEUDRA_I18N = {
+      ur: {
+        title: 'نیوندرا جات — اسپیسیمن رپورٹ',
+        summaryCols: ['#','ریکارڈ / کوڈ','نام / پارٹی','ولدیت / پتہ','لیا (Cr.)','دیا (Dr.)','بیلنس'],
+        partyTitle: 'تفصیلی کھاتہ',
+        parentage: 'ولدیت / پتہ',
+        phone: 'فون',
+        detailCols: ['تاریخ','تقریب','لیا','دیا','ریمارکس'],
+        total: 'میزان',
+        balance: 'بیلنس',
+        empty: 'کوئی نیوندرا ریکارڈ موجود نہیں۔'
+      },
+      en: {
+        title: 'Neudrajaat — Specimen Ledger Report',
+        summaryCols: ['#','Code / Ref','Party / Name','Parentage / Address','Received (Cr.)','Given (Dr.)','Balance'],
+        partyTitle: 'Detailed Ledger',
+        parentage: 'Parentage / Address',
+        phone: 'Phone',
+        detailCols: ['Date','Event','Received','Given','Remarks'],
+        total: 'Total',
+        balance: 'Balance',
+        empty: 'No Neudrajaat records found.'
+      }
+    };
+    function toggleReportLang(){
+      reportLang = (reportLang === 'ur') ? 'en' : 'ur';
+      localStorage.setItem('khata_book_v27_lang', reportLang);
+      renderNeudraSpecimen();
+      toast(reportLang === 'ur' ? 'رپورٹ زبان: اردو' : 'Report Language: English');
+    }
+    function printNeudraSpecimenOfficial(){
+      const area = document.getElementById('neudraSpecimenArea');
+      if(!area) return;
+      document.getElementById('printModalBody').innerHTML = `<div class="official-sheet">${buildOfficialHeader(reportLang==='ur'?'NEUDRAJAAT SPECIMEN REPORT (URDU)':'NEUDRAJAAT SPECIMEN REPORT (EN)')}${area.innerHTML}</div>`;
+      document.getElementById('printModal').classList.add('show');
+    }
+    function renderNeudraSpecimen(){
+      const area = document.getElementById('neudraSpecimenArea');
+      if(!area) return;
+      const t = NEUDRA_I18N[reportLang] || NEUDRA_I18N.ur;
+      area.className = 'neudra-specimen ' + (reportLang === 'en' ? 'en' : '');
+      const list = state.neudra || [];
+      if(!list.length){ area.innerHTML = `<p style="color:#64748b;margin:0;">${esc(t.empty)}</p>`; return; }
+
+      const partyMap = new Map();
+      (state.parties||[]).forEach(p=>partyMap.set(p.name, p));
+      const groups = new Map();
+      list.forEach(v=>{
+        const key = v.partyName || (reportLang==='ur'?'نامعلوم پارٹی':'Unknown Party');
+        if(!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(v);
+      });
+
+      let gIn=0, gOut=0, idx=0;
+      const sumRows = [...groups.entries()].map(([name, rows])=>{
+        idx++;
+        const p = partyMap.get(name) || {};
+        const pIn = rows.reduce((s,r)=>s+Number(r.inflow||0),0);
+        const pOut = rows.reduce((s,r)=>s+Number(r.outflow||0),0);
+        const bal = pIn - pOut;
+        gIn += pIn; gOut += pOut;
+        const meta = [p.parentage, p.address].filter(Boolean).join(' • ') || '—';
+        return `<tr><td>${idx}</td><td>${esc(p.partyId||rows[0]?.voucherNo||'—')}</td><td><b>${esc(name)}</b></td><td>${esc(meta)}</td><td class="num">${fmt(pIn)}</td><td class="num">${fmt(pOut)}</td><td class="num"><b>${bal<0?'-':''}${fmt(Math.abs(bal))}</b></td></tr>`;
+      }).join('');
+
+      const detailCards = [...groups.entries()].map(([name, rows])=>{
+        const p = partyMap.get(name) || {};
+        let pIn=0, pOut=0;
+        const rHtml = rows.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(r=>{
+          const cr=Number(r.inflow||0), dr=Number(r.outflow||0);
+          pIn+=cr; pOut+=dr;
+          const itemLabel = esc(r.mode || '');
+          return `<tr>
+            <td>${fmtDMY(r.date)}</td>
+            <td>${esc(r.eventName || r.coaCode || '—')}</td>
+            <td>${cr?`<div>${itemLabel} <b>${fmt(cr)}</b></div>`:'—'}</td>
+            <td>${dr?`<div>${itemLabel} <b>${fmt(dr)}</b></div>`:'—'}</td>
+            <td>${esc(r.narration || '')}${r.voucherNo?` <span style="color:#64748b;font-size:11px;">(${esc(r.voucherNo)})</span>`:''}</td>
+          </tr>`;
+        }).join('');
+        const bal = pIn - pOut;
+        return `<div class="neudra-party-card">
+          <div class="neudra-party-head">
+            <div><strong>${esc(p.partyId?p.partyId+' • ':'')}${esc(name)}</strong></div>
+            <div style="font-size:12px;font-weight:700;color:#0b2545;">${t.balance}: ${bal<0?'-':''}${fmt(Math.abs(bal))}</div>
+          </div>
+          <div class="neudra-party-meta">${t.parentage}: ${esc([p.parentage,p.address].filter(Boolean).join(', ')||'—')} • ${t.phone}: ${esc(p.phone||'—')}</div>
+          <table class="neudra-detail-table">
+            <thead><tr>${t.detailCols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+            <tbody>${rHtml}
+              <tr class="neudra-total-row">
+                <td colspan="2">${t.total}</td>
+                <td>${fmt(pIn)}</td>
+                <td>${fmt(pOut)}</td>
+                <td>${t.balance}: ${bal<0?'-':''}${fmt(Math.abs(bal))}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>`;
+      }).join('');
+
+      const gBal = gIn - gOut;
+      area.innerHTML = `
+        <h3 style="margin:0 0 10px;font-size:16px;">${esc(t.title)}</h3>
+        <table class="neudra-summary-table">
+          <thead><tr>${t.summaryCols.map((c,i)=>`<th class="${i>=4?'num':''}">${c}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${sumRows}
+            <tr class="neudra-total-row">
+              <td colspan="4">${t.total}</td>
+              <td class="num">${fmt(gIn)}</td>
+              <td class="num">${fmt(gOut)}</td>
+              <td class="num">${gBal<0?'-':''}${fmt(Math.abs(gBal))}</td>
+            </tr>
+          </tbody>
+        </table>
+        ${detailCards}
+      `;
+    }
+
     function renderAllViews(){
       const vList=state.vouchers||[],lList=state.loans||[],inc=vList.reduce((s,v)=>s+Number(v.inflow||0),0),out=vList.reduce((s,v)=>s+Number(v.outflow||0),0),lIn=lList.reduce((s,v)=>s+Number(v.inflow||0),0),lOut=lList.reduce((s,v)=>s+Number(v.outflow||0),0),apTotal=Object.values(state.constBills||{}).reduce((s,b)=>s+Math.max(0,Number(b.total||0)-Number(b.paid||0)),0);
       document.getElementById('kpiIncome').textContent=fmt(inc); document.getElementById('kpiExpense').textContent=fmt(out); document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`; document.getElementById('kpiAP').textContent=fmt(apTotal); document.getElementById('kpiCount').textContent=String(vList.length); document.getElementById('voucherNoLabel').textContent=nextVoucherNo();
@@ -1181,7 +1328,7 @@
       const events=[...new Set((state.neudra||[]).map(v=>v.eventName).concat((state.vouchers||[]).filter(v=>String(v.folder||v.type||'').toLowerCase()==='neudra').map(v=>v.eventName)).concat(coaEvents).concat(['شادی سعدیہ عباس','شادی نازیہ عباس']).filter(Boolean))];
       document.getElementById('eventList').innerHTML=events.map(e=>`<option value="${esc(e)}"></option>`).join('');
       document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>{const vi=findVoucherIdx(v);return `<tr><td>${fmtDMY(v.date)}</td><td>${esc(v.voucherNo||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.eventName||'')}</td><td>${esc(v.mode||'')}</td><td>${esc(v.settlement||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print">${vi>=0?`<button class="act-btn act-edit" onclick="editVoucher(${vi})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${vi})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${vi})">Print</button>`:''}</td></tr>`;}).join('')||'<tr><td colspan="11" style="text-align:center;color:#64748b;">کوئی نیوندرا ریکارڈ نہیں</td></tr>';
-      renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); updateDateHints(); renderBackupReminder();
+      renderNeudraSpecimen(); renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); updateDateHints(); renderBackupReminder();
     }
 
     function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=`abbas-talib-v27-0-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
