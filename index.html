@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M. Abbas Talib Expense — V26.1 Core</title>
+  <title>M. Abbas Talib Expense — V26.2 Core</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b2545'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23ffffff'>AT</text></svg>" />
   <style>
     :root { --navy:#0b2545; --navy-2:#13315c; --bg:#f3f6fa; --card:#fff; --border:#dce3ec; --text:#162232; --muted:#64748b; --green:#16a34a; --red:#dc2626; --blue:#2563eb; --amber:#d97706; --purple:#7c3aed; }
@@ -20,14 +20,23 @@
     .nav-btn.active { background:var(--blue); color:#fff; font-weight:600; }
     .tab-count { font-size:11px; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,.18); }
     .side-actions { display:flex; flex-direction:column; gap:7px; }
-    .side-actions button, .side-actions label { width:100%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; padding:8px 10px; border-radius:7px; font-size:12px; cursor:pointer; text-align:center; display:block; }
+    .side-actions button, .side-actions label { width:100%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; padding:8px 10px; border-radius:7px; font-size: 12px; cursor:pointer; text-align:center; display:block; }
     .side-actions button.push-btn { background:#0f766e; border-color:#14b8a6; font-weight:600; }
     .side-actions button.danger-btn { background:#7f1d1d; border-color:#ef4444; }
+    .side-actions button.disabled-cloud { opacity:0.55; }
     .main { flex:1; padding:18px 22px; overflow-y:auto; }
     .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
     .topbar h2 { margin:0; font-size:20px; }
     .status-pills { display:flex; gap:8px; flex-wrap:wrap; font-size:12px; }
-    .pill { background:#fff; border:1px solid var(--border); padding:5px 10px; border-radius:999px; color:var(--muted); }
+    .pill { background:#fff; border:1px solid var(--border); padding:5px 10px; border-radius:999px; color:var(--muted); font-weight:600; }
+    .pill.online { background:#dcfce7; border-color:#22c55e; color:#166534; }
+    .pill.offline { background:#fef3c7; border-color:#f59e0b; color:#92400e; }
+    .backup-reminder {
+      background:#fffbeb; border:1px solid #f59e0b; color:#78350f;
+      border-radius:10px; padding:10px 14px; margin-bottom:14px;
+      display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px;
+    }
+    .backup-reminder.show { display:flex; }
     .overview { background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#fff; border-radius:14px; padding:16px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
     .overview h3 { margin:0; font-size:18px; }
     .overview p { margin:4px 0 0; font-size:12px; color:#cbd5e1; }
@@ -52,7 +61,6 @@
     .merge-box { background:#fffbeb; border:1px solid #f59e0b; border-radius:10px; padding:12px; margin-bottom:12px; }
     .extra-box { background:#eff6ff; border:1px dashed #60a5fa; border-radius:10px; padding:12px; margin-bottom:12px; display:none; }
     .extra-box.show { display:block; }
-    .extra-box.const-box { background:#faf5ff; border-color:#a855f7; }
     .extra-box.neudra-box { background:#f0fdf4; border-color:#22c55e; }
     .extra-box.loan-box { background:#eff6ff; border-color:#2563eb; }
     .btn { border:0; border-radius:8px; padding:9px 14px; font-size:13px; cursor:pointer; background:var(--navy); color:#fff; font-weight:600; }
@@ -60,7 +68,7 @@
     .btn.secondary { background:#e2e8f0; color:var(--text); }
     .btn.warn { background:var(--amber); color:#fff; }
     .act-btn { border:0; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer; margin-right:4px; }
-    .act-edit{background:#dbeafe;color:#1d4ed8} .act-merge{background:#fef3c7;color:#92400e} .act-del{background:#fee2e2;color:#b91c1c}
+    .act-edit{background:#dbeafe;color:#1d4ed8} .act-del{background:#fee2e2;color:#b91c1c}
     table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:680px; }
     th, td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
     th { background:#f1f5f9; color:var(--navy); font-weight:700; white-space:nowrap; }
@@ -71,7 +79,7 @@
     .toast { position:fixed; right:18px; bottom:18px; background:#0f172a; color:#fff; padding:11px 16px; border-radius:10px; font-size:13px; opacity:0; transform:translateY(10px); transition:all .25s ease; z-index:9999; pointer-events:none; }
     .toast.show { opacity:1; transform:translateY(0); }
     @media print {
-      .sidebar,.topbar,.overview,.kpi-grid,.no-print,.toast,.modal-backdrop:not(.printing) { display:none !important; }
+      .sidebar,.topbar,.overview,.kpi-grid,.backup-reminder,.no-print,.toast,.modal-backdrop:not(.printing) { display:none !important; }
       body { background:#fff; display:block; }
       .main { padding:0; }
     }
@@ -82,7 +90,7 @@
     <div>
       <div class="brand">
         <img src="logo.jpg" alt="Logo" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><rect width='80' height='80' rx='16' fill='#0b2545'/><text x='40' y='47' text-anchor='middle' font-family='Arial' font-size='24' font-weight='bold' fill='#fff'>AT</text></svg>`);" />
-        <div><h1>M. Abbas Talib Expense</h1><p>V24 Pakistan • V26.1 Core</p></div>
+        <div><h1>M. Abbas Talib Expense</h1><p>V24 Pakistan • V26.2 Core</p></div>
       </div>
       <div class="nav-list">
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard',this)"><span>Dashboard &amp; Trial Balance</span><span class="tab-count" id="cnt-dashboard">0</span></button>
@@ -99,8 +107,8 @@
     <div class="side-actions">
       <button onclick="exportJSON()">Export JSON Backup</button>
       <label>Restore / Import JSON<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)" /></label>
-      <button onclick="pullFromFirebase()">Pull Cloud</button>
-      <button class="push-btn" onclick="pushToFirebase()">Push Cloud</button>
+      <button id="pullCloudBtn" onclick="pullFromFirebase()">Pull Cloud</button>
+      <button id="pushCloudBtn" class="push-btn" onclick="pushToFirebase()">Push Cloud</button>
       <button class="danger-btn" onclick="resetDemoData()">Reset to Default COA</button>
     </div>
   </aside>
@@ -109,10 +117,19 @@
     <div class="topbar">
       <h2 id="pageTitle">Dashboard &amp; Trial Balance</h2>
       <div class="status-pills">
+        <span class="pill online" id="netStatusPill">Online</span>
         <span class="pill" id="storageStatus">LocalStorage Synced</span>
         <span class="pill">Enter = Next Field</span>
         <span class="pill">Date: DD-MM-YYYY</span>
         <span class="pill" id="savedTime">Ready</span>
+      </div>
+    </div>
+
+    <div class="backup-reminder no-print" id="backupReminder">
+      <div id="backupReminderText">بیک اپ ریمائنڈر: نئی انٹریاں محفوظ ہو چکی ہیں، JSON بیک اپ لے لیں۔</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn warn" onclick="exportJSON()">Download JSON Backup</button>
+        <button type="button" class="btn secondary" onclick="dismissBackupReminder()">Later</button>
       </div>
     </div>
 
@@ -179,7 +196,6 @@
           <label class="fld">Remarks<input type="text" id="vNote" placeholder="Remarks..." /></label>
         </div>
 
-        <!-- Inline Loan Multi-Entry Batch inside Voucher Entry -->
         <div class="extra-box loan-box" id="vLoanBatchBox">
           <div class="lock-banner loan-lock">
             <div id="vLoanLockSummary">Fixed Vendor: Select vendor for multi-entry loan voucher</div>
@@ -205,7 +221,6 @@
           <table><thead><tr><th>Date</th><th>Type</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody id="vLoanDraftBody"></tbody></table>
         </div>
 
-        <!-- Inline Neudrajaat Fixed-Header Batch inside Voucher Entry -->
         <div class="extra-box neudra-box" id="vNeudraBatchBox">
           <div class="lock-banner">
             <div id="vNeudraLockSummary">Fixed Header: Date + Direction + Head</div>
@@ -257,6 +272,7 @@
     const FIREBASE_DB_URL = 'https://khata-book-production-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_NODE = 'khata_book_v25_state/owner_main.json';
     const LOCAL_KEY = 'khata_book_v25_state_local';
+    const BACKUP_META_KEY = 'khata_book_v26_backup_meta';
     const DEFAULT_COA = [
       { code:'01-01-01-001', name:'Cash in Hand', category:'Cash & Bank', normalSide:'Debit' },
       { code:'01-01-01-002', name:'Bank Account', category:'Cash & Bank', normalSide:'Debit' },
@@ -272,7 +288,54 @@
     let vLoanDraft = [], vLoanLocked = false, vNeudraLocked = false;
 
     function loadLocalState(){ try{ const r=localStorage.getItem(LOCAL_KEY); return r?Object.assign(structuredClone(DEFAULT_STATE),JSON.parse(r)):structuredClone(DEFAULT_STATE); }catch{ return structuredClone(DEFAULT_STATE); } }
-    function saveState(){ localStorage.setItem(LOCAL_KEY,JSON.stringify(state)); document.getElementById('savedTime').textContent='Saved '+new Date().toLocaleTimeString(); }
+    function saveState(incrementEntries = 0){
+      localStorage.setItem(LOCAL_KEY,JSON.stringify(state));
+      document.getElementById('savedTime').textContent='Saved '+new Date().toLocaleTimeString();
+      if (incrementEntries > 0) {
+        const meta = getBackupMeta();
+        meta.sinceBackup = (meta.sinceBackup || 0) + incrementEntries;
+        localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
+        renderBackupReminder();
+      }
+    }
+    function getBackupMeta(){ try{ return JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}'); }catch{ return {}; } }
+    function renderBackupReminder(){
+      const meta = getBackupMeta();
+      const el = document.getElementById('backupReminder');
+      const txt = document.getElementById('backupReminderText');
+      if (!el || !txt) return;
+      const count = meta.sinceBackup || 0;
+      const last = meta.lastBackupAt ? new Date(meta.lastBackupAt).toLocaleDateString() : 'کبھی نہیں';
+      if (count >= 10) {
+        txt.textContent = `بیک اپ ریمائنڈر: آخری بیک اپ (${last}) کے بعد ${count} نئی انٹریاں ہو چکی ہیں۔ آف لائن تحفظ کے لیے JSON بیک اپ ڈاؤن لوڈ کر لیں۔`;
+        el.classList.add('show');
+      } else {
+        el.classList.remove('show');
+      }
+    }
+    function dismissBackupReminder(){
+      const meta = getBackupMeta();
+      meta.sinceBackup = 0;
+      localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
+      renderBackupReminder();
+    }
+
+    function updateNetworkStatus(){
+      const isOnline = navigator.onLine;
+      const pill = document.getElementById('netStatusPill');
+      const pullBtn = document.getElementById('pullCloudBtn');
+      const pushBtn = document.getElementById('pushCloudBtn');
+      if (pill) {
+        pill.textContent = isOnline ? 'Online' : 'Offline (Local Only)';
+        pill.className = 'pill ' + (isOnline ? 'online' : 'offline');
+      }
+      [pullBtn, pushBtn].forEach(btn => {
+        if (!btn) return;
+        btn.classList.toggle('disabled-cloud', !isOnline);
+        btn.title = isOnline ? 'Cloud sync available' : 'Offline: data stays in LocalStorage';
+      });
+    }
+
     function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),3500); }
     function fmt(n){ return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
     function fmtDMY(iso){ const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}-${m[2]}-${m[1]}`:iso||''; }
@@ -322,7 +385,7 @@
         const v={voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:'01-02-001',partyName:party,mode:lbl[r.kind],settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note};
         state.vouchers.push(v); state.loans.push(v);
       });
-      const rows=[...vLoanDraft]; vLoanDraft=[]; renderVLoanDraft(); saveState(); renderAllViews();
+      const rows=[...vLoanDraft]; const count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveState(count); renderAllViews();
       document.getElementById('printModalBody').innerHTML=`<h3>Loan Voucher: ${vNo}</h3><p><b>Vendor:</b> ${party} | <b>Settlement:</b> ${settlement}</p><table><thead><tr><th>Date</th><th>Type</th><th class="num">Inflow</th><th class="num">Outflow</th><th>Remarks</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDMY(r.date)}</td><td>${lbl[r.kind]}</td><td class="num">${fmt(r.inflow)}</td><td class="num">${fmt(r.outflow)}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>`;
       document.getElementById('printModal').classList.add('show');
     }
@@ -352,7 +415,7 @@
       const v={voucherNo:'V-'+String((state.vouchers?.length||0)+1).padStart(3,'0'),sourceRef:ref,date,folder:type,type,coaCode,partyName:party,eventName,mode,settlement,inflow,outflow,amount:amt,narration:note};
       state.vouchers.push(v); if(type==='neudra') state.neudra.push(v);
       document.getElementById('vAmount').value=''; document.getElementById('vNote').value='';
-      saveState(); renderAllViews(); toast('واؤچر محفوظ ہو گیا');
+      saveState(1); renderAllViews(); toast('واؤچر محفوظ ہو گیا (LocalStorage)');
     }
 
     function mergeSelectedCOA(){
@@ -362,13 +425,13 @@
       if(!confirm(`کوڈ ${src} کو ${dst} میں تمام ڈیٹا کے ساتھ Merge کریں؟`)) return;
       ['vouchers','neudra','loans'].forEach(k=>{ state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v); });
       state.coa=(state.coa||[]).filter(a=>a.code!==src);
-      saveState(); renderAllViews(); toast(`Merge مکمل: ${src} → ${dst}`);
+      saveState(0); renderAllViews(); toast(`Merge مکمل: ${src} → ${dst}`);
     }
-    function editCOA(i){ const a=state.coa[i]; const n=prompt('Account Name:',a.name); if(n!==null){ a.name=n.trim()||a.name; saveState(); renderAllViews(); } }
-    function deleteCOA(i){ if(confirm(`COA ${state.coa[i].code} ڈیلیٹ کریں؟`)){ state.coa.splice(i,1); saveState(); renderAllViews(); } }
+    function editCOA(i){ const a=state.coa[i]; const n=prompt('Account Name:',a.name); if(n!==null){ a.name=n.trim()||a.name; saveState(0); renderAllViews(); } }
+    function deleteCOA(i){ if(confirm(`COA ${state.coa[i].code} ڈیلیٹ کریں؟`)){ state.coa.splice(i,1); saveState(0); renderAllViews(); } }
 
-    function quickAddCOA(id,mode){ const code=prompt(`نیا COA کوڈ (${mode}):`,mode==='installment'?'30-10-001':mode==='neudra'?'50-20-001':'60-01-001'); if(!code)return; const name=prompt('Name:'); if(!name)return; state.coa.push({code:code.trim(),name:name.trim(),category:mode,normalSide:'Debit'}); saveState(); renderAllViews(); document.getElementById(id).value=`${code.trim()} — ${name.trim()}`; }
-    function quickAddParty(id){ const name=prompt('Party Name:'); if(!name)return; state.parties.push({partyId:'P-'+(state.parties.length+1),name:name.trim()}); saveState(); renderAllViews(); document.getElementById(id).value=name.trim(); }
+    function quickAddCOA(id,mode){ const code=prompt(`نیا COA کوڈ (${mode}):`,mode==='installment'?'30-10-001':mode==='neudra'?'50-20-001':'60-01-001'); if(!code)return; const name=prompt('Name:'); if(!name)return; state.coa.push({code:code.trim(),name:name.trim(),category:mode,normalSide:'Debit'}); saveState(0); renderAllViews(); document.getElementById(id).value=`${code.trim()} — ${name.trim()}`; }
+    function quickAddParty(id){ const name=prompt('Party Name:'); if(!name)return; state.parties.push({partyId:'P-'+(state.parties.length+1),name:name.trim()}); saveState(0); renderAllViews(); document.getElementById(id).value=name.trim(); }
 
     function renderAllViews(){
       const vList=state.vouchers||[];
@@ -391,17 +454,34 @@
       document.getElementById('neudraBody').innerHTML=(state.neudra||[]).map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.coaCode||''}</td><td>${v.partyName||''}</td><td>${v.eventName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
       document.getElementById('loansBody').innerHTML=(state.loans||[]).map(v=>`<tr><td>${fmtDMY(v.date)}</td><td>${v.voucherNo||''}</td><td>${v.partyName||''}</td><td>${v.mode||''}</td><td>${v.settlement||''}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${v.narration||''}</td></tr>`).join('');
       updateDateHints();
+      renderBackupReminder();
     }
 
-    function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='abbas-talib-v26-1.json'; a.click(); }
-    function importJSON(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p); saveState(); renderAllViews(); toast('JSON لوڈ ہو گیا'); }catch(err){ toast(err.message); } }; r.readAsText(f); }
-    function resetDemoData(){ if(confirm('Reset?')){ state=structuredClone(DEFAULT_STATE); saveState(); renderAllViews(); } }
-    async function pushToFirebase(){ try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})}); if(!r.ok)throw new Error(r.status); toast('کلاؤڈ پر محفوظ ہو گیا'); }catch(e){ toast(e.message); } }
-    async function pullFromFirebase(){ try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`); if(!r.ok)throw new Error(r.status); const j=await r.json(); if(j?.data){ state=Object.assign(structuredClone(DEFAULT_STATE),j.data); saveState(); renderAllViews(); toast('ڈیٹا لوڈ ہو گیا'); } }catch(e){ toast(e.message); } }
+    function exportJSON(){
+      const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+      a.download=`abbas-talib-v26-2-${new Date().toISOString().slice(0,10)}.json`; a.click();
+      localStorage.setItem(BACKUP_META_KEY, JSON.stringify({ lastBackupAt: new Date().toISOString(), sinceBackup: 0 }));
+      renderBackupReminder();
+      toast('JSON بیک اپ ڈاؤن لوڈ ہو گیا');
+    }
+    function importJSON(e){ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p); saveState(0); renderAllViews(); toast('JSON لوڈ ہو گیا'); }catch(err){ toast(err.message); } }; r.readAsText(f); }
+    function resetDemoData(){ if(confirm('Reset?')){ state=structuredClone(DEFAULT_STATE); saveState(0); renderAllViews(); } }
+    async function pushToFirebase(){
+      if (!navigator.onLine) return toast('آف لائن موڈ: انٹرنیٹ آنے پر Push Cloud کریں، ڈیٹا لوکل میں محفوظ ہے۔');
+      try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})}); if(!r.ok)throw new Error(r.status); toast('کلاؤڈ پر محفوظ ہو گیا'); }catch(e){ toast(e.message); }
+    }
+    async function pullFromFirebase(){
+      if (!navigator.onLine) return toast('آف لائن موڈ: Pull Cloud کے لیے انٹرنیٹ درکار ہے۔');
+      try{ const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`); if(!r.ok)throw new Error(r.status); const j=await r.json(); if(j?.data){ state=Object.assign(structuredClone(DEFAULT_STATE),j.data); saveState(0); renderAllViews(); toast('ڈیٹا لوڈ ہو گیا'); } }catch(e){ toast(e.message); }
+    }
+
+    window.addEventListener('online', () => { updateNetworkStatus(); toast('انٹرنیٹ بحال ہو گیا — اب Push Cloud کر سکتے ہیں'); });
+    window.addEventListener('offline', () => { updateNetworkStatus(); toast('آف لائن موڈ فعال — ڈیٹا لوکل میں محفوظ رہے گا'); });
 
     const today=new Date().toISOString().slice(0,10);
     ['vDate','vlDate'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=today; });
-    renderAllViews(); onModeChange();
+    updateNetworkStatus(); renderAllViews(); onModeChange();
   </script>
 </body>
 </html>
