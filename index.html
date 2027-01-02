@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M. Abbas Talib Expense — V27.0 Official Production</title>
+  <title>M. Abbas Talib Expense — V27.2 Official Production</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -159,7 +159,7 @@
     <div>
       <div class="brand">
         <img src="logo.jpg" alt="Logo" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><rect width='80' height='80' rx='16' fill='#0b2545'/><text x='40' y='47' text-anchor='middle' font-family='Arial' font-size='24' font-weight='bold' fill='#fff'>AT</text></svg>`);" />
-        <div><h1>M. Abbas Talib Expense</h1><p>V27.0 • Official Edition</p></div>
+        <div><h1>M. Abbas Talib Expense</h1><p>V27.2 • Official Edition</p></div>
       </div>
       <div class="nav-list">
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard',this)"><span>Dashboard</span><span class="tab-count" id="cnt-dashboard">0</span></button>
@@ -387,7 +387,10 @@
               </select>
             </label>
             <label class="fld">Event (Searchable)
-              <input type="text" id="vnEvent" list="eventList" placeholder="مثلاً: شادی سعدیہ عباس / ایونٹ" />
+              <div class="combo-row">
+                <input type="text" id="vnEvent" list="eventList" placeholder="مثلاً: شادی سعدیہ عباس / ایونٹ" />
+                <button type="button" class="mini-add green" title="Add New Event (Auto 50-02-XXX Code)" onclick="quickAddNeudraEvent()">+</button>
+              </div>
             </label>
             <label class="fld">Vendor / Party (کس کے نام سے بک ہو)
               <div class="combo-row">
@@ -1504,16 +1507,41 @@
       }
     }
 
+    function getNextProjectCode(){
+      const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
+      const maxNum = list.reduce((mx, p) => {
+        const m = String(p?.code || '').match(/(\d+)/);
+        return Math.max(mx, m ? parseInt(m[1], 10) : 0);
+      }, 0);
+      return 'PRJ-' + String(maxNum + 1).padStart(2, '0');
+    }
+    function matchProjectRecord(txt, code, p){
+      if(!p) return false;
+      const pc = String(p.code||'').toLowerCase().trim();
+      const pn = String(p.name||'').toLowerCase().trim();
+      const ps = String(p.short||'').toLowerCase().trim();
+      const pk = pn.replace(/^no\s*\d+\s*/i,'').replace(/^prj-\d+\s*[—-]\s*/i,'').replace(/\(.*?\)/g,'').trim();
+      const t = String(txt||'').toLowerCase().trim();
+      const c = String(code||'').toLowerCase().trim();
+      if(c && pc && c === pc) return true;
+      if(!t) return false;
+      if(pc && t.includes(pc)) return true;
+      if(pn && (t === pn || t.includes(pn))) return true;
+      if(ps && t.includes(ps)) return true;
+      if(pk && pk.length >= 3 && t.includes(pk)) return true;
+      return false;
+    }
     function openAddProjectModal(){
-      const name = prompt('نئے کنسٹرکشن پراجیکٹ کا مکمل نام لکھیں (مثلاً: No 3 Shop Lahore):');
-      if(!name || !name.trim()) return;
-      const shortName = (prompt('مختصر نام (Optional):', name.trim().slice(0,22)) || name.trim()).trim();
       state.constProjects = state.constProjects || structuredClone(DEFAULT_CONST_PROJECTS);
-      const code = 'PRJ-' + String(state.constProjects.length + 1).padStart(2,'0');
-      state.constProjects.push({ code, name: name.trim(), short: shortName });
+      const code = getNextProjectCode();
+      const name = prompt(`نیا پراجیکٹ کوڈ (Auto): ${code}\nصرف پراجیکٹ کا نام لکھیں (مثلاً: Shop Lahore):`);
+      if(!name || !name.trim()) return;
+      const cleanName = name.trim();
+      const shortName = (prompt(`کوڈ: ${code} | مختصر نام (Optional):`, cleanName.slice(0,22)) || cleanName).trim();
+      state.constProjects.push({ code, name: cleanName, short: shortName });
       saveState(0);
       renderAllViews();
-      toast(`پراجیکٹ "${name.trim()}" شامل ہو گیا`);
+      toast(`پراجیکٹ ${code} — "${cleanName}" شامل ہو گیا`);
     }
     function deleteConstProject(idx){
       const list = state.constProjects || [];
@@ -1544,17 +1572,16 @@
         if(v.voucherNo && existingRefs.has(v.voucherNo)) return;
         const amt = Number(v.outflow||v.amount||0);
         if(amt <= 0) return;
-        const ev = String(v.eventName||'').toLowerCase();
-        const matchedPrj = list.find(p => {
-          const pk = (p.name||'').toLowerCase().replace(/^no\s*\d+\s*/i,'').trim();
-          return ev === (p.name||'').toLowerCase() || (pk && ev.includes(pk));
-        });
+        const ev = String(v.eventName||'').trim();
+        const nar = String(v.narration||'').trim();
+        const matchedPrj = list.find(p => matchProjectRecord(ev, v.projectCode, p) || matchProjectRecord(nar, '', p));
         const billNo = 'CB-' + String(Object.keys(state.constBills).length + 1).padStart(3,'0');
         state.constBills[billNo] = {
           billNo,
           sourceVoucherNo: v.voucherNo || '',
           date: v.date || new Date().toISOString().slice(0,10),
-          projectName: matchedPrj ? matchedPrj.name : (v.eventName || 'Sanwal House Habibabad'),
+          projectCode: matchedPrj ? matchedPrj.code : (v.projectCode || ''),
+          projectName: matchedPrj ? matchedPrj.name : (ev || list[0]?.name || 'No 1 Bait-ul-Musa (Pull Dhool)'),
           vendor: v.partyName || 'Vendor',
           desc: v.mode || v.narration || 'Construction Voucher',
           uom: 'Job', qty: 1, rate: amt, total: amt, paid: amt
@@ -1574,20 +1601,17 @@
       const vouchers = state.vouchers || [];
       let gTot=0, gPaid=0, gBal=0, gExp=0;
       const rows = list.map((p, idx)=>{
-        const pKey = (p.name||'').toLowerCase().replace(/^no\s*\d+\s*/i,'').trim();
-        const pBills = bills.filter(b => {
-          const bn = String(b?.projectName||'').toLowerCase();
-          return bn === String(p.name||'').toLowerCase() || (pKey && bn.includes(pKey));
-        });
+        const pBills = bills.filter(b => matchProjectRecord(b?.projectName, b?.projectCode, p));
         const tot = pBills.reduce((s,b)=>s+Number(b?.total||0),0);
         const paid = pBills.reduce((s,b)=>s+Number(b?.paid||0),0);
         const bal = Math.max(0, tot - paid);
         const matchedVouchers = vouchers.filter(v => {
           const f = String(v.folder||v.type||'').toLowerCase();
-          const ev = String(v.eventName||'').toLowerCase();
-          const nar = String(v.narration||'').toLowerCase();
-          const isMatch = ev === String(p.name||'').toLowerCase() || (pKey && (ev.includes(pKey) || nar.includes(pKey)));
-          return isMatch && (f === 'construction' || f === 'expense' || f === 'voucher' || !f || String(v.coaCode||'').startsWith('40-'));
+          const isConstV = f === 'construction' || String(v.coaCode||'').startsWith('40-');
+          if(!isConstV) return false;
+          if(matchProjectRecord(v.eventName, v.projectCode, p) || matchProjectRecord(v.narration, '', p)) return true;
+          if(v.sourceRef && pBills.some(b => b.billNo === v.sourceRef)) return true;
+          return false;
         });
         const exp = matchedVouchers.reduce((s,v)=>s+Number(v.outflow||0),0);
         gTot+=tot; gPaid+=paid; gBal+=bal; gExp+=exp;
@@ -1617,18 +1641,19 @@
       if(fSel){ const curF = fSel.value; fSel.innerHTML = '<option value="">All Projects (تمام پراجیکٹس)</option>' + opts; if(curF) fSel.value = curF; }
     }
     function quickAddConstProject(){
-      const name = prompt('نئے کنسٹرکشن پراجیکٹ کا نام لکھیں (مثلاً: No 3 Shop Lahore):');
-      if(!name || !name.trim()) return;
       state.constProjects = state.constProjects || structuredClone(DEFAULT_CONST_PROJECTS);
-      const code = 'PRJ-' + String(state.constProjects.length + 1).padStart(2,'0');
-      const entry = { code, name: name.trim(), short: name.trim() };
+      const code = getNextProjectCode();
+      const name = prompt(`نیا پراجیکٹ کوڈ (Auto): ${code}\nصرف پراجیکٹ کا نام لکھیں:`);
+      if(!name || !name.trim()) return;
+      const cleanName = name.trim();
+      const entry = { code, name: cleanName, short: cleanName };
       state.constProjects.push(entry);
       saveState(0);
       syncConstProjectDropdowns();
       const sel = document.getElementById('cProject');
       if(sel) sel.value = entry.name;
       saveCarrySnapshot();
-      toast(`پراجیکٹ "${entry.name}" شامل ہو گیا`);
+      toast(`پراجیکٹ ${code} — "${entry.name}" شامل ہو گیا`);
     }
     function saveConstPurchase(){
       const date=document.getElementById('cLineDate')?.value || document.getElementById('vDate').value, vendor=document.getElementById('vParty').value.trim(), settlement=document.getElementById('vSettlement').value, desc=document.getElementById('cDesc').value.trim(), uom=document.getElementById('cUom').value, qty=Number(document.getElementById('cQty').value||0), rate=Number(document.getElementById('cRate').value||0), total=qty*rate, paidNow=Math.min(total,Number(document.getElementById('cPaidNow').value||0));
@@ -1809,6 +1834,25 @@
       document.getElementById('vnUomFld')?.classList.toggle('hidden-fld', mode !== 'qty_uom');
       document.getElementById('vnGiftDetailFld')?.classList.toggle('hidden-fld', mode !== 'gift');
       document.getElementById('vnOtherDetailFld')?.classList.toggle('hidden-fld', mode !== 'other');
+    }
+    function quickAddNeudraEvent(){
+      const prefix = '50-02-';
+      const existing = (state.coa||[])
+        .filter(a => String(a.code||'').startsWith(prefix))
+        .map(a => parseInt(String(a.code).slice(prefix.length), 10) || 0);
+      const nextNum = (existing.length ? Math.max(...existing) : 0) + 1;
+      const code = prefix + String(nextNum).padStart(3, '0');
+      const name = prompt(`نیا نیوندرا / ایونٹ کوڈ (Auto): ${code}\nصرف ایونٹ کا نام لکھیں (مثلاً: شادی علی عباس):`);
+      if(!name || !name.trim()) return;
+      const cleanName = name.trim();
+      state.coa.push({ code, name: cleanName, category: 'Neudrajaat Event', normalSide: 'Debit' });
+      saveState(1);
+      renderAllViews();
+      const val = `${code} — ${cleanName}`;
+      const el = document.getElementById('vnEvent');
+      if(el) el.value = val;
+      saveCarrySnapshot();
+      toast(`نیا ایونٹ ${val} شامل ہو گیا`);
     }
     function quickAddNeudraItem(){
       const name = prompt('نئی آئٹم / شے کا نام لکھیں:');
