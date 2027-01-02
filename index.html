@@ -121,6 +121,11 @@
     .neudra-detail-table td { padding:7px 8px; border:1px solid #cbd5e1; vertical-align:top; }
     .neudra-total-row td { background:#fef3c7; font-weight:800; color:#0f172a; }
     .official-sheet { background:#fff; color:#111827; padding:14px 18px; border:1px solid #cbd5e1; border-radius:8px; font-family:"Segoe UI", Arial, sans-serif; font-size:11px; }
+    .official-sheet.ur { direction:rtl; text-align:right; font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu","Urdu Typesetting",system-ui,sans-serif; font-size:13px; line-height:1.95; }
+    .official-sheet.ur .official-vendor-box { border-left:1px solid #94a3b8; border-right:4px solid #0b2545; }
+    .official-sheet.ur .official-table th, .official-sheet.ur .official-table td { text-align:right; font-size:12px; padding:5px 7px; }
+    .official-sheet.ur .official-table th.num, .official-sheet.ur .official-table td.num { text-align:left; }
+    .official-sheet.ur .official-words { border-left:0; border-right:3px solid #0b2545; }
     .official-top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0b2545; padding-bottom:6px; margin-bottom:8px; }
     .official-company { font-size:16px; font-weight:800; color:#0b2545; margin:0; letter-spacing:.2px; }
     .official-sub { font-size:10.5px; color:#475569; margin:2px 0 0; }
@@ -1136,12 +1141,20 @@
     }
 
     function buildOfficialHeader(titleTag, partyName=null){
+      const isUr = (reportLang === 'ur');
       let vendorBlock = '';
       if(partyName){
         const p = (state.parties||[]).find(x=>x.name===partyName);
-        vendorBlock = `<div class="official-vendor-box"><div><strong>Vendor / Party:</strong> ${esc(partyName)}${p?.parentage?' s/o '+esc(p.parentage):''}<br/><strong>Address:</strong> ${esc(p?.address||'—')}</div><div style="text-align:right;"><strong>Phone:</strong> ${esc(p?.phone||'—')}<br/><strong>Report Date:</strong> ${fmtDMY(new Date().toISOString().slice(0,10))}</div></div><hr class="official-divider" />`;
+        const dispParty = isUr ? localizeNeudraText(partyName, 'ur') : partyName;
+        const dispParent = p?.parentage ? (isUr ? ' ولد ' + localizeNeudraText(p.parentage,'ur') : ' s/o ' + p.parentage) : '';
+        const dispAddr = isUr ? localizeNeudraText(p?.address||'—','ur') : (p?.address||'—');
+        vendorBlock = isUr
+          ? `<div class="official-vendor-box"><div><strong>وینڈر / پارٹی:</strong> ${esc(dispParty)}${esc(dispParent)}<br/><strong>پتہ:</strong> ${esc(dispAddr)}</div><div style="text-align:left;"><strong>فون:</strong> ${esc(p?.phone||'—')}<br/><strong>تاریخ رپورٹ:</strong> ${toEnDigits(fmtDMY(new Date().toISOString().slice(0,10)))}</div></div><hr class="official-divider" />`
+          : `<div class="official-vendor-box"><div><strong>Vendor / Party:</strong> ${esc(partyName)}${esc(dispParent)}<br/><strong>Address:</strong> ${esc(dispAddr)}</div><div style="text-align:right;"><strong>Phone:</strong> ${esc(p?.phone||'—')}<br/><strong>Report Date:</strong> ${fmtDMY(new Date().toISOString().slice(0,10))}</div></div><hr class="official-divider" />`;
       }
-      return `<div class="official-top"><div><h2 class="official-company">M. ABBAS TALIB EXPENSE</h2><p class="official-sub">Official Accounting &amp; Financial Control Statement • PKR</p></div><div class="official-tag">${esc(titleTag)}</div></div>${vendorBlock}`;
+      return isUr
+        ? `<div class="official-top"><div><h2 class="official-company">محمد عباس طالب اخراجات</h2><p class="official-sub">آفیشل اکاؤنٹنگ اینڈ فنانشل کنٹرول اسٹیٹمنٹ • روپے</p></div><div class="official-tag">${esc(titleTag)}</div></div>${vendorBlock}`
+        : `<div class="official-top"><div><h2 class="official-company">M. ABBAS TALIB EXPENSE</h2><p class="official-sub">Official Accounting &amp; Financial Control Statement • PKR</p></div><div class="official-tag">${esc(titleTag)}</div></div>${vendorBlock}`;
     }
     function cleanVoucherLabel(lbl){
       return String(lbl||'')
@@ -1339,9 +1352,12 @@
 
         ['wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
         const qEl = document.getElementById('wQty'); if(qEl) qEl.value='1';
+        editingVoucherNo = null;
         saveCarrySnapshot(); saveState(1); renderAllViews();
         toast(`ویڈنگ واؤچر ${vNo} محفوظ ہو گیا`);
-        openVoucherPrint(vNo,date,'wedding',party,settlement,[{date,label:detailLabel,inflow:0,outflow:total,note:note||'—',eventName}],eventName||'Wedding');
+        const fullBatch = (state.vouchers||[]).filter(x=>x.voucherNo===vNo);
+        const printRows = fullBatch.length ? fullBatch.map(x=>({date:x.date,label:x.mode||x.folder,inflow:x.inflow,outflow:x.outflow,note:x.narration||'—',eventName:x.eventName||''})) : [{date,label:detailLabel,inflow:0,outflow:total,note:note||'—',eventName}];
+        openVoucherPrint(vNo,date,'wedding',party,settlement,printRows,eventName||'Wedding');
       }catch(err){
         console.error(err);
         toast('Save error: ' + (err?.message || err));
@@ -1442,8 +1458,22 @@
         document.getElementById('officialReportPreviewArea').innerHTML=`<div class="official-sheet">${buildOfficialHeader('TRIAL BALANCE (COA)',vf||null)}<table class="official-table"><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Net Balance</th></tr></thead><tbody>${tbRows||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی اکاؤنٹ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">GRAND TOTAL</td><td class="num">${fmt(tbDr)}</td><td class="num">${fmt(tbCr)}</td><td class="num">${fmt(Math.abs(tbCr-tbDr))} ${(tbCr-tbDr)>=0?'Cr.':'Dr.'}</td></tr></tbody></table><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
         return;
       }
-      const titleTag=vf?'VENDOR ACCOUNT STATEMENT':(currentReportHead.toUpperCase()+' REPORT'), net=tCr-tDr;
-      document.getElementById('officialReportPreviewArea').innerHTML=`<div class="official-sheet">${buildOfficialHeader(titleTag,vf||null)}<table class="official-table"><thead><tr><th>Date</th><th>Voucher / Ref</th><th>Vendor / Party</th><th>Particulars / Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Running Balance</th></tr></thead><tbody>${bodyHtml||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">TOTAL (${rows.length} Entries) • Closing Balance: ${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</td><td class="num">${fmt(tDr)}</td><td class="num">${fmt(tCr)}</td><td class="num">${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</td></tr></tbody></table><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
+      const isUr = (reportLang === 'ur');
+      const headUrMap = {all:'مکمل رپورٹ',loan:'ادھار / لون رپورٹ',neudra:'نیوندرا جات رپورٹ',installment:'اقساط / بی سی رپورٹ',construction:'کنسٹرکشن رپورٹ',income:'آمدنی رپورٹ',expense:'اخراجات رپورٹ'};
+      const titleTag = isUr ? (vf ? 'وینڈر اکاؤنٹ اسٹیٹمنٹ' : (headUrMap[currentReportHead] || 'آفیشل رپورٹ')) : (vf ? 'VENDOR ACCOUNT STATEMENT' : (currentReportHead.toUpperCase()+' REPORT'));
+      const net=tCr-tDr;
+      const cls = isUr ? 'official-sheet ur' : 'official-sheet';
+      const thRow = isUr
+        ? `<tr><th>تاریخ</th><th>واؤچر / حوالہ</th><th>وینڈر / پارٹی</th><th>تفصیل / ریمارکس</th><th class="num">ڈیبٹ (خرچ)</th><th class="num">کریڈٹ (آمدنی)</th><th class="num">موجودہ بیلنس</th></tr>`
+        : `<tr><th>Date</th><th>Voucher / Ref</th><th>Vendor / Party</th><th>Particulars / Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Running Balance</th></tr>`;
+      const totLabel = isUr
+        ? `کل میزان (${toEnDigits(rows.length)} انٹریاں) • اختتامی بیلنس: ${toEnDigits(fmt(Math.abs(net)))} ${net>=0?'جمع':'بنام'}`
+        : `TOTAL (${rows.length} Entries) • Closing Balance: ${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}`;
+      const balSide = isUr ? (net>=0?'جمع':'بنام') : (net>=0?'Cr.':'Dr.');
+      const sigs = isUr
+        ? `<div><div class="official-sig-line">تیار کنندہ</div></div><div><div class="official-sig-line">تصدیق کنندہ</div></div><div><div class="official-sig-line">مجاز دستخط</div></div>`
+        : `<div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div>`;
+      document.getElementById('officialReportPreviewArea').innerHTML=`<div class="${cls}">${buildOfficialHeader(titleTag,vf||null)}<table class="official-table"><thead>${thRow}</thead><tbody>${bodyHtml||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">${totLabel}</td><td class="num">${toEnDigits(fmt(tDr))}</td><td class="num">${toEnDigits(fmt(tCr))}</td><td class="num">${toEnDigits(fmt(Math.abs(net)))} ${balSide}</td></tr></tbody></table><div class="official-sigs">${sigs}</div></div>`;
     }
     function renderVouchersLog(){
       const vList=state.vouchers||[], fEl=document.getElementById('vlogFolder'), pEl=document.getElementById('vlogParty'), qEl=document.getElementById('vlogSearch'), curP=pEl?.value||'';
@@ -1668,6 +1698,7 @@
       localStorage.setItem('khata_book_v27_lang', reportLang);
       applyBodyLangMode();
       renderNeudraSpecimen();
+      renderReports();
       toast(reportLang === 'ur' ? 'رپورٹ زبان: مکمل اردو (نستعلیق)' : 'Report Language: English');
     }
     function printNeudraSpecimenOfficial(){
