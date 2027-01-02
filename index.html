@@ -663,10 +663,13 @@
       <div class="card">
         <div class="card-head no-print">
           <strong>Vouchers &amp; Print Log</strong>
-          <button class="btn" onclick="printSimpleSectionOfficial('COMPLETE VOUCHER LOG', 'vouchersLogTable')">Official Print / PDF</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn primary" onclick="editVoucherByNo()">Edit Full Voucher</button>
+            <button class="btn" onclick="printSimpleSectionOfficial('COMPLETE VOUCHER LOG', 'vouchersLogTable')">Official Print / PDF</button>
+          </div>
         </div>
         <div class="form-grid no-print">
-          <label class="fld">Folder<select id="vlogFolder" onchange="renderVouchersLog()"><option value="">All Folders</option><option value="income">income</option><option value="expense">expense</option><option value="loan">loan</option><option value="neudra">neudra</option><option value="construction">construction</option><option value="installment">installment</option></select></label>
+          <label class="fld">Folder<select id="vlogFolder" onchange="renderVouchersLog()"><option value="">All Folders</option><option value="income">income</option><option value="expense">expense</option><option value="loan">loan</option><option value="neudra">neudra</option><option value="construction">construction</option><option value="installment">installment</option><option value="wedding">wedding</option></select></label>
           <label class="fld">Party<select id="vlogParty" onchange="renderVouchersLog()"><option value="">All Parties</option></select></label>
           <label class="fld">Search<input type="text" id="vlogSearch" placeholder="V-015, COA, remarks..." oninput="renderVouchersLog()" /></label>
         </div>
@@ -1042,6 +1045,15 @@
       return code;
     }
     let editingVoucherNo = null;
+    function editVoucherByNo(){
+      const q = (document.getElementById('vlogSearch')?.value || '').trim().toUpperCase();
+      if(!q) return toast('پہلے سرچ باکس میں واؤچر نمبر لکھیں (مثلاً V-024 یا 024)');
+      const idx = (state.vouchers || []).findIndex(v =>
+        String(v.voucherNo || '').toUpperCase().includes(q)
+      );
+      if(idx < 0) return toast(`واؤچر ${q} نہیں ملا`);
+      openVoucherInDraft(idx);
+    }
     function openVoucherInDraft(idx){
       const v = state.vouchers[idx];
       if(!v || !v.voucherNo) return toast('واؤچر نہیں ملا');
@@ -1305,7 +1317,7 @@
         const allowMinus = document.getElementById('wAllowMinus')?.checked !== false;
         const autoSplit = Boolean(document.getElementById('wAutoSplit')?.checked);
         if(!Array.isArray(state.vouchers)) state.vouchers = [];
-        const vNo = nextVoucherNo();
+        const vNo = editingVoucherNo || nextVoucherNo();
         const detailLabel = `${item} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
 
         const fundBal = state.vouchers.reduce((s,v)=>{
