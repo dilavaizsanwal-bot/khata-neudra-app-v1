@@ -911,7 +911,10 @@
         vnDir: document.getElementById('vnDir')?.value || 'inflow',
         vnEvent: document.getElementById('vnEvent')?.value || '',
         vnParty: document.getElementById('vnParty')?.value || '',
-        vnItem: document.getElementById('vnItem')?.value || ''
+        vnItem: document.getElementById('vnItem')?.value || '',
+        wEvent: document.getElementById('wEvent')?.value || '',
+        wItem: document.getElementById('wItem')?.value || '',
+        cDesc: document.getElementById('cDesc')?.value || ''
       };
     }
     function saveCarrySnapshot(){ try{ localStorage.setItem(CARRY_KEY, JSON.stringify(getCarrySnapshot())); }catch{} }
@@ -930,13 +933,16 @@
         if(c.vnEvent && document.getElementById('vnEvent')) document.getElementById('vnEvent').value = c.vnEvent;
         if(c.vnParty && document.getElementById('vnParty')) document.getElementById('vnParty').value = c.vnParty;
         if(c.vnItem && document.getElementById('vnItem')) document.getElementById('vnItem').value = c.vnItem;
+        if(c.wEvent && document.getElementById('wEvent')) document.getElementById('wEvent').value = c.wEvent;
+        if(c.wItem && document.getElementById('wItem')) document.getElementById('wItem').value = c.wItem;
+        if(c.cDesc && document.getElementById('cDesc')) document.getElementById('cDesc').value = c.cDesc;
         if(document.getElementById('vnHeaderVendor')) document.getElementById('vnHeaderVendor').value = c.vnParty || c.party || '';
         updateDateHints();
       }catch{}
     }
     function clearCarryForward(){
       localStorage.removeItem(CARRY_KEY);
-      ['vCoa','vParty','vRef','vnEvent','vnParty','vnHeaderVendor'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+      ['vCoa','vParty','vRef','vnEvent','vnParty','vnHeaderVendor','wEvent','wItem','cDesc'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
       toast('Carry-Forward صاف کر دیا گیا');
     }
     function toggleVoucherHeaderLock(){
@@ -1006,7 +1012,7 @@
       if(isNeudra){
         ['vnAmount','vnNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       } else if(isWedding){
-        ['wItem','wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+        ['wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
         const qEl=document.getElementById('wQty'); if(qEl) qEl.value='1';
       } else {
         ['vAmount','vNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -1035,9 +1041,44 @@
       while(existing.has(code)){ n++; code = 'V-' + String(n).padStart(3,'0'); }
       return code;
     }
+    let editingVoucherNo = null;
+    function openVoucherInDraft(idx){
+      const v = state.vouchers[idx];
+      if(!v || !v.voucherNo) return toast('واؤچر نہیں ملا');
+      const vNo = v.voucherNo;
+      const batch = (state.vouchers||[]).filter(x=>x.voucherNo===vNo);
+      if(!batch.length) return;
+      editingVoucherNo = vNo;
+      voucherLines = batch.map(x=>({
+        date: x.date, folder: x.folder||x.type, type: x.type||x.folder,
+        coaCode: x.coaCode||'', partyName: x.partyName||'', sourceRef: x.sourceRef||'',
+        eventName: x.eventName||'', mode: x.mode||'', settlement: x.settlement||'',
+        inflow: Number(x.inflow||0), outflow: Number(x.outflow||0),
+        amount: Number(x.amount||x.inflow||x.outflow||0), narration: x.narration||''
+      }));
+      const first = batch[0];
+      if(first.date && document.getElementById('vDate')) document.getElementById('vDate').value = first.date;
+      if(first.type && document.getElementById('vType')) document.getElementById('vType').value = first.type;
+      if(first.settlement && document.getElementById('vSettlement')) document.getElementById('vSettlement').value = first.settlement;
+      if(first.partyName && document.getElementById('vParty')) document.getElementById('vParty').value = first.partyName;
+      if(first.coaCode && document.getElementById('vCoa')) document.getElementById('vCoa').value = first.coaCode;
+      if(first.eventName && document.getElementById('wEvent')) document.getElementById('wEvent').value = first.eventName;
+      if(first.eventName && document.getElementById('vnEvent')) document.getElementById('vnEvent').value = first.eventName;
+      document.getElementById('voucherNoLabel').textContent = vNo + ' (Editing)';
+      onModeChange();
+      renderVoucherLines();
+      switchTab('voucher');
+      toast(`واؤچر ${vNo} (${batch.length} لائنز) ڈرافٹ میں لوڈ ہو گیا — نئی لائن شامل کر کے Save All Lines دبائیں`);
+    }
     function saveMultiLineVoucher(){
       if(!voucherLines.length) return toast('پہلے کم از کم ایک لائن شامل کریں');
-      const vNo = getNextBatchVoucherNo();
+      const vNo = editingVoucherNo || getNextBatchVoucherNo();
+      if(editingVoucherNo){
+        state.vouchers = (state.vouchers||[]).filter(x=>x.voucherNo!==editingVoucherNo);
+        state.neudra = (state.neudra||[]).filter(x=>x.voucherNo!==editingVoucherNo);
+        state.loans = (state.loans||[]).filter(x=>x.voucherNo!==editingVoucherNo);
+      }
+      editingVoucherNo = null;
       const rows = voucherLines.map((r,idx)=>({ ...r, voucherNo:vNo, lineNo:idx+1, multiLineBatch:true }));
       rows.forEach(v=>{
         state.vouchers.push(v);
@@ -1284,7 +1325,7 @@
           state.vouchers.push({voucherNo:vNo,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:total,amount:total,narration:(note?note+' ':'')+minusTag});
         }
 
-        ['wItem','wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+        ['wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
         const qEl = document.getElementById('wQty'); if(qEl) qEl.value='1';
         saveCarrySnapshot(); saveState(1); renderAllViews();
         toast(`ویڈنگ واؤچر ${vNo} محفوظ ہو گیا`);
@@ -1397,7 +1438,7 @@
       if(pEl){pEl.innerHTML='<option value="">All Parties</option>'+[...new Set(vList.map(v=>v.partyName).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');pEl.value=curP;}
       const fVal=(fEl?.value||'').toLowerCase(), pVal=pEl?.value||'', qVal=(qEl?.value||'').trim().toLowerCase();
       const rows=vList.map((v,idx)=>({v,idx})).filter(({v})=>(!fVal||String(v.folder||v.type||'').toLowerCase()===fVal)&&(!pVal||v.partyName===pVal)&&(!qVal||`${v.voucherNo||''} ${v.coaCode||''} ${v.partyName||''} ${v.narration||''}`.toLowerCase().includes(qVal)));
-      document.getElementById('vouchersBody').innerHTML=rows.map(({v,idx})=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.settlement||v.mode||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editVoucher(${idx})">Edit</button><button class="act-btn act-del" onclick="deleteVoucher(${idx})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${idx})">Print</button></td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی واؤچر نہیں</td></tr>';
+      document.getElementById('vouchersBody').innerHTML=rows.map(({v,idx})=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td>${esc(v.settlement||v.mode||'')}</td><td class="num">${v.inflow?fmt(v.inflow):''}</td><td class="num">${v.outflow?fmt(v.outflow):''}</td><td>${esc(v.narration||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editVoucher(${idx})">Edit</button><button class="act-btn act-pay" title="Load Full Voucher to Add/Edit Lines" onclick="openVoucherInDraft(${idx})">+ Line</button><button class="act-btn act-del" onclick="deleteVoucher(${idx})">Del</button><button class="act-btn act-print" onclick="printVoucherRow(${idx})">Print</button></td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی واؤچر نہیں</td></tr>';
     }
     function renderLoans(){
       const lList=state.loans||[], vEl=document.getElementById('loanFilterVendor'), tEl=document.getElementById('loanFilterType'), curV=vEl?.value||'';
@@ -1753,7 +1794,7 @@
     const today=new Date().toISOString().slice(0,10);
     ['vDate','vlDate','instDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
     updateNetworkStatus(); renderAllViews(); initSearchableInputs(); applyCarrySnapshot(); onModeChange(); renderVoucherLines();
-    ['vDate','vType','vSettlement','vCoa','vParty','vRef','vnDir','vnEvent','vnParty','vnItem'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',saveCarrySnapshot);});
+    ['vDate','vType','vSettlement','vCoa','vParty','vRef','vnDir','vnEvent','vnParty','vnItem','wEvent','wItem','cDesc'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',saveCarrySnapshot);});
   </script>
 </body>
 </html>
