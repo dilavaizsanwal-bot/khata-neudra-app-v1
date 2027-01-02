@@ -474,6 +474,7 @@
           </div>
           <div id="constPurchaseArea">
             <div class="form-grid">
+              <label class="fld">Line Date (حوالہ تاریخ)<input type="date" id="cLineDate" onchange="saveCarrySnapshot()" /></label>
               <label class="fld">Description (تفصیل)<input type="text" id="cDesc" placeholder="مثلاً: اینٹیں، سیمنٹ، سریا..." /></label>
               <label class="fld">UOM (اکائی)
                 <select id="cUom">
@@ -922,7 +923,8 @@
         vnItem: document.getElementById('vnItem')?.value || '',
         wEvent: document.getElementById('wEvent')?.value || '',
         wItem: document.getElementById('wItem')?.value || '',
-        cDesc: document.getElementById('cDesc')?.value || ''
+        cDesc: document.getElementById('cDesc')?.value || '',
+        cLineDate: document.getElementById('cLineDate')?.value || ''
       };
     }
     function saveCarrySnapshot(){ try{ localStorage.setItem(CARRY_KEY, JSON.stringify(getCarrySnapshot())); }catch{} }
@@ -944,6 +946,7 @@
         if(c.wEvent && document.getElementById('wEvent')) document.getElementById('wEvent').value = c.wEvent;
         if(c.wItem && document.getElementById('wItem')) document.getElementById('wItem').value = c.wItem;
         if(c.cDesc && document.getElementById('cDesc')) document.getElementById('cDesc').value = c.cDesc;
+        if(c.cLineDate && document.getElementById('cLineDate')) document.getElementById('cLineDate').value = c.cLineDate;
         if(document.getElementById('vnHeaderVendor')) document.getElementById('vnHeaderVendor').value = c.vnParty || c.party || '';
         updateDateHints();
       }catch{}
@@ -978,7 +981,9 @@
       const ref = document.getElementById('vRef').value.trim();
       const isNeudra = type === 'neudra';
       const isWedding = type === 'wedding';
+      const isConst = type === 'construction';
       let amt = 0;
+      let lineDate = date;
       let note = '';
       let eventName = '';
       let mode = settlement;
@@ -1002,6 +1007,19 @@
         mode = `${item} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
         note = wNote || (eventName ? `Event: ${eventName}` : '');
         coaCode = extractCode(document.getElementById('wHeadCode')?.value) || '50-02-001';
+      } else if(isConst){
+        lineDate = document.getElementById('cLineDate')?.value || date;
+        const qty = Number(toEnDigits(document.getElementById('cQty')?.value || 0)) || 0;
+        const rate = Number(toEnDigits(document.getElementById('cRate')?.value || 0)) || 0;
+        const total = Number(toEnDigits(document.getElementById('cTotal')?.value || 0)) || (qty * rate);
+        const paidNow = Number(toEnDigits(document.getElementById('cPaidNow')?.value || 0)) || 0;
+        amt = paidNow > 0 ? paidNow : total;
+        const desc = (document.getElementById('cDesc')?.value || '').trim() || 'Construction Material';
+        const uom = document.getElementById('cUom')?.value || 'Nos';
+        const bal = Math.max(0, total - paidNow);
+        mode = `${desc} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
+        note = `Total: ${fmt(total)} | Paid: ${fmt(paidNow)}${bal>0.01?` | Bal: ${fmt(bal)}`:''}`;
+        coaCode = extractCode(document.getElementById('vCoa')?.value) || '40-01-001';
       } else {
         amt = Number(toEnDigits(document.getElementById('vAmount')?.value || 0)) || 0;
         note = (document.getElementById('vNote')?.value || '').trim();
@@ -1012,7 +1030,7 @@
       const inflow = isNeudra ? (document.getElementById('vnDir')?.value==='inflow'?amt:0) : (type==='income'?amt:0);
       const outflow = isNeudra ? (document.getElementById('vnDir')?.value==='outflow'?amt:0) : (type==='income'?0:amt);
       voucherLines.push({
-        date, folder:type, type, coaCode, partyName:party, sourceRef:ref,
+        date:lineDate, folder:type, type, coaCode, partyName:party, sourceRef:ref,
         eventName, mode, settlement, inflow, outflow, amount:amt, narration:note
       });
       saveCarrySnapshot();
@@ -1022,6 +1040,9 @@
       } else if(isWedding){
         ['wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
         const qEl=document.getElementById('wQty'); if(qEl) qEl.value='1';
+      } else if(isConst){
+        ['cRate','cTotal','cPaidNow','cBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+        const qEl=document.getElementById('cQty'); if(qEl) qEl.value='1';
       } else {
         ['vAmount','vNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       }
@@ -1365,7 +1386,7 @@
     }
 
     function saveConstPurchase(){
-      const date=document.getElementById('vDate').value, vendor=document.getElementById('vParty').value.trim(), settlement=document.getElementById('vSettlement').value, desc=document.getElementById('cDesc').value.trim(), uom=document.getElementById('cUom').value, qty=Number(document.getElementById('cQty').value||0), rate=Number(document.getElementById('cRate').value||0), total=qty*rate, paidNow=Math.min(total,Number(document.getElementById('cPaidNow').value||0));
+      const date=document.getElementById('cLineDate')?.value || document.getElementById('vDate').value, vendor=document.getElementById('vParty').value.trim(), settlement=document.getElementById('vSettlement').value, desc=document.getElementById('cDesc').value.trim(), uom=document.getElementById('cUom').value, qty=Number(document.getElementById('cQty').value||0), rate=Number(document.getElementById('cRate').value||0), total=qty*rate, paidNow=Math.min(total,Number(document.getElementById('cPaidNow').value||0));
       if(!vendor||!desc||total<=0) return toast('وینڈر، تفصیل، مقدار اور ریٹ درج کریں');
       const billNo='CB-'+String(Object.keys(state.constBills||{}).length+1).padStart(3,'0'); state.constBills[billNo]={billNo,date,vendor,desc,uom,qty,rate,total,paid:paidNow};
       const vNo=nextVoucherNo(), coaCode=extractCode(document.getElementById('vCoa').value)||'40-01-001';
@@ -1843,7 +1864,7 @@
     window.addEventListener('online',()=>{updateNetworkStatus();toast('انٹرنیٹ بحال');});
     window.addEventListener('offline',()=>{updateNetworkStatus();toast('آف لائن موڈ');});
     const today=new Date().toISOString().slice(0,10);
-    ['vDate','vlDate','instDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
+    ['vDate','vlDate','instDate','cLineDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
     updateNetworkStatus(); renderAllViews(); initSearchableInputs(); applyCarrySnapshot(); onModeChange(); renderVoucherLines();
     ['vDate','vType','vSettlement','vCoa','vParty','vRef','vnDir','vnEvent','vnParty','vnItem','wEvent','wItem','cDesc'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',saveCarrySnapshot);});
   </script>
