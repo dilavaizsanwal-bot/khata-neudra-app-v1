@@ -1011,20 +1011,29 @@
       toast(voucherHeaderLocked ? 'ہیڈر لاک ہو گیا' : 'ہیڈر ان لاک ہو گیا');
     }
     function syncVendorFromNeudraHeader(val){
+      const t = document.getElementById('vType')?.value || '';
       const vp = document.getElementById('vParty');
       const vnp = document.getElementById('vnParty');
       const vnh = document.getElementById('vnHeaderVendor');
-      if(vp && vp.value !== val) vp.value = val;
+      if(t === 'neudra' && vp && vp.value !== val) vp.value = val;
       if(vnp && vnp.value !== val) vnp.value = val;
       if(vnh && vnh.value !== val) vnh.value = val;
       saveCarrySnapshot();
+    }
+
+    function resolveActiveParty(type){
+      const vp = (document.getElementById('vParty')?.value || '').trim();
+      const vnh = (document.getElementById('vnHeaderVendor')?.value || '').trim();
+      const vnp = (document.getElementById('vnParty')?.value || '').trim();
+      if(type === 'neudra') return vnh || vnp || vp;
+      return vp || vnh || vnp;
     }
 
     function addVoucherLine(){
       const type = document.getElementById('vType').value;
       const date = document.getElementById('vDate').value;
       const settlement = document.getElementById('vSettlement').value;
-      const party = (document.getElementById('vnHeaderVendor')?.value || document.getElementById('vnParty')?.value || document.getElementById('vParty')?.value || '').trim();
+      const party = resolveActiveParty(type);
       const ref = document.getElementById('vRef').value.trim();
       const isNeudra = type === 'neudra';
       const isWedding = type === 'wedding';
