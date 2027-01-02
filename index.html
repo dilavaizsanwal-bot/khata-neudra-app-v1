@@ -169,6 +169,7 @@
         <button class="nav-btn" data-tab="loans" onclick="switchTab('loans',this)"><span>Udhar / Loan Ledger</span><span class="tab-count" id="cnt-loans">0</span></button>
         <button class="nav-btn" data-tab="installments" onclick="switchTab('installments',this)"><span>Installments &amp; BC Plans</span><span class="tab-count" id="cnt-installments">0</span></button>
         <button class="nav-btn" data-tab="construction" onclick="switchTab('construction',this)"><span>Construction Payables</span><span class="tab-count" id="cnt-construction">0</span></button>
+        <button class="nav-btn" data-tab="projects" onclick="switchTab('projects',this)"><span>Projects (پراجیکٹس)</span><span class="tab-count" id="cnt-projects">2</span></button>
         <button class="nav-btn" data-tab="parties" onclick="switchTab('parties',this)"><span>Parties &amp; Vendors</span><span class="tab-count" id="cnt-parties">0</span></button>
         <button class="nav-btn" data-tab="coa" onclick="switchTab('coa',this)"><span>Chart of Accounts (COA)</span><span class="tab-count" id="cnt-coa">0</span></button>
         <button class="nav-btn" data-tab="vouchers" onclick="switchTab('vouchers',this)"><span>Vouchers &amp; Print Log</span><span class="tab-count" id="cnt-vouchers">0</span></button>
@@ -470,7 +471,7 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               <label class="fld" style="flex-direction:row;align-items:center;gap:5px;margin:0;">
                 <span>Project:</span>
-                <select id="cProject" onchange="saveCarrySnapshot(); onConstVendorChange();"></select>
+                <select id="cProject" style="min-width:210px;max-width:280px;" onchange="saveCarrySnapshot(); onConstVendorChange();"></select>
                 <button type="button" class="mini-add" title="Add New Construction Project" onclick="quickAddConstProject()">+</button>
               </label>
               <button type="button" class="btn purple" onclick="setConstSubMode('purchase')">New Material Purchase</button>
@@ -629,6 +630,36 @@
         <table id="constTable">
           <thead><tr><th>Bill #</th><th>Date</th><th>Project</th><th>Vendor</th><th>Description</th><th>Qty × Rate</th><th class="num">Total Bill</th><th class="num">Paid</th><th class="num">Payable Bal</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="constBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-projects">
+      <div class="card">
+        <div class="card-head no-print">
+          <strong>Construction Projects Management (پراجیکٹس کی فہرست و تفصیل)</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn primary" onclick="openAddProjectModal()">+ Add New Project</button>
+            <button class="btn" onclick="printSimpleSectionOfficial('CONSTRUCTION PROJECTS SUMMARY', 'projectsTable')">Official Print / PDF</button>
+          </div>
+        </div>
+        <div class="hint-box">
+          یہاں ہر پراجیکٹ کا الگ بل (Total)، ادائیگی (Paid)، بقایا (Payable)، اور واؤچرز کے اخراجات (Outflow) نظر آتے ہیں۔ کسی بھی پراجیکٹ پر کلک کر کے اس کے اخراجات یا بلز دیکھ سکتے ہیں۔
+        </div>
+        <table id="projectsTable">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Project Name</th>
+              <th>Short Name</th>
+              <th class="num">Bills Total</th>
+              <th class="num">Bills Paid</th>
+              <th class="num">Bills Payable</th>
+              <th class="num">Voucher Expenses</th>
+              <th class="no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="projectsBody"></tbody>
         </table>
       </div>
     </section>
@@ -887,7 +918,8 @@
       if(tab==='loans') renderLoans();
       if(tab==='vouchers') renderVouchersLog();
       if(tab==='installments') renderInstallments();
-      if(tab==='construction') renderConstruction();
+      if(tab==='construction') renderConstruction(); renderProjectsTab();
+      if(tab==='projects') renderProjectsTab();
     }
 
     function setReportHead(head,btn){
@@ -1400,6 +1432,66 @@
       }
     }
 
+    function openAddProjectModal(){
+      const name = prompt('نئے کنسٹرکشن پراجیکٹ کا مکمل نام لکھیں (مثلاً: No 3 Shop Lahore):');
+      if(!name || !name.trim()) return;
+      const shortName = (prompt('مختصر نام (Optional):', name.trim().slice(0,22)) || name.trim()).trim();
+      state.constProjects = state.constProjects || structuredClone(DEFAULT_CONST_PROJECTS);
+      const code = 'PRJ-' + String(state.constProjects.length + 1).padStart(2,'0');
+      state.constProjects.push({ code, name: name.trim(), short: shortName });
+      saveState(0);
+      renderAllViews();
+      toast(`پراجیکٹ "${name.trim()}" شامل ہو گیا`);
+    }
+    function deleteConstProject(idx){
+      const list = state.constProjects || [];
+      const p = list[idx];
+      if(!p) return;
+      if(!confirm(`پراجیکٹ "${p.name}" فہرست سے ہٹائیں؟`)) return;
+      list.splice(idx,1);
+      saveState(0);
+      renderAllViews();
+    }
+    function openProjectInConstruction(projectName){
+      switchTab('construction');
+      const fSel = document.getElementById('constFilterProject');
+      if(fSel){ fSel.value = projectName; renderConstruction(); }
+      const cSel = document.getElementById('cProject');
+      if(cSel){ cSel.value = projectName; saveCarrySnapshot(); }
+    }
+    function renderProjectsTab(){
+      const body = document.getElementById('projectsBody');
+      if(!body) return;
+      const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
+      const bills = Object.values(state.constBills || {});
+      const vouchers = state.vouchers || [];
+      let gTot=0, gPaid=0, gBal=0, gExp=0;
+      const rows = list.map((p, idx)=>{
+        const pBills = bills.filter(b => (b?.projectName || 'No 1 Bait-ul-Musa (Pull Dhool)') === p.name);
+        const tot = pBills.reduce((s,b)=>s+Number(b?.total||0),0);
+        const paid = pBills.reduce((s,b)=>s+Number(b?.paid||0),0);
+        const bal = Math.max(0, tot - paid);
+        const exp = vouchers
+          .filter(v => String(v.folder||v.type||'')==='construction' && (v.eventName||'')===p.name)
+          .reduce((s,v)=>s+Number(v.outflow||0),0);
+        gTot+=tot; gPaid+=paid; gBal+=bal; gExp+=exp;
+        const safeName = esc(p.name).replace(/'/g,"\\'");
+        return `<tr>
+          <td><b>${esc(p.code||'')}</b></td>
+          <td><b>${esc(p.name||'')}</b></td>
+          <td>${esc(p.short||'')}</td>
+          <td class="num">${fmt(tot)}</td>
+          <td class="num">${fmt(paid)}</td>
+          <td class="num"><b>${fmt(bal)}</b></td>
+          <td class="num">${fmt(exp)}</td>
+          <td class="no-print">
+            <button class="act-btn act-pay" onclick="openProjectInConstruction('${safeName}')">View Bills</button>
+            <button class="act-btn act-del" onclick="deleteConstProject(${idx})">Del</button>
+          </td>
+        </tr>`;
+      }).join('');
+      body.innerHTML = rows + `<tr class="grand-total"><td colspan="3">TOTAL (${list.length} Projects)</td><td class="num">${fmt(gTot)}</td><td class="num">${fmt(gPaid)}</td><td class="num">${fmt(gBal)}</td><td class="num">${fmt(gExp)}</td><td></td></tr>`;
+    }
     function syncConstProjectDropdowns(){
       const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
       const opts = list.map(p=>`<option value="${esc(p.name)}">${esc(p.code)} — ${esc(p.name)}</option>`).join('');
@@ -1873,7 +1965,8 @@
       const voucherCount = uniqueVoucherNos.size || vList.length;
       document.getElementById('kpiCount').textContent=toEnDigits(voucherCount); document.getElementById('voucherNoLabel').textContent=nextVoucherNo();
       ['dashboard','reports','voucher','vouchers'].forEach(k=>document.getElementById('cnt-'+k).textContent=String(vList.length));
-      document.getElementById('cnt-neudra').textContent=String((state.neudra||[]).length); document.getElementById('cnt-loans').textContent=String(lList.length); document.getElementById('cnt-installments').textContent=String((state.installments||[]).length); document.getElementById('cnt-construction').textContent=String(Object.keys(state.constBills||{}).length); document.getElementById('cnt-parties').textContent=String((state.parties||[]).length); document.getElementById('cnt-coa').textContent=String((state.coa||[]).length);
+      document.getElementById('cnt-neudra').textContent=String((state.neudra||[]).length); document.getElementById('cnt-loans').textContent=String(lList.length); document.getElementById('cnt-installments').textContent=String((state.installments||[]).length); document.getElementById('cnt-construction').textContent=String(Object.keys(state.constBills||{}).length);
+      document.getElementById('cnt-projects').textContent=String((state.constProjects||DEFAULT_CONST_PROJECTS).length); document.getElementById('cnt-parties').textContent=String((state.parties||[]).length); document.getElementById('cnt-coa').textContent=String((state.coa||[]).length);
       const coaOpts=(state.coa||[]).map(a=>`<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)}</option>`).join('');
       document.getElementById('mergeSourceCode').innerHTML=coaOpts; document.getElementById('mergeTargetCode').innerHTML=coaOpts;
       const coaListHtml=(state.coa||[]).map(a=>`<option value="${esc(a.code)} — ${esc(a.name)}"></option>`).join('');
