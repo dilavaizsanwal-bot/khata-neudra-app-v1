@@ -467,7 +467,12 @@
         <div class="extra-box const-box" id="vConstBox">
           <div class="lock-banner const-lock">
             <div><strong>کنسٹرکشن واؤچر:</strong> نیا بل ڈالیں (Partial Payment سمیت) یا پرانے Payable بل کی بقیہ ادائیگی کریں۔</div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <label class="fld" style="flex-direction:row;align-items:center;gap:5px;margin:0;">
+                <span>Project:</span>
+                <select id="cProject" onchange="saveCarrySnapshot(); onConstVendorChange();"></select>
+                <button type="button" class="mini-add" title="Add New Construction Project" onclick="quickAddConstProject()">+</button>
+              </label>
               <button type="button" class="btn purple" onclick="setConstSubMode('purchase')">New Material Purchase</button>
               <button type="button" class="btn secondary" onclick="setConstSubMode('pay')">Pay Pending Bill Balance</button>
             </div>
@@ -612,14 +617,17 @@
     <section class="tab-panel" id="panel-construction">
       <div class="card">
         <div class="card-head no-print">
-          <strong>Construction Bills &amp; Payables Ledger</strong>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <strong>Construction Bills &amp; Payables Ledger</strong>
+            <select id="constFilterProject" onchange="renderConstruction()" style="padding:5px 9px;font-size:12px;"></select>
+          </div>
           <div style="display:flex;gap:8px;">
             <button class="btn primary" onclick="switchTab('voucher'); document.getElementById('vType').value='construction'; onModeChange(); setConstSubMode('purchase');">+ New Material Bill</button>
             <button class="btn" onclick="printSimpleSectionOfficial('CONSTRUCTION PAYABLES LEDGER', 'constTable')">Official Print / PDF</button>
           </div>
         </div>
         <table id="constTable">
-          <thead><tr><th>Bill #</th><th>Date</th><th>Vendor</th><th>Description</th><th>Qty × Rate</th><th class="num">Total Bill</th><th class="num">Paid</th><th class="num">Payable Bal</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+          <thead><tr><th>Bill #</th><th>Date</th><th>Project</th><th>Vendor</th><th>Description</th><th>Qty × Rate</th><th class="num">Total Bill</th><th class="num">Paid</th><th class="num">Payable Bal</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="constBody"></tbody>
         </table>
       </div>
@@ -791,7 +799,11 @@
       { code:'99-99-999', name:'Unmapped / Suspense Account', category:'Suspense', normalSide:'Debit' }
     ];
 
-    const DEFAULT_STATE = { coa:DEFAULT_COA, vouchers:[], installments:[], parties:[], loans:[], neudra:[], constBills:{} };
+    const DEFAULT_CONST_PROJECTS = [
+      { code:'PRJ-01', name:'No 1 Bait-ul-Musa (Pull Dhool)', short:'Bait-ul-Musa' },
+      { code:'PRJ-02', name:'No 2 Sanwal House Habibabad', short:'Sanwal House' }
+    ];
+    const DEFAULT_STATE = { coa:DEFAULT_COA, vouchers:[], installments:[], parties:[], loans:[], neudra:[], constBills:{}, constProjects:DEFAULT_CONST_PROJECTS };
     let state = loadLocalState();
     let vLoanDraft = [], vLoanLocked = false, vNeudraLocked = false, currentReportHead = 'all';
     let coaModalTargetInputId = null;
@@ -814,6 +826,7 @@
         if(!Array.isArray(s.coa) || !s.coa.length) s.coa = structuredClone(DEFAULT_COA);
         if(!s.constBills || typeof s.constBills !== 'object') s.constBills = {};
         if(!Array.isArray(s.installments)) s.installments = [];
+        if(!Array.isArray(s.constProjects) || !s.constProjects.length) s.constProjects = structuredClone(DEFAULT_CONST_PROJECTS);
         return s;
       }catch{ return structuredClone(DEFAULT_STATE); }
     }
@@ -924,7 +937,8 @@
         wEvent: document.getElementById('wEvent')?.value || '',
         wItem: document.getElementById('wItem')?.value || '',
         cDesc: document.getElementById('cDesc')?.value || '',
-        cLineDate: document.getElementById('cLineDate')?.value || ''
+        cLineDate: document.getElementById('cLineDate')?.value || '',
+        cProject: document.getElementById('cProject')?.value || 'No 1 Bait-ul-Musa (Pull Dhool)'
       };
     }
     function saveCarrySnapshot(){ try{ localStorage.setItem(CARRY_KEY, JSON.stringify(getCarrySnapshot())); }catch{} }
@@ -947,6 +961,7 @@
         if(c.wItem && document.getElementById('wItem')) document.getElementById('wItem').value = c.wItem;
         if(c.cDesc && document.getElementById('cDesc')) document.getElementById('cDesc').value = c.cDesc;
         if(c.cLineDate && document.getElementById('cLineDate')) document.getElementById('cLineDate').value = c.cLineDate;
+        if(c.cProject && document.getElementById('cProject')) document.getElementById('cProject').value = c.cProject;
         if(document.getElementById('vnHeaderVendor')) document.getElementById('vnHeaderVendor').value = c.vnParty || c.party || '';
         updateDateHints();
       }catch{}
@@ -1385,13 +1400,36 @@
       }
     }
 
+    function syncConstProjectDropdowns(){
+      const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
+      const opts = list.map(p=>`<option value="${esc(p.name)}">${esc(p.code)} — ${esc(p.name)}</option>`).join('');
+      const sel = document.getElementById('cProject');
+      if(sel){ const cur = sel.value; sel.innerHTML = opts; if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur; }
+      const fSel = document.getElementById('constFilterProject');
+      if(fSel){ const curF = fSel.value; fSel.innerHTML = '<option value="">All Projects (تمام پراجیکٹس)</option>' + opts; if(curF) fSel.value = curF; }
+    }
+    function quickAddConstProject(){
+      const name = prompt('نئے کنسٹرکشن پراجیکٹ کا نام لکھیں (مثلاً: No 3 Shop Lahore):');
+      if(!name || !name.trim()) return;
+      state.constProjects = state.constProjects || structuredClone(DEFAULT_CONST_PROJECTS);
+      const code = 'PRJ-' + String(state.constProjects.length + 1).padStart(2,'0');
+      const entry = { code, name: name.trim(), short: name.trim() };
+      state.constProjects.push(entry);
+      saveState(0);
+      syncConstProjectDropdowns();
+      const sel = document.getElementById('cProject');
+      if(sel) sel.value = entry.name;
+      saveCarrySnapshot();
+      toast(`پراجیکٹ "${entry.name}" شامل ہو گیا`);
+    }
     function saveConstPurchase(){
       const date=document.getElementById('cLineDate')?.value || document.getElementById('vDate').value, vendor=document.getElementById('vParty').value.trim(), settlement=document.getElementById('vSettlement').value, desc=document.getElementById('cDesc').value.trim(), uom=document.getElementById('cUom').value, qty=Number(document.getElementById('cQty').value||0), rate=Number(document.getElementById('cRate').value||0), total=qty*rate, paidNow=Math.min(total,Number(document.getElementById('cPaidNow').value||0));
       if(!vendor||!desc||total<=0) return toast('وینڈر، تفصیل، مقدار اور ریٹ درج کریں');
-      const billNo='CB-'+String(Object.keys(state.constBills||{}).length+1).padStart(3,'0'); state.constBills[billNo]={billNo,date,vendor,desc,uom,qty,rate,total,paid:paidNow};
+      const projectName = document.getElementById('cProject')?.value || 'No 1 Bait-ul-Musa (Pull Dhool)';
+      const billNo='CB-'+String(Object.keys(state.constBills||{}).length+1).padStart(3,'0'); state.constBills[billNo]={billNo,date,projectName,vendor,desc,uom,qty,rate,total,paid:paidNow};
       const vNo=nextVoucherNo(), coaCode=extractCode(document.getElementById('vCoa').value)||'40-01-001';
-      if(paidNow>0) state.vouchers.push({voucherNo:vNo,sourceRef:billNo,date,folder:'construction',type:'construction',coaCode,partyName:vendor,mode:`${desc} (${qty} ${uom} @ ${rate})`,settlement,inflow:0,outflow:paidNow,amount:paidNow,narration:`Bill ${billNo} Total ${fmt(total)} | Paid ${fmt(paidNow)} | Bal ${fmt(total-paidNow)}`});
-      saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,'construction',vendor,settlement,[{date,label:`${billNo}: ${desc} (${qty} ${uom} × ${rate})`,inflow:0,outflow:paidNow,note:`Bill Total: ${fmt(total)} | Remaining Payable: ${fmt(total-paidNow)}`}]);
+      if(paidNow>0) state.vouchers.push({voucherNo:vNo,sourceRef:billNo,date,folder:'construction',type:'construction',coaCode,partyName:vendor,eventName:projectName,mode:`${desc} (${qty} ${uom} @ ${rate})`,settlement,inflow:0,outflow:paidNow,amount:paidNow,narration:`[${projectName}] Bill ${billNo} Total ${fmt(total)} | Paid ${fmt(paidNow)} | Bal ${fmt(total-paidNow)}`});
+      saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,'construction',vendor,settlement,[{date,label:`${billNo}: ${desc} (${qty} ${uom} × ${rate})`,inflow:0,outflow:paidNow,note:`Project: ${projectName} | Bill Total: ${fmt(total)} | Remaining Payable: ${fmt(total-paidNow)}`,eventName:projectName}],projectName);
     }
     function saveConstBalancePayment(){
       const bNo=document.getElementById('cPendingBillSelect').value, b=state.constBills[bNo]; if(!b) return toast('کوئی Payable بل منتخب کریں');
@@ -1419,16 +1457,19 @@
       saveState(0); renderAllViews(); toast('کنسٹرکشن بل ڈیلیٹ ہو گیا');
     }
     function renderConstruction(){
-      const entries=Object.entries(state.constBills||{}); let tTotal=0, tPaid=0;
+      const pFilter = document.getElementById('constFilterProject')?.value || '';
+      const entries=Object.entries(state.constBills||{}).filter(([,b])=>!pFilter || (b?.projectName||'No 1 Bait-ul-Musa (Pull Dhool)')===pFilter);
+      let tTotal=0, tPaid=0;
       const rows=entries.map(([key,b])=>{
         const total=Number(b?.total||0), paid=Number(b?.paid||0), bal=Math.max(0,total-paid);
         tTotal+=total; tPaid+=paid;
         const st=bal<=0.01?'<span class="badge badge-paid">Paid</span>':paid>0?'<span class="badge badge-part">Partial</span>':'<span class="badge badge-unpaid">Payable</span>';
-        const safeKey=esc(key).replace(/'/g,"\'");
-        const safeBillNo=esc(b?.billNo||key).replace(/'/g,"\'");
-        return `<tr><td>${esc(b?.billNo||'')}</td><td>${fmtDMY(b?.date||'')}</td><td>${esc(b?.vendor||'')}</td><td>${esc(b?.desc||'')}</td><td>${Number(b?.qty||0)} ${esc(b?.uom||'')} × ${fmt(b?.rate||0)}</td><td class="num">${fmt(total)}</td><td class="num">${fmt(paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td>${st}</td><td class="no-print">${bal>0.01?`<button class="act-btn act-pay" onclick="payBillFromTab('${safeBillNo}')">Pay Bal</button>`:''}<button class="act-btn act-del" onclick="deleteConstBill('${safeKey}')">Del</button></td></tr>`;
+        const safeKey=esc(key).replace(/'/g,"\\'");
+        const safeBillNo=esc(b?.billNo||key).replace(/'/g,"\\'");
+        const prj = b?.projectName || 'No 1 Bait-ul-Musa (Pull Dhool)';
+        return `<tr><td>${esc(b?.billNo||'')}</td><td>${fmtDMY(b?.date||'')}</td><td><b>${esc(prj)}</b></td><td>${esc(b?.vendor||'')}</td><td>${esc(b?.desc||'')}</td><td>${Number(b?.qty||0)} ${esc(b?.uom||'')} × ${fmt(b?.rate||0)}</td><td class="num">${fmt(total)}</td><td class="num">${fmt(paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td>${st}</td><td class="no-print">${bal>0.01?`<button class="act-btn act-pay" onclick="payBillFromTab('${safeBillNo}')">Pay Bal</button>`:''}<button class="act-btn act-del" onclick="deleteConstBill('${safeKey}')">Del</button></td></tr>`;
       }).join('');
-      document.getElementById('constBody').innerHTML=(rows||'<tr><td colspan="10" style="text-align:center;color:#64748b;">کوئی کنسٹرکشن بل نہیں</td></tr>')+`<tr class="grand-total"><td colspan="5">TOTAL (${entries.length} Bills)</td><td class="num">${fmt(tTotal)}</td><td class="num">${fmt(tPaid)}</td><td class="num">${fmt(tTotal-tPaid)}</td><td colspan="2"></td></tr>`;
+      document.getElementById('constBody').innerHTML=(rows||'<tr><td colspan="11" style="text-align:center;color:#64748b;">کوئی کنسٹرکشن بل نہیں</td></tr>')+`<tr class="grand-total"><td colspan="6">TOTAL (${entries.length} Bills)</td><td class="num">${fmt(tTotal)}</td><td class="num">${fmt(tPaid)}</td><td class="num">${fmt(tTotal-tPaid)}</td><td colspan="2"></td></tr>`;
     }
 
     function addVoucher(){
@@ -1718,7 +1759,7 @@
       reportLang = (reportLang === 'ur') ? 'en' : 'ur';
       localStorage.setItem('khata_book_v27_lang', reportLang);
       applyBodyLangMode();
-      renderNeudraSpecimen();
+      syncConstProjectDropdowns(); renderNeudraSpecimen();
       renderReports();
       toast(reportLang === 'ur' ? 'رپورٹ زبان: مکمل اردو (نستعلیق)' : 'Report Language: English');
     }
