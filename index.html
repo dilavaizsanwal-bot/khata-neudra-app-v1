@@ -1074,9 +1074,11 @@
         const desc = (document.getElementById('cDesc')?.value || '').trim() || 'Construction Material';
         const uom = document.getElementById('cUom')?.value || 'Nos';
         const bal = Math.max(0, total - paidNow);
+        eventName = document.getElementById('cProject')?.value || 'No 1 Bait-ul-Musa (Pull Dhool)';
         mode = `${desc} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
-        note = `Total: ${fmt(total)} | Paid: ${fmt(paidNow)}${bal>0.01?` | Bal: ${fmt(bal)}`:''}`;
+        note = `[${eventName}] Total: ${fmt(total)} | Paid: ${fmt(paidNow)}${bal>0.01?` | Bal: ${fmt(bal)}`:''}`;
         coaCode = extractCode(document.getElementById('vCoa')?.value) || '40-01-001';
+        var _constMeta = { projectName: eventName, desc, uom, qty: qty||1, rate, total, paid: paidNow };
       } else {
         amt = Number(toEnDigits(document.getElementById('vAmount')?.value || 0)) || 0;
         note = (document.getElementById('vNote')?.value || '').trim();
@@ -1088,7 +1090,8 @@
       const outflow = isNeudra ? (document.getElementById('vnDir')?.value==='outflow'?amt:0) : (type==='income'?0:amt);
       voucherLines.push({
         date:lineDate, folder:type, type, coaCode, partyName:party, sourceRef:ref,
-        eventName, mode, settlement, inflow, outflow, amount:amt, narration:note
+        eventName, mode, settlement, inflow, outflow, amount:amt, narration:note,
+        constMeta: (typeof _constMeta !== 'undefined' ? _constMeta : null)
       });
       saveCarrySnapshot();
       renderVoucherLines();
@@ -1176,6 +1179,32 @@
       editingVoucherNo = null;
       const rows = voucherLines.map((r,idx)=>({ ...r, voucherNo:vNo, lineNo:idx+1, multiLineBatch:true }));
       rows.forEach(v=>{
+        if(v.type==='construction'){
+          const fallbackPrj = document.getElementById('cProject')?.value || 'No 1 Bait-ul-Musa (Pull Dhool)';
+          if(!v.eventName) v.eventName = fallbackPrj;
+          const cm = v.constMeta || {};
+          const tot = Number(cm.total ?? v.outflow ?? v.amount ?? 0);
+          const pd = Number(cm.paid ?? v.outflow ?? v.amount ?? 0);
+          const billNo = v.sourceRef && String(v.sourceRef).startsWith('CB-')
+            ? v.sourceRef
+            : ('CB-' + String(Object.keys(state.constBills||{}).length + 1).padStart(3,'0'));
+          v.sourceRef = billNo;
+          state.constBills = state.constBills || {};
+          state.constBills[billNo] = {
+            billNo,
+            sourceVoucherNo: vNo,
+            date: v.date || new Date().toISOString().slice(0,10),
+            projectName: cm.projectName || v.eventName || fallbackPrj,
+            vendor: v.partyName || 'Vendor',
+            desc: cm.desc || v.mode || v.narration || 'Construction Material',
+            uom: cm.uom || 'Job',
+            qty: Number(cm.qty || 1),
+            rate: Number(cm.rate || tot),
+            total: tot,
+            paid: pd
+          };
+        }
+        delete v.constMeta;
         state.vouchers.push(v);
         if(v.type==='neudra') state.neudra.push(v);
         if(v.type==='loan') state.loans.push(v);
