@@ -918,7 +918,7 @@
       if(tab==='loans') renderLoans();
       if(tab==='vouchers') renderVouchersLog();
       if(tab==='installments') renderInstallments();
-      if(tab==='construction') renderConstruction(); renderProjectsTab();
+      if(tab==='construction'){ syncConstProjectDropdowns(); renderConstruction(); }
       if(tab==='projects') renderProjectsTab();
     }
 
@@ -949,7 +949,7 @@
         if(hv && vp && !hv.value && vp.value) hv.value = vp.value;
       }
       if(t==='loan') renderVLoanLock();
-      if(t==='construction'){ calcConstTotal(); onConstVendorChange(); }
+      if(t==='construction'){ syncConstProjectDropdowns(); calcConstTotal(); onConstVendorChange(); }
       if(t==='installment'){ document.getElementById('instDate').value = document.getElementById('vDate').value; previewInstSchedule(); }
       saveCarrySnapshot();
     }
@@ -993,7 +993,7 @@
         if(c.wItem && document.getElementById('wItem')) document.getElementById('wItem').value = c.wItem;
         if(c.cDesc && document.getElementById('cDesc')) document.getElementById('cDesc').value = c.cDesc;
         if(c.cLineDate && document.getElementById('cLineDate')) document.getElementById('cLineDate').value = c.cLineDate;
-        if(c.cProject && document.getElementById('cProject')) document.getElementById('cProject').value = c.cProject;
+        if(c.cProject && document.getElementById('cProject') && [...document.getElementById('cProject').options].some(o=>o.value===c.cProject)) document.getElementById('cProject').value = c.cProject;
         if(document.getElementById('vnHeaderVendor')) document.getElementById('vnHeaderVendor').value = c.vnParty || c.party || '';
         updateDateHints();
       }catch{}
@@ -2022,7 +2022,7 @@
         const nNet=nIn-nOut;
         document.getElementById('neudraBody').innerHTML=(nHtml||'<tr><td colspan="11" style="text-align:center;color:#64748b;">کوئی نیوندرا ریکارڈ نہیں</td></tr>')+`<tr class="grand-total"><td colspan="7">TOTAL (${nList.length} Entries)</td><td class="num">${fmt(nIn)}</td><td class="num">${fmt(nOut)}</td><td>Net: ${fmt(Math.abs(nNet))} ${nNet>=0?'Cr.':'Dr.'}</td><td class="no-print"></td></tr>`;
       }
-      renderNeudraSpecimen(); renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); syncNeudraDropdowns(); onNeudraItemChange(); updateDateHints(); renderBackupReminder();
+      syncConstProjectDropdowns(); renderNeudraSpecimen(); renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); syncNeudraDropdowns(); onNeudraItemChange(); updateDateHints(); renderBackupReminder();
     }
 
     function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=`abbas-talib-v27-0-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
