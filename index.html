@@ -844,6 +844,7 @@
     let coaModalTargetInputId = null;
     let voucherLines = [];
     let voucherHeaderLocked = false;
+    let editingVoucherNo = null;
 
     const LOAN_LABELS = {
       given: 'Loan Given (لون دینا)',
@@ -854,6 +855,10 @@
 
     function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
     function extractCode(str){ const m = String(str||'').trim().match(/^([0-9]+(?:-[0-9]+)*)/); return m ? m[1] : String(str||'').trim(); }
+    function ensureVoucherUid(v){
+      if(!v.uid) v.uid = 'VU-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7);
+      return v.uid;
+    }
     function loadLocalState(){
       try{
         const r = localStorage.getItem(LOCAL_KEY);
@@ -862,6 +867,7 @@
         if(!s.constBills || typeof s.constBills !== 'object') s.constBills = {};
         if(!Array.isArray(s.installments)) s.installments = [];
         if(!Array.isArray(s.constProjects) || !s.constProjects.length) s.constProjects = structuredClone(DEFAULT_CONST_PROJECTS);
+        (s.vouchers||[]).forEach(ensureVoucherUid);
         return s;
       }catch{ return structuredClone(DEFAULT_STATE); }
     }
@@ -887,17 +893,13 @@
       ['pullCloudBtn','pushCloudBtn'].forEach(id=>{ const b=document.getElementById(id); if(b)b.classList.toggle('disabled-cloud',!on); });
     }
     function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),3500); }
-    
+
     function toEnDigits(val){
       return String(val ?? '').replace(/[۰-۹٠-٩]/g, ch => {
         const map = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
         return map[ch] ?? ch;
       });
     }
-    function fmtEn(n){
-      return toEnDigits(Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0, maximumFractionDigits:2}));
-    }
-
     function fmt(n){ return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0, maximumFractionDigits:2}); }
     function fmtDMY(iso){ const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}-${m[2]}-${m[1]}`:iso||''; }
     function updateDateHints(){ const d=document.getElementById('vDate')?.value||''; document.getElementById('vDateNumHint').textContent=d?`Numeric: ${fmtDMY(d)}`:'DD-MM-YYYY'; }
@@ -1024,7 +1026,6 @@
       if(vnh && vnh.value !== val) vnh.value = val;
       saveCarrySnapshot();
     }
-
     function resolveActiveParty(type){
       const vp = (document.getElementById('vParty')?.value || '').trim();
       const vnh = (document.getElementById('vnHeaderVendor')?.value || '').trim();
@@ -1042,12 +1043,7 @@
       const isNeudra = type === 'neudra';
       const isWedding = type === 'wedding';
       const isConst = type === 'construction';
-      let amt = 0;
-      let lineDate = date;
-      let note = '';
-      let eventName = '';
-      let mode = settlement;
-      let coaCode = '20-01-001';
+      let amt = 0, lineDate = date, note = '', eventName = '', mode = settlement, coaCode = '20-01-001', constMeta = null;
 
       if(isNeudra){
         amt = Number(toEnDigits(document.getElementById('vnAmount')?.value || 0)) || 0;
@@ -1066,7 +1062,7 @@
         const wNote = (document.getElementById('wNote')?.value || '').trim();
         mode = `${item} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
         note = wNote || (eventName ? `Event: ${eventName}` : '');
-        coaCode = extractCode(document.getElementById('wHeadCode')?.value) || '50-02-001';
+        coaCode = extractCode(eventName) || '50-02-001';
       } else if(isConst){
         lineDate = document.getElementById('cLineDate')?.value || date;
         const qty = Number(toEnDigits(document.getElementById('cQty')?.value || 0)) || 0;
@@ -1081,7 +1077,7 @@
         mode = `${desc} (${qty||1} ${uom}${rate?` @ ${fmt(rate)}`:''})`;
         note = `[${eventName}] Total: ${fmt(total)} | Paid: ${fmt(paidNow)}${bal>0.01?` | Bal: ${fmt(bal)}`:''}`;
         coaCode = extractCode(document.getElementById('vCoa')?.value) || '40-01-001';
-        var _constMeta = { projectName: eventName, desc, uom, qty: qty||1, rate, total, paid: paidNow };
+        constMeta = { projectName: eventName, desc, uom, qty: qty||1, rate, total, paid: paidNow };
       } else {
         amt = Number(toEnDigits(document.getElementById('vAmount')?.value || 0)) || 0;
         note = (document.getElementById('vNote')?.value || '').trim();
@@ -1093,26 +1089,18 @@
       const outflow = isNeudra ? (document.getElementById('vnDir')?.value==='outflow'?amt:0) : (type==='income'?0:amt);
       voucherLines.push({
         date:lineDate, folder:type, type, coaCode, partyName:party, sourceRef:ref,
-        eventName, mode, settlement, inflow, outflow, amount:amt, narration:note,
-        constMeta: (typeof _constMeta !== 'undefined' ? _constMeta : null)
+        eventName, mode, settlement, inflow, outflow, amount:amt, narration:note, constMeta
       });
       saveCarrySnapshot();
       renderVoucherLines();
-      if(isNeudra){
-        ['vnAmount','vnNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-      } else if(isWedding){
-        ['wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-        const qEl=document.getElementById('wQty'); if(qEl) qEl.value='1';
-      } else if(isConst){
-        ['cRate','cTotal','cPaidNow','cBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-        const qEl=document.getElementById('cQty'); if(qEl) qEl.value='1';
-      } else {
-        ['vAmount','vNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-      }
+      if(isNeudra) ['vnAmount','vnNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      else if(isWedding){ ['wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); const qEl=document.getElementById('wQty'); if(qEl) qEl.value='1'; }
+      else if(isConst){ ['cRate','cTotal','cPaidNow','cBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); const qEl=document.getElementById('cQty'); if(qEl) qEl.value='1'; }
+      else ['vAmount','vNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       toast(`لائن #${voucherLines.length} شامل ہو گئی (ہیڈر برقرار ہے)`);
     }
     function removeVoucherLine(i){ voucherLines.splice(i,1); renderVoucherLines(); }
-    function clearVoucherLines(){ voucherLines=[]; renderVoucherLines(); }
+    function clearVoucherLines(){ voucherLines=[]; editingVoucherNo=null; renderVoucherLines(); }
     function renderVoucherLines(){
       const cnt = document.getElementById('multiLineCount');
       if(cnt) cnt.textContent = String(voucherLines.length);
@@ -1133,13 +1121,10 @@
       while(existing.has(code)){ n++; code = 'V-' + String(n).padStart(3,'0'); }
       return code;
     }
-    let editingVoucherNo = null;
     function editVoucherByNo(){
       const q = (document.getElementById('vlogSearch')?.value || '').trim().toUpperCase();
       if(!q) return toast('پہلے سرچ باکس میں واؤچر نمبر لکھیں (مثلاً V-024 یا 024)');
-      const idx = (state.vouchers || []).findIndex(v =>
-        String(v.voucherNo || '').toUpperCase().includes(q)
-      );
+      const idx = (state.vouchers || []).findIndex(v => String(v.voucherNo || '').toUpperCase().includes(q));
       if(idx < 0) return toast(`واؤچر ${q} نہیں ملا`);
       openVoucherInDraft(idx);
     }
@@ -1169,7 +1154,7 @@
       onModeChange();
       renderVoucherLines();
       switchTab('voucher');
-      toast(`واؤچر ${vNo} (${batch.length} لائنز) ڈرافٹ میں لوڈ ہو گیا — نئی لائن شامل کر کے Save All Lines دبائیں`);
+      toast(`واؤچر ${vNo} (${batch.length} لائنز) ڈرافٹ میں لوڈ ہو گیا`);
     }
     function saveMultiLineVoucher(){
       if(!voucherLines.length) return toast('پہلے کم از کم ایک لائن شامل کریں');
@@ -1180,7 +1165,7 @@
         state.loans = (state.loans||[]).filter(x=>x.voucherNo!==editingVoucherNo);
       }
       editingVoucherNo = null;
-      const rows = voucherLines.map((r,idx)=>({ ...r, voucherNo:vNo, lineNo:idx+1, multiLineBatch:true }));
+      const rows = voucherLines.map((r,idx)=>({ ...r, uid:'VU-'+Date.now().toString(36)+'-'+idx+'-'+Math.random().toString(36).slice(2,6), voucherNo:vNo, lineNo:idx+1, multiLineBatch:true }));
       rows.forEach(v=>{
         if(v.type==='construction'){
           const fallbackPrj = document.getElementById('cProject')?.value || 'No 1 Bait-ul-Musa (Pull Dhool)';
@@ -1188,29 +1173,20 @@
           const cm = v.constMeta || {};
           const tot = Number(cm.total ?? v.outflow ?? v.amount ?? 0);
           const pd = Number(cm.paid ?? v.outflow ?? v.amount ?? 0);
-          const billNo = v.sourceRef && String(v.sourceRef).startsWith('CB-')
-            ? v.sourceRef
-            : ('CB-' + String(Object.keys(state.constBills||{}).length + 1).padStart(3,'0'));
+          const billNo = v.sourceRef && String(v.sourceRef).startsWith('CB-') ? v.sourceRef : ('CB-' + String(Object.keys(state.constBills||{}).length + 1).padStart(3,'0'));
           v.sourceRef = billNo;
           state.constBills = state.constBills || {};
           state.constBills[billNo] = {
-            billNo,
-            sourceVoucherNo: vNo,
-            date: v.date || new Date().toISOString().slice(0,10),
-            projectName: cm.projectName || v.eventName || fallbackPrj,
-            vendor: v.partyName || 'Vendor',
-            desc: cm.desc || v.mode || v.narration || 'Construction Material',
-            uom: cm.uom || 'Job',
-            qty: Number(cm.qty || 1),
-            rate: Number(cm.rate || tot),
-            total: tot,
-            paid: pd
+            billNo, sourceVoucherNo: vNo, date: v.date || new Date().toISOString().slice(0,10),
+            projectName: cm.projectName || v.eventName || fallbackPrj, vendor: v.partyName || 'Vendor',
+            desc: cm.desc || v.mode || v.narration || 'Construction Material', uom: cm.uom || 'Job',
+            qty: Number(cm.qty || 1), rate: Number(cm.rate || tot), total: tot, paid: pd
           };
         }
         delete v.constMeta;
         state.vouchers.push(v);
-        if(v.type==='neudra') state.neudra.push(v);
-        if(v.type==='loan') state.loans.push(v);
+        if(v.type==='neudra') state.neudra.push({...v});
+        if(v.type==='loan') state.loans.push({...v});
       });
       const first = rows[0];
       voucherLines = [];
@@ -1250,6 +1226,7 @@
       toast(`نیا کوڈ ${code} شامل ہو گیا`);
     }
 
+    let reportLang = localStorage.getItem('khata_book_v27_lang') || 'ur';
     function buildOfficialHeader(titleTag, partyName=null){
       const isUr = (reportLang === 'ur');
       let vendorBlock = '';
@@ -1266,17 +1243,8 @@
         ? `<div class="official-top"><div><h2 class="official-company">محمد عباس طالب اخراجات</h2><p class="official-sub">آفیشل اکاؤنٹنگ اینڈ فنانشل کنٹرول اسٹیٹمنٹ • روپے</p></div><div class="official-tag">${esc(titleTag)}</div></div>${vendorBlock}`
         : `<div class="official-top"><div><h2 class="official-company">M. ABBAS TALIB EXPENSE</h2><p class="official-sub">Official Accounting &amp; Financial Control Statement • PKR</p></div><div class="official-tag">${esc(titleTag)}</div></div>${vendorBlock}`;
     }
-    function cleanVoucherLabel(lbl){
-      return String(lbl||'')
-        .replace(/^Line\s*\d+\s*:\s*/i, '')
-        .replace(/^[0-9]+(?:-[0-9]+)+\s*•\s*/i, '')
-        .trim();
-    }
-    function cleanVoucherNote(note){
-      const raw = String(note||'').trim();
-      if(/^Event:\s*/i.test(raw)) return '—';
-      return raw.replace(/\s*\|\s*Event:\s*[^|]+/i, '').trim() || '—';
-    }
+    function cleanVoucherLabel(lbl){ return String(lbl||'').replace(/^Line\s*\d+\s*:\s*/i, '').replace(/^[0-9]+(?:-[0-9]+)+\s*•\s*/i, '').trim(); }
+    function cleanVoucherNote(note){ const raw = String(note||'').trim(); if(/^Event:\s*/i.test(raw)) return '—'; return raw.replace(/\s*\|\s*Event:\s*[^|]+/i, '').trim() || '—'; }
     function openVoucherPrint(vNo, date, folder, party, settlement, rows, eventName=''){
       let tDr=0, tCr=0;
       const evFromRows = eventName || (rows||[]).map(r=>r.eventName||'').find(Boolean) || '';
@@ -1322,8 +1290,12 @@
       const settlement=document.getElementById('vSettlement').value;
       if(!party||!vLoanDraft.length) return toast('وینڈر اور کم از کم ایک رو شامل کریں');
       const vNo=nextVoucherNo();
-      vLoanDraft.forEach(r=>{ const v={voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:extractCode(document.getElementById('vCoa').value)||'01-02-001',partyName:party,mode:LOAN_LABELS[r.kind]||r.kind,settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note}; state.vouchers.push(v); state.loans.push(v); });
-      const rows=[...vLoanDraft], count=rows.length; vLoanDraft=[]; renderVLoanDraft(); saveCarrySnapshot(); saveState(1); renderAllViews();
+      vLoanDraft.forEach((r,i)=>{
+        const uid='VU-'+Date.now().toString(36)+'-L'+i+'-'+Math.random().toString(36).slice(2,5);
+        const v={uid,voucherNo:vNo,date:r.date,folder:'loan',type:'loan',coaCode:extractCode(document.getElementById('vCoa').value)||'01-02-001',partyName:party,mode:LOAN_LABELS[r.kind]||r.kind,settlement,inflow:r.inflow,outflow:r.outflow,amount:r.inflow||r.outflow,narration:r.note};
+        state.vouchers.push(v); state.loans.push({...v});
+      });
+      const rows=[...vLoanDraft]; vLoanDraft=[]; renderVLoanDraft(); saveCarrySnapshot(); saveState(1); renderAllViews();
       openVoucherPrint(vNo, rows[0].date, 'loan', party, settlement, rows.map(r=>({date:r.date,label:LOAN_LABELS[r.kind],inflow:r.inflow,outflow:r.outflow,note:r.note})));
     }
 
@@ -1343,25 +1315,18 @@
       const otherDetail = document.getElementById('vnOtherDetail').value.trim();
       const note = document.getElementById('vnNote').value.trim();
       let detailParts = [];
-      if(modeKind === 'amount'){
-        if(amt<=0) return toast('رقم درج کریں');
-      } else if(modeKind === 'qty_uom'){
-        if(qty<=0) return toast('مقدار (Qty) درج کریں');
-        detailParts.push(`Qty: ${qty} ${uom}`);
-      } else if(modeKind === 'gift'){
-        if(!giftDetail && !note) return toast('گفٹ کی تفصیل درج کریں');
-        if(giftDetail) detailParts.push(`Gift: ${giftDetail}`);
-      } else {
-        if(!otherDetail && !note) return toast('اشیا کی تفصیل درج کریں');
-        if(otherDetail) detailParts.push(`Item: ${otherDetail}`);
-      }
+      if(modeKind === 'amount'){ if(amt<=0) return toast('رقم درج کریں'); }
+      else if(modeKind === 'qty_uom'){ if(qty<=0) return toast('مقدار (Qty) درج کریں'); detailParts.push(`Qty: ${qty} ${uom}`); }
+      else if(modeKind === 'gift'){ if(!giftDetail && !note) return toast('گفٹ کی تفصیل درج کریں'); if(giftDetail) detailParts.push(`Gift: ${giftDetail}`); }
+      else { if(!otherDetail && !note) return toast('اشیا کی تفصیل درج کریں'); if(otherDetail) detailParts.push(`Item: ${otherDetail}`); }
       if(note) detailParts.push(note);
       const finalNote = detailParts.join(' | ');
       const vNo=nextVoucherNo();
       const evCoa = extractCode(eventName);
       const coaCode = (evCoa && evCoa.startsWith('50-')) ? evCoa : (extractCode(document.getElementById('vCoa').value) || (dir==='inflow'?'50-01-000':'50-20-000'));
-      const v={voucherNo:vNo,sourceRef:document.getElementById('vRef').value.trim(),date,folder:'neudra',type:'neudra',coaCode,partyName:party,eventName,mode:item,settlement,inflow:dir==='inflow'?amt:0,outflow:dir==='outflow'?amt:0,amount:amt,narration:finalNote};
-      state.vouchers.push(v); state.neudra.push(v);
+      const uid='VU-'+Date.now().toString(36)+'-N-'+Math.random().toString(36).slice(2,5);
+      const v={uid,voucherNo:vNo,sourceRef:document.getElementById('vRef').value.trim(),date,folder:'neudra',type:'neudra',coaCode,partyName:party,eventName,mode:item,settlement,inflow:dir==='inflow'?amt:0,outflow:dir==='outflow'?amt:0,amount:amt,narration:finalNote};
+      state.vouchers.push(v); state.neudra.push({...v});
       ['vnAmount','vnQty','vnGiftDetail','vnOtherDetail','vnNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       saveCarrySnapshot(); saveState(1); renderAllViews();
       openVoucherPrint(vNo, date, 'neudra', party, settlement, [{date,label:item,inflow:v.inflow,outflow:v.outflow,note:note||'—',eventName}],eventName||'');
@@ -1381,16 +1346,24 @@
     }
     function toggleInstPay(planIdx, rowIdx, checked){
       const plan=state.installments[planIdx], row=plan?.schedule[rowIdx]; if(!plan||!row) return;
-      if(checked && !row.paid){ const vNo=nextVoucherNo(), pDate=new Date().toISOString().slice(0,10); const v={voucherNo:vNo,date:pDate,folder:'installment',type:'installment',coaCode:plan.coaCode||'30-10-000',partyName:plan.vendor,mode:`${plan.kind} #${row.no}/${plan.months}`,settlement:document.getElementById('vSettlement').value,inflow:0,outflow:row.amount,amount:row.amount,narration:`${plan.itemCoa||plan.kind} - Qist #${row.no}`}; state.vouchers.push(v); row.paid=true; row.paidDate=pDate; row.voucherNo=vNo; saveState(1); renderAllViews(); openVoucherPrint(vNo,pDate,'installment',plan.vendor,v.settlement,[{date:pDate,label:v.mode,inflow:0,outflow:row.amount,note:v.narration}]); }
-      else if(!checked && row.paid){ row.paid=false; row.paidDate=''; row.voucherNo=''; saveState(0); renderAllViews(); }
+      if(checked && !row.paid){
+        const vNo=nextVoucherNo(), pDate=new Date().toISOString().slice(0,10);
+        const uid='VU-'+Date.now().toString(36)+'-I-'+Math.random().toString(36).slice(2,5);
+        const v={uid,voucherNo:vNo,date:pDate,folder:'installment',type:'installment',coaCode:plan.coaCode||'30-10-000',partyName:plan.vendor,mode:`${plan.kind} #${row.no}/${plan.months}`,settlement:document.getElementById('vSettlement').value,inflow:0,outflow:row.amount,amount:row.amount,narration:`${plan.itemCoa||plan.kind} - Qist #${row.no}`};
+        state.vouchers.push(v); row.paid=true; row.paidDate=pDate; row.voucherNo=vNo; saveState(1); renderAllViews();
+        openVoucherPrint(vNo,pDate,'installment',plan.vendor,v.settlement,[{date:pDate,label:v.mode,inflow:0,outflow:row.amount,note:v.narration}]);
+      } else if(!checked && row.paid){ row.paid=false; row.paidDate=''; row.voucherNo=''; saveState(0); renderAllViews(); }
     }
     function receiveBcAmount(planIdx, rowIdx){
       const plan=state.installments[planIdx], row=plan?.schedule[rowIdx]; if(!plan||!row) return;
       const amtStr=prompt(`BC / Kameeti وصول شدہ رقم (${plan.vendor} - Month #${row.no}):`,String(row.bcRecvAmount||plan.total)); if(amtStr===null) return;
       const amt=Number(amtStr); if(isNaN(amt)||amt<=0) return toast('درست رقم درج کریں');
       const rDate=prompt('وصولی کی تاریخ (YYYY-MM-DD):',new Date().toISOString().slice(0,10))||new Date().toISOString().slice(0,10);
-      const vNo=nextVoucherNo(); const v={voucherNo:vNo,date:rDate,folder:'income',type:'income',coaCode:'10-01-002',partyName:plan.vendor,mode:`BC / Kameeti Received (#${row.no})`,settlement:document.getElementById('vSettlement').value,inflow:amt,outflow:0,amount:amt,narration:`BC/Kameeti وصولی - ${plan.vendor}`};
-      state.vouchers.push(v); row.bcReceived=true; row.bcRecvAmount=amt; row.bcRecvDate=rDate; row.bcVoucherNo=vNo; saveState(1); renderAllViews(); openVoucherPrint(vNo,rDate,'income',plan.vendor,v.settlement,[{date:rDate,label:v.mode,inflow:amt,outflow:0,note:v.narration}]);
+      const vNo=nextVoucherNo();
+      const uid='VU-'+Date.now().toString(36)+'-B-'+Math.random().toString(36).slice(2,5);
+      const v={uid,voucherNo:vNo,date:rDate,folder:'income',type:'income',coaCode:'10-01-002',partyName:plan.vendor,mode:`BC / Kameeti Received (#${row.no})`,settlement:document.getElementById('vSettlement').value,inflow:amt,outflow:0,amount:amt,narration:`BC/Kameeti وصولی - ${plan.vendor}`};
+      state.vouchers.push(v); row.bcReceived=true; row.bcRecvAmount=amt; row.bcRecvDate=rDate; row.bcVoucherNo=vNo; saveState(1); renderAllViews();
+      openVoucherPrint(vNo,rDate,'income',plan.vendor,v.settlement,[{date:rDate,label:v.mode,inflow:amt,outflow:0,note:v.narration}]);
     }
     function deleteInstPlan(idx){ if(!confirm('یہ پلان ڈیلیٹ کریں؟')) return; state.installments.splice(idx,1); saveState(0); renderAllViews(); }
     function normalizeInstallments(){
@@ -1405,63 +1378,44 @@
 
     function setConstSubMode(m){ document.getElementById('constPurchaseArea').style.display=m==='purchase'?'block':'none'; document.getElementById('constPayArea').style.display=m==='pay'?'block':'none'; if(m==='pay') onConstVendorChange(); }
     function calcConstTotal(){ const q=Number(document.getElementById('cQty').value||0), r=Number(document.getElementById('cRate').value||0), tot=q*r, paid=Number(document.getElementById('cPaidNow').value||0); document.getElementById('cTotal').value=tot.toFixed(2); document.getElementById('cBalance').value=Math.max(0,tot-paid).toFixed(2); }
-    function normalizeVendorKey(s){
-      return String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
-    }
+    function normalizeVendorKey(s){ return String(s||'').toLowerCase().replace(/\s+/g,' ').trim(); }
     function vendorMatches(billVendor, selectedVendor){
-      const a = normalizeVendorKey(billVendor);
-      const b = normalizeVendorKey(selectedVendor);
-      if(!b) return true;
-      if(!a) return false;
-      if(a === b) return true;
-      const codeA = (a.match(/^([0-9]+(?:-[0-9]+)+)/)||[])[1];
-      const codeB = (b.match(/^([0-9]+(?:-[0-9]+)+)/)||[])[1];
+      const a = normalizeVendorKey(billVendor), b = normalizeVendorKey(selectedVendor);
+      if(!b) return true; if(!a) return false; if(a === b) return true;
+      const codeA = (a.match(/^([0-9]+(?:-[0-9]+)+)/)||[])[1], codeB = (b.match(/^([0-9]+(?:-[0-9]+)+)/)||[])[1];
       if(codeA && codeB && codeA === codeB) return true;
-      const nameA = a.replace(/^[0-9]+(?:-[0-9]+)+\s*[—-]\s*/, '').trim();
-      const nameB = b.replace(/^[0-9]+(?:-[0-9]+)+\s*[—-]\s*/, '').trim();
+      const nameA = a.replace(/^[0-9]+(?:-[0-9]+)+\s*[—-]\s*/, '').trim(), nameB = b.replace(/^[0-9]+(?:-[0-9]+)+\s*[—-]\s*/, '').trim();
       if(nameA && nameB && (nameA.includes(nameB) || nameB.includes(nameA))) return true;
       return a.includes(b) || b.includes(a);
     }
     function onConstVendorChange(){
-      const sel=document.getElementById('cPendingBillSelect');
-      if(!sel) return;
+      const sel=document.getElementById('cPendingBillSelect'); if(!sel) return;
       const vendor=document.getElementById('vParty').value.trim();
       const allBills=Object.values(state.constBills||{}).filter(b=>b && Number(b.total||0)-Number(b.paid||0)>0.01);
-      let bills=allBills.filter(b=>vendorMatches(b.vendor, vendor));
+      const bills=allBills.filter(b=>vendorMatches(b.vendor, vendor));
       const curVal = sel.value;
-      const headerOpts = bills.length
-        ? '<option value="">-- Payable بل منتخب کریں ('+bills.length+') --</option>'
-        : (allBills.length
-            ? '<option value="">-- اس وینڈر کا بل نہیں ملا (تمام Payable بلز ذیل میں ہیں) --</option>'
-            : '<option value="">-- کوئی Payable بل موجود نہیں --</option>');
+      const headerOpts = bills.length ? '<option value="">-- Payable بل منتخب کریں ('+bills.length+') --</option>' : (allBills.length ? '<option value="">-- اس وینڈر کا بل نہیں ملا (تمام Payable بلز ذیل میں ہیں) --</option>' : '<option value="">-- کوئی Payable بل موجود نہیں --</option>');
       const listToShow = bills.length ? bills : allBills;
       sel.innerHTML = headerOpts + listToShow.map(b=>`<option value="${esc(b.billNo)}">${esc(b.billNo)} | ${esc(b.vendor||'')} | ${esc(b.desc||'')} | Balance: ${fmt(Number(b.total||0)-Number(b.paid||0))}</option>`).join('');
       if(curVal && [...sel.options].some(o=>o.value===curVal)) sel.value = curVal;
       onSelectPendingBill();
     }
-    function onSelectPendingBill(){ const bNo=document.getElementById('cPendingBillSelect')?.value, info=document.getElementById('cPayBillInfo'); if(!info) return; const b=state.constBills[bNo]; if(!b){ info.innerHTML='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔ اگر پرانا واؤچر بلز میں نہیں ہے تو اوپر <b>Sync Vouchers to Bills</b> دبائیں۔'; return; } const bal=b.total-b.paid; info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`; document.getElementById('cPayAmt').value=bal.toFixed(2); }
+    function onSelectPendingBill(){ const bNo=document.getElementById('cPendingBillSelect')?.value, info=document.getElementById('cPayBillInfo'); if(!info) return; const b=state.constBills[bNo]; if(!b){ info.innerHTML='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔'; return; } const bal=b.total-b.paid; info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`; document.getElementById('cPayAmt').value=bal.toFixed(2); }
 
     function calcWeddingTotal(fromDirectTotal=false){
-      const qEl = document.getElementById('wQty');
-      const rEl = document.getElementById('wRate');
-      const tEl = document.getElementById('wTotal');
+      const qEl = document.getElementById('wQty'), rEl = document.getElementById('wRate'), tEl = document.getElementById('wTotal');
       if(!qEl || !rEl || !tEl) return;
       const q = Number(toEnDigits(qEl.value||0))||0, r = Number(toEnDigits(rEl.value||0))||0;
-      if(!fromDirectTotal){
-        if(q > 0 && r > 0) tEl.value = (q * r).toFixed(2);
-      } else {
-        const tot = Number(toEnDigits(tEl.value||0))||0;
-        if(q > 0 && tot > 0 && r === 0) rEl.value = (tot / q).toFixed(2);
-      }
+      if(!fromDirectTotal){ if(q > 0 && r > 0) tEl.value = (q * r).toFixed(2); }
+      else { const tot = Number(toEnDigits(tEl.value||0))||0; if(q > 0 && tot > 0 && r === 0) rEl.value = (tot / q).toFixed(2); }
     }
     function saveWeddingExpenseVoucher(){
       try{
         const date = document.getElementById('vDate')?.value || new Date().toISOString().slice(0,10);
         const party = (document.getElementById('vParty')?.value || document.getElementById('vnHeaderVendor')?.value || '').trim();
         const settlement = document.getElementById('vSettlement')?.value || '01-01-01-001 — Cash in Hand';
-        const headRaw = document.getElementById('wHeadCode')?.value || extractCode(document.getElementById('wEvent')?.value) || '50-02-001';
-        const headCode = extractCode(headRaw) || '50-02-001';
         const eventName = (document.getElementById('wEvent')?.value || '').trim();
+        const headCode = extractCode(document.getElementById('vCoa')?.value) || extractCode(eventName) || '50-02-001';
         const item = (document.getElementById('wItem')?.value || '').trim() || 'Wedding Expense';
         const uom = document.getElementById('wUom')?.value || 'Job';
         const qty = Number(toEnDigits(document.getElementById('wQty')?.value || 0)) || 0;
@@ -1483,14 +1437,13 @@
         }, 0);
 
         if(autoSplit && fundBal > 0 && total > fundBal){
-          const fromFund = Number(fundBal.toFixed(2));
-          const fromCash = Number((total - fromFund).toFixed(2));
-          state.vouchers.push({voucherNo:vNo,lineNo:1,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement:'Wedding Fund (50-01/50-02)',inflow:0,outflow:fromFund,amount:fromFund,narration:`Auto-Split Fund ${note?'| '+note:''}`});
-          state.vouchers.push({voucherNo:vNo,lineNo:2,date,folder:'wedding',type:'wedding',coaCode:'01-01-01-001',partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:fromCash,amount:fromCash,narration:`Auto-Split Cash ${note?'| '+note:''}`});
+          const fromFund = Number(fundBal.toFixed(2)), fromCash = Number((total - fromFund).toFixed(2));
+          state.vouchers.push({uid:'VU-'+Date.now().toString(36)+'-W1',voucherNo:vNo,lineNo:1,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement:'Wedding Fund (50-01/50-02)',inflow:0,outflow:fromFund,amount:fromFund,narration:`Auto-Split Fund ${note?'| '+note:''}`});
+          state.vouchers.push({uid:'VU-'+Date.now().toString(36)+'-W2',voucherNo:vNo,lineNo:2,date,folder:'wedding',type:'wedding',coaCode:'01-01-01-001',partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:fromCash,amount:fromCash,narration:`Auto-Split Cash ${note?'| '+note:''}`});
         } else {
           const afterBal = fundBal - total;
           const minusTag = (!allowMinus && afterBal < 0) ? ' [Warning: Fund Minus]' : (afterBal < 0 ? ` [Fund Minus: ${fmt(afterBal)}]` : '');
-          state.vouchers.push({voucherNo:vNo,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:total,amount:total,narration:(note?note+' ':'')+minusTag});
+          state.vouchers.push({uid:'VU-'+Date.now().toString(36)+'-W',voucherNo:vNo,date,folder:'wedding',type:'wedding',coaCode:headCode,partyName:party,eventName,mode:detailLabel,settlement,inflow:0,outflow:total,amount:total,narration:(note?note+' ':'')+minusTag});
         }
 
         ['wRate','wTotal','wNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -1501,28 +1454,19 @@
         const fullBatch = (state.vouchers||[]).filter(x=>x.voucherNo===vNo);
         const printRows = fullBatch.length ? fullBatch.map(x=>({date:x.date,label:x.mode||x.folder,inflow:x.inflow,outflow:x.outflow,note:x.narration||'—',eventName:x.eventName||''})) : [{date,label:detailLabel,inflow:0,outflow:total,note:note||'—',eventName}];
         openVoucherPrint(vNo,date,'wedding',party,settlement,printRows,eventName||'Wedding');
-      }catch(err){
-        console.error(err);
-        toast('Save error: ' + (err?.message || err));
-      }
+      }catch(err){ console.error(err); toast('Save error: ' + (err?.message || err)); }
     }
 
     function getNextProjectCode(){
       const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
-      const maxNum = list.reduce((mx, p) => {
-        const m = String(p?.code || '').match(/(\d+)/);
-        return Math.max(mx, m ? parseInt(m[1], 10) : 0);
-      }, 0);
+      const maxNum = list.reduce((mx, p) => { const m = String(p?.code || '').match(/(\d+)/); return Math.max(mx, m ? parseInt(m[1], 10) : 0); }, 0);
       return 'PRJ-' + String(maxNum + 1).padStart(2, '0');
     }
     function matchProjectRecord(txt, code, p){
       if(!p) return false;
-      const pc = String(p.code||'').toLowerCase().trim();
-      const pn = String(p.name||'').toLowerCase().trim();
-      const ps = String(p.short||'').toLowerCase().trim();
+      const pc = String(p.code||'').toLowerCase().trim(), pn = String(p.name||'').toLowerCase().trim(), ps = String(p.short||'').toLowerCase().trim();
       const pk = pn.replace(/^no\s*\d+\s*/i,'').replace(/^prj-\d+\s*[—-]\s*/i,'').replace(/\(.*?\)/g,'').trim();
-      const t = String(txt||'').toLowerCase().trim();
-      const c = String(code||'').toLowerCase().trim();
+      const t = String(txt||'').toLowerCase().trim(), c = String(code||'').toLowerCase().trim();
       if(c && pc && c === pc) return true;
       if(!t) return false;
       if(pc && t.includes(pc)) return true;
@@ -1539,27 +1483,18 @@
       const cleanName = name.trim();
       const shortName = (prompt(`کوڈ: ${code} | مختصر نام (Optional):`, cleanName.slice(0,22)) || cleanName).trim();
       state.constProjects.push({ code, name: cleanName, short: shortName });
-      saveState(0);
-      renderAllViews();
-      toast(`پراجیکٹ ${code} — "${cleanName}" شامل ہو گیا`);
+      saveState(0); renderAllViews(); toast(`پراجیکٹ ${code} — "${cleanName}" شامل ہو گیا`);
     }
     function deleteConstProject(idx){
-      const list = state.constProjects || [];
-      const p = list[idx];
-      if(!p) return;
+      const list = state.constProjects || []; const p = list[idx]; if(!p) return;
       if(!confirm(`پراجیکٹ "${p.name}" فہرست سے ہٹائیں؟`)) return;
-      list.splice(idx,1);
-      saveState(0);
-      renderAllViews();
+      list.splice(idx,1); saveState(0); renderAllViews();
     }
     function openProjectInConstruction(projectName){
       switchTab('construction');
-      const fSel = document.getElementById('constFilterProject');
-      if(fSel){ fSel.value = projectName; renderConstruction(); }
-      const cSel = document.getElementById('cProject');
-      if(cSel){ cSel.value = projectName; saveCarrySnapshot(); }
+      const fSel = document.getElementById('constFilterProject'); if(fSel){ fSel.value = projectName; renderConstruction(); }
+      const cSel = document.getElementById('cProject'); if(cSel){ cSel.value = projectName; saveCarrySnapshot(); }
     }
-
     function syncVouchersToConstBills(){
       state.constBills = state.constBills || {};
       const existingRefs = new Set(Object.values(state.constBills).map(b=>b?.sourceVoucherNo).filter(Boolean));
@@ -1568,77 +1503,48 @@
       (state.vouchers||[]).forEach(v=>{
         const f = String(v.folder||v.type||'').toLowerCase();
         const isConst = f==='construction' || String(v.coaCode||'').startsWith('40-');
-        if(!isConst) return;
-        if(v.voucherNo && existingRefs.has(v.voucherNo)) return;
-        const amt = Number(v.outflow||v.amount||0);
-        if(amt <= 0) return;
-        const ev = String(v.eventName||'').trim();
-        const nar = String(v.narration||'').trim();
+        if(!isConst || (v.voucherNo && existingRefs.has(v.voucherNo))) return;
+        const amt = Number(v.outflow||v.amount||0); if(amt <= 0) return;
+        const ev = String(v.eventName||'').trim(), nar = String(v.narration||'').trim();
         const matchedPrj = list.find(p => matchProjectRecord(ev, v.projectCode, p) || matchProjectRecord(nar, '', p));
         const billNo = 'CB-' + String(Object.keys(state.constBills).length + 1).padStart(3,'0');
         state.constBills[billNo] = {
-          billNo,
-          sourceVoucherNo: v.voucherNo || '',
-          date: v.date || new Date().toISOString().slice(0,10),
+          billNo, sourceVoucherNo: v.voucherNo || '', date: v.date || new Date().toISOString().slice(0,10),
           projectCode: matchedPrj ? matchedPrj.code : (v.projectCode || ''),
           projectName: matchedPrj ? matchedPrj.name : (ev || list[0]?.name || 'No 1 Bait-ul-Musa (Pull Dhool)'),
-          vendor: v.partyName || 'Vendor',
-          desc: v.mode || v.narration || 'Construction Voucher',
+          vendor: v.partyName || 'Vendor', desc: v.mode || v.narration || 'Construction Voucher',
           uom: 'Job', qty: 1, rate: amt, total: amt, paid: amt
         };
         added++;
       });
-      saveState(0);
-      renderAllViews();
+      saveState(0); renderAllViews();
       toast(added ? `${added} کنسٹرکشن واؤچرز بلز میں سنک ہو گئے` : 'تمام واؤچرز پہلے سے سنک ہیں');
     }
-
     function renderProjectsTab(){
-      const body = document.getElementById('projectsBody');
-      if(!body) return;
+      const body = document.getElementById('projectsBody'); if(!body) return;
       const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
-      const bills = Object.values(state.constBills || {});
-      const vouchers = state.vouchers || [];
+      const bills = Object.values(state.constBills || {}), vouchers = state.vouchers || [];
       let gTot=0, gPaid=0, gBal=0, gExp=0;
       const rows = list.map((p, idx)=>{
         const pBills = bills.filter(b => matchProjectRecord(b?.projectName, b?.projectCode, p));
-        const tot = pBills.reduce((s,b)=>s+Number(b?.total||0),0);
-        const paid = pBills.reduce((s,b)=>s+Number(b?.paid||0),0);
-        const bal = Math.max(0, tot - paid);
+        const tot = pBills.reduce((s,b)=>s+Number(b?.total||0),0), paid = pBills.reduce((s,b)=>s+Number(b?.paid||0),0), bal = Math.max(0, tot - paid);
         const matchedVouchers = vouchers.filter(v => {
           const f = String(v.folder||v.type||'').toLowerCase();
-          const isConstV = f === 'construction' || String(v.coaCode||'').startsWith('40-');
-          if(!isConstV) return false;
-          if(matchProjectRecord(v.eventName, v.projectCode, p) || matchProjectRecord(v.narration, '', p)) return true;
-          if(v.sourceRef && pBills.some(b => b.billNo === v.sourceRef)) return true;
-          return false;
+          if(!(f === 'construction' || String(v.coaCode||'').startsWith('40-'))) return false;
+          return matchProjectRecord(v.eventName, v.projectCode, p) || matchProjectRecord(v.narration, '', p) || (v.sourceRef && pBills.some(b => b.billNo === v.sourceRef));
         });
         const exp = matchedVouchers.reduce((s,v)=>s+Number(v.outflow||0),0);
         gTot+=tot; gPaid+=paid; gBal+=bal; gExp+=exp;
         const safeName = esc(p.name).replace(/'/g,"\\'");
-        return `<tr>
-          <td><b>${esc(p.code||'')}</b></td>
-          <td><b>${esc(p.name||'')}</b></td>
-          <td>${esc(p.short||'')}</td>
-          <td class="num">${fmt(tot)}</td>
-          <td class="num">${fmt(paid)}</td>
-          <td class="num"><b>${fmt(bal)}</b></td>
-          <td class="num">${fmt(exp)}</td>
-          <td class="no-print">
-            <button class="act-btn act-pay" onclick="openProjectInConstruction('${safeName}')">View Bills</button>
-            <button class="act-btn act-del" onclick="deleteConstProject(${idx})">Del</button>
-          </td>
-        </tr>`;
+        return `<tr><td><b>${esc(p.code||'')}</b></td><td><b>${esc(p.name||'')}</b></td><td>${esc(p.short||'')}</td><td class="num">${fmt(tot)}</td><td class="num">${fmt(paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td class="num">${fmt(exp)}</td><td class="no-print"><button class="act-btn act-pay" onclick="openProjectInConstruction('${safeName}')">View Bills</button><button class="act-btn act-del" onclick="deleteConstProject(${idx})">Del</button></td></tr>`;
       }).join('');
       body.innerHTML = rows + `<tr class="grand-total"><td colspan="3">TOTAL (${list.length} Projects)</td><td class="num">${fmt(gTot)}</td><td class="num">${fmt(gPaid)}</td><td class="num">${fmt(gBal)}</td><td class="num">${fmt(gExp)}</td><td></td></tr>`;
     }
     function syncConstProjectDropdowns(){
       const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
       const opts = list.map(p=>`<option value="${esc(p.name)}">${esc(p.code)} — ${esc(p.name)}</option>`).join('');
-      const sel = document.getElementById('cProject');
-      if(sel){ const cur = sel.value; sel.innerHTML = opts; if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur; }
-      const fSel = document.getElementById('constFilterProject');
-      if(fSel){ const curF = fSel.value; fSel.innerHTML = '<option value="">All Projects (تمام پراجیکٹس)</option>' + opts; if(curF) fSel.value = curF; }
+      const sel = document.getElementById('cProject'); if(sel){ const cur = sel.value; sel.innerHTML = opts; if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur; }
+      const fSel = document.getElementById('constFilterProject'); if(fSel){ const curF = fSel.value; fSel.innerHTML = '<option value="">All Projects (تمام پراجیکٹس)</option>' + opts; if(curF) fSel.value = curF; }
     }
     function quickAddConstProject(){
       state.constProjects = state.constProjects || structuredClone(DEFAULT_CONST_PROJECTS);
@@ -1647,13 +1553,9 @@
       if(!name || !name.trim()) return;
       const cleanName = name.trim();
       const entry = { code, name: cleanName, short: cleanName };
-      state.constProjects.push(entry);
-      saveState(0);
-      syncConstProjectDropdowns();
-      const sel = document.getElementById('cProject');
-      if(sel) sel.value = entry.name;
-      saveCarrySnapshot();
-      toast(`پراجیکٹ ${code} — "${entry.name}" شامل ہو گیا`);
+      state.constProjects.push(entry); saveState(0); syncConstProjectDropdowns();
+      const sel = document.getElementById('cProject'); if(sel) sel.value = entry.name;
+      saveCarrySnapshot(); toast(`پراجیکٹ ${code} — "${entry.name}" شامل ہو گیا`);
     }
     function saveConstPurchase(){
       const date=document.getElementById('cLineDate')?.value || document.getElementById('vDate').value, vendor=document.getElementById('vParty').value.trim(), settlement=document.getElementById('vSettlement').value, desc=document.getElementById('cDesc').value.trim(), uom=document.getElementById('cUom').value, qty=Number(document.getElementById('cQty').value||0), rate=Number(document.getElementById('cRate').value||0), total=qty*rate, paidNow=Math.min(total,Number(document.getElementById('cPaidNow').value||0));
@@ -1661,7 +1563,7 @@
       const projectName = document.getElementById('cProject')?.value || 'No 1 Bait-ul-Musa (Pull Dhool)';
       const billNo='CB-'+String(Object.keys(state.constBills||{}).length+1).padStart(3,'0'); state.constBills[billNo]={billNo,date,projectName,vendor,desc,uom,qty,rate,total,paid:paidNow};
       const vNo=nextVoucherNo(), coaCode=extractCode(document.getElementById('vCoa').value)||'40-01-001';
-      if(paidNow>0) state.vouchers.push({voucherNo:vNo,sourceRef:billNo,date,folder:'construction',type:'construction',coaCode,partyName:vendor,eventName:projectName,mode:`${desc} (${qty} ${uom} @ ${rate})`,settlement,inflow:0,outflow:paidNow,amount:paidNow,narration:`[${projectName}] Bill ${billNo} Total ${fmt(total)} | Paid ${fmt(paidNow)} | Bal ${fmt(total-paidNow)}`});
+      if(paidNow>0) state.vouchers.push({uid:'VU-'+Date.now().toString(36)+'-C',voucherNo:vNo,sourceRef:billNo,date,folder:'construction',type:'construction',coaCode,partyName:vendor,eventName:projectName,mode:`${desc} (${qty} ${uom} @ ${rate})`,settlement,inflow:0,outflow:paidNow,amount:paidNow,narration:`[${projectName}] Bill ${billNo} Total ${fmt(total)} | Paid ${fmt(paidNow)} | Bal ${fmt(total-paidNow)}`});
       saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,'construction',vendor,settlement,[{date,label:`${billNo}: ${desc} (${qty} ${uom} × ${rate})`,inflow:0,outflow:paidNow,note:`Project: ${projectName} | Bill Total: ${fmt(total)} | Remaining Payable: ${fmt(total-paidNow)}`,eventName:projectName}],projectName);
     }
     function saveConstBalancePayment(){
@@ -1669,24 +1571,16 @@
       const amt=Number(document.getElementById('cPayAmt').value||0), bal=b.total-b.paid; if(amt<=0||amt>bal+0.01) return toast('درست ادائیگی رقم درج کریں');
       const date=document.getElementById('vDate').value, settlement=document.getElementById('vSettlement').value, note=document.getElementById('cPayNote').value.trim();
       b.paid=Number((b.paid+amt).toFixed(2)); const vNo=nextVoucherNo();
-      state.vouchers.push({voucherNo:vNo,sourceRef:bNo,date,folder:'construction',type:'construction',coaCode:'40-01-001',partyName:b.vendor,mode:`Balance Pay (${bNo})`,settlement,inflow:0,outflow:amt,amount:amt,narration:note||`Balance payment against ${bNo}`});
+      state.vouchers.push({uid:'VU-'+Date.now().toString(36)+'-CP',voucherNo:vNo,sourceRef:bNo,date,folder:'construction',type:'construction',coaCode:'40-01-001',partyName:b.vendor,mode:`Balance Pay (${bNo})`,settlement,inflow:0,outflow:amt,amount:amt,narration:note||`Balance payment against ${bNo}`});
       saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,'construction',b.vendor,settlement,[{date,label:`Balance Pay for ${bNo}`,inflow:0,outflow:amt,note:`Remaining: ${fmt(b.total-b.paid)}`}]);
     }
     function payBillFromTab(billNo){ const b=state.constBills[billNo]; if(!b) return; switchTab('voucher'); document.getElementById('vType').value='construction'; onModeChange(); document.getElementById('vParty').value=b.vendor; setConstSubMode('pay'); document.getElementById('cPendingBillSelect').value=billNo; onSelectPendingBill(); }
     function deleteConstBill(billKey){
-      const key = String(billKey||'');
-      const keys = Object.keys(state.constBills||{});
+      const key = String(billKey||''), keys = Object.keys(state.constBills||{});
       const targetKey = (key in (state.constBills||{})) ? key : (keys.find(k => (state.constBills[k]?.billNo||'') === key) ?? '');
       const label = state.constBills?.[targetKey]?.billNo || targetKey || '(Empty Bill)';
       if(!confirm(`Delete Construction Bill ${label}?`)) return;
-      if(targetKey && state.constBills){
-        delete state.constBills[targetKey];
-      } else if(Array.isArray(state.constBills)){
-        const idx = Number(billKey);
-        if(!isNaN(idx) && idx>=0) state.constBills.splice(idx,1);
-      } else if(keys.length){
-        keys.forEach(k=>{ if(!state.constBills[k] || !state.constBills[k].billNo) delete state.constBills[k]; });
-      }
+      if(targetKey && state.constBills) delete state.constBills[targetKey];
       saveState(0); renderAllViews(); toast('کنسٹرکشن بل ڈیلیٹ ہو گیا');
     }
     function renderConstruction(){
@@ -1697,8 +1591,7 @@
         const total=Number(b?.total||0), paid=Number(b?.paid||0), bal=Math.max(0,total-paid);
         tTotal+=total; tPaid+=paid;
         const st=bal<=0.01?'<span class="badge badge-paid">Paid</span>':paid>0?'<span class="badge badge-part">Partial</span>':'<span class="badge badge-unpaid">Payable</span>';
-        const safeKey=esc(key).replace(/'/g,"\\'");
-        const safeBillNo=esc(b?.billNo||key).replace(/'/g,"\\'");
+        const safeKey=esc(key).replace(/'/g,"\\'"), safeBillNo=esc(b?.billNo||key).replace(/'/g,"\\'");
         const prj = b?.projectName || 'No 1 Bait-ul-Musa (Pull Dhool)';
         return `<tr><td>${esc(b?.billNo||'')}</td><td>${fmtDMY(b?.date||'')}</td><td><b>${esc(prj)}</b></td><td>${esc(b?.vendor||'')}</td><td>${esc(b?.desc||'')}</td><td>${Number(b?.qty||0)} ${esc(b?.uom||'')} × ${fmt(b?.rate||0)}</td><td class="num">${fmt(total)}</td><td class="num">${fmt(paid)}</td><td class="num"><b>${fmt(bal)}</b></td><td>${st}</td><td class="no-print">${bal>0.01?`<button class="act-btn act-pay" onclick="payBillFromTab('${safeBillNo}')">Pay Bal</button>`:''}<button class="act-btn act-del" onclick="deleteConstBill('${safeKey}')">Del</button></td></tr>`;
       }).join('');
@@ -1709,7 +1602,7 @@
       const type=document.getElementById('vType').value, date=document.getElementById('vDate').value, settlement=document.getElementById('vSettlement').value, party=document.getElementById('vParty').value.trim(), ref=document.getElementById('vRef').value.trim(), amt=Number(document.getElementById('vAmount').value||0), note=document.getElementById('vNote').value.trim();
       if(amt<=0) return toast('رقم درج کریں');
       const coaCode=extractCode(document.getElementById('vCoa').value)||(type==='income'?'10-01-001':'20-01-001'), vNo=nextVoucherNo();
-      const v={voucherNo:vNo,sourceRef:ref,date,folder:type,type,coaCode,partyName:party,eventName:'',mode:settlement,settlement,inflow:type==='income'?amt:0,outflow:type==='income'?0:amt,amount:amt,narration:note};
+      const v={uid:'VU-'+Date.now().toString(36)+'-V',voucherNo:vNo,sourceRef:ref,date,folder:type,type,coaCode,partyName:party,eventName:'',mode:settlement,settlement,inflow:type==='income'?amt:0,outflow:type==='income'?0:amt,amount:amt,narration:note};
       state.vouchers.push(v); document.getElementById('vAmount').value=''; document.getElementById('vNote').value='';
       saveCarrySnapshot(); saveState(1); renderAllViews(); openVoucherPrint(vNo,date,type,party,settlement,[{date,label:coaCode+' • '+type,inflow:v.inflow,outflow:v.outflow,note}]);
     }
@@ -1718,12 +1611,18 @@
     function closeEditVoucherModal(){ document.getElementById('editVoucherModal').classList.remove('show'); }
     function saveEditVoucherModal(){
       const idx=Number(document.getElementById('evIdx').value), v=state.vouchers[idx]; if(!v) return;
-      const oldVNo=v.voucherNo, oldDate=v.date, oldParty=v.partyName, amt=Number(document.getElementById('evAmt').value||0), side=document.getElementById('evSide').value;
+      const amt=Number(document.getElementById('evAmt').value||0), side=document.getElementById('evSide').value;
       v.date=document.getElementById('evDate').value||v.date; v.coaCode=extractCode(document.getElementById('evCoa').value)||v.coaCode; v.partyName=document.getElementById('evParty').value.trim(); v.inflow=side==='inflow'?amt:0; v.outflow=side==='outflow'?amt:0; v.amount=amt; v.narration=document.getElementById('evNote').value.trim();
-      ['loans','neudra'].forEach(k=>{(state[k]||[]).forEach(x=>{if(x.voucherNo===oldVNo&&x.date===oldDate&&x.partyName===oldParty){x.date=v.date;x.coaCode=v.coaCode;x.partyName=v.partyName;x.inflow=v.inflow;x.outflow=v.outflow;x.amount=v.amount;x.narration=v.narration;}});});
+      ['loans','neudra'].forEach(k=>{(state[k]||[]).forEach(x=>{if(x.uid && v.uid && x.uid===v.uid){Object.assign(x,v);}});});
       saveState(0); renderAllViews(); closeEditVoucherModal(); toast(`واؤچر ${v.voucherNo} اپ ڈیٹ ہو گیا`);
     }
-    function deleteVoucher(idx){ const v=state.vouchers[idx]; if(!v) return; if(!confirm(`واؤچر ${v.voucherNo} ڈیلیٹ کریں؟`)) return; state.vouchers.splice(idx,1); ['loans','neudra'].forEach(k=>{state[k]=(state[k]||[]).filter(x=>!(x.voucherNo===v.voucherNo&&x.date===v.date&&x.partyName===v.partyName&&Number(x.inflow||0)===Number(v.inflow||0)&&Number(x.outflow||0)===Number(v.outflow||0)));}); saveState(0); renderAllViews(); toast(`واؤچر ${v.voucherNo} ڈیلیٹ ہو گیا`); }
+    function deleteVoucher(idx){
+      const v=state.vouchers[idx]; if(!v) return;
+      if(!confirm(`واؤچر ${v.voucherNo} ڈیلیٹ کریں؟`)) return;
+      state.vouchers.splice(idx,1);
+      ['loans','neudra'].forEach(k=>{state[k]=(state[k]||[]).filter(x=>x.uid ? x.uid!==v.uid : !(x.voucherNo===v.voucherNo&&x.date===v.date&&x.partyName===v.partyName&&Number(x.inflow||0)===Number(v.inflow||0)&&Number(x.outflow||0)===Number(v.outflow||0)));});
+      saveState(0); renderAllViews(); toast(`واؤچر ${v.voucherNo} ڈیلیٹ ہو گیا`);
+    }
     function printVoucherRow(idx){
       const v=state.vouchers[idx]; if(!v) return;
       const batch = v.voucherNo ? (state.vouchers||[]).filter(x=>x.voucherNo===v.voucherNo) : [v];
@@ -1731,7 +1630,10 @@
       const rows = batch.map(x=>({date:x.date,label:x.mode||x.folder,inflow:x.inflow,outflow:x.outflow,note:x.narration,eventName:x.eventName||''}));
       openVoucherPrint(v.voucherNo,v.date,v.folder||v.type,v.partyName,v.settlement||v.mode,rows,evName);
     }
-    function findVoucherIdx(x){ return (state.vouchers||[]).findIndex(v=>v.voucherNo===x.voucherNo&&v.date===x.date&&v.partyName===x.partyName&&Number(v.inflow||0)===Number(x.inflow||0)&&Number(v.outflow||0)===Number(x.outflow||0)); }
+    function findVoucherIdx(x){
+      if(x.uid){ const i=(state.vouchers||[]).findIndex(v=>v.uid===x.uid); if(i>=0) return i; }
+      return (state.vouchers||[]).findIndex(v=>v.voucherNo===x.voucherNo&&v.date===x.date&&v.partyName===x.partyName&&Number(v.inflow||0)===Number(x.inflow||0)&&Number(v.outflow||0)===Number(x.outflow||0));
+    }
 
     function renderTrialBalance(){ const el=document.getElementById('dashboardRecentBody'); if(!el) return; const recent=(state.vouchers||[]).slice(-10).reverse(); el.innerHTML=recent.map(v=>`<tr><td>${esc(v.voucherNo||'')}</td><td>${fmtDMY(v.date)}</td><td>${esc(v.folder||v.type||'')}</td><td>${esc(v.coaCode||'')}</td><td>${esc(v.partyName||'')}</td><td class="num">${v.inflow?fmt(v.inflow):'—'}</td><td class="num">${v.outflow?fmt(v.outflow):'—'}</td><td>${esc(v.narration||'')}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:#64748b;">ابھی کوئی واؤچر نہیں</td></tr>'; }
     function renderReports(){
@@ -1746,10 +1648,7 @@
         (state.vouchers||[]).forEach(v=>{const code=v.coaCode||'99-99-999';if(!map.has(code))map.set(code,{code,name:'Unmapped Account',category:'Suspense',side:'Debit',dr:0,cr:0});const r=map.get(code);r.dr+=Number(v.outflow||0);r.cr+=Number(v.inflow||0);});
         let tbDr=0,tbCr=0;
         const hideZero = document.getElementById('tbHideZero')?.checked !== false;
-        const tbRows=[...map.values()].filter(r=>{
-          if(hideZero && Number(r.dr||0)===0 && Number(r.cr||0)===0) return false;
-          return !q||`${r.code} ${r.name} ${r.category}`.toLowerCase().includes(q);
-        }).map(r=>{tbDr+=r.dr;tbCr+=r.cr;const net=r.cr-r.dr;return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;}).join('');
+        const tbRows=[...map.values()].filter(r=>{if(hideZero && Number(r.dr||0)===0 && Number(r.cr||0)===0) return false;return !q||`${r.code} ${r.name} ${r.category}`.toLowerCase().includes(q);}).map(r=>{tbDr+=r.dr;tbCr+=r.cr;const net=r.cr-r.dr;return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${esc(r.side)}</td><td class="num">${r.dr?fmt(r.dr):'—'}</td><td class="num">${r.cr?fmt(r.cr):'—'}</td><td class="num"><b>${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}</b></td></tr>`;}).join('');
         document.getElementById('officialReportPreviewArea').innerHTML=`<div class="official-sheet">${buildOfficialHeader('TRIAL BALANCE (COA)',vf||null)}<table class="official-table"><thead><tr><th>Code</th><th>Account Name</th><th>Category</th><th>Normal Side</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Net Balance</th></tr></thead><tbody>${tbRows||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی اکاؤنٹ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">GRAND TOTAL</td><td class="num">${fmt(tbDr)}</td><td class="num">${fmt(tbCr)}</td><td class="num">${fmt(Math.abs(tbCr-tbDr))} ${(tbCr-tbDr)>=0?'Cr.':'Dr.'}</td></tr></tbody></table><div class="official-sigs"><div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div></div></div>`;
         return;
       }
@@ -1758,16 +1657,10 @@
       const titleTag = isUr ? (vf ? 'وینڈر اکاؤنٹ اسٹیٹمنٹ' : (headUrMap[currentReportHead] || 'آفیشل رپورٹ')) : (vf ? 'VENDOR ACCOUNT STATEMENT' : (currentReportHead.toUpperCase()+' REPORT'));
       const net=tCr-tDr;
       const cls = isUr ? 'official-sheet ur' : 'official-sheet';
-      const thRow = isUr
-        ? `<tr><th>تاریخ</th><th>واؤچر / حوالہ</th><th>وینڈر / پارٹی</th><th>تفصیل / ریمارکس</th><th class="num">ڈیبٹ (خرچ)</th><th class="num">کریڈٹ (آمدنی)</th><th class="num">موجودہ بیلنس</th></tr>`
-        : `<tr><th>Date</th><th>Voucher / Ref</th><th>Vendor / Party</th><th>Particulars / Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Running Balance</th></tr>`;
-      const totLabel = isUr
-        ? `کل میزان (${toEnDigits(rows.length)} انٹریاں) • اختتامی بیلنس: ${toEnDigits(fmt(Math.abs(net)))} ${net>=0?'جمع':'بنام'}`
-        : `TOTAL (${rows.length} Entries) • Closing Balance: ${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}`;
+      const thRow = isUr ? `<tr><th>تاریخ</th><th>واؤچر / حوالہ</th><th>وینڈر / پارٹی</th><th>تفصیل / ریمارکس</th><th class="num">ڈیبٹ (خرچ)</th><th class="num">کریڈٹ (آمدنی)</th><th class="num">موجودہ بیلنس</th></tr>` : `<tr><th>Date</th><th>Voucher / Ref</th><th>Vendor / Party</th><th>Particulars / Remarks</th><th class="num">Debit (Dr.)</th><th class="num">Credit (Cr.)</th><th class="num">Running Balance</th></tr>`;
+      const totLabel = isUr ? `کل میزان (${toEnDigits(rows.length)} انٹریاں) • اختتامی بیلنس: ${toEnDigits(fmt(Math.abs(net)))} ${net>=0?'جمع':'بنام'}` : `TOTAL (${rows.length} Entries) • Closing Balance: ${fmt(Math.abs(net))} ${net>=0?'Cr.':'Dr.'}`;
       const balSide = isUr ? (net>=0?'جمع':'بنام') : (net>=0?'Cr.':'Dr.');
-      const sigs = isUr
-        ? `<div><div class="official-sig-line">تیار کنندہ</div></div><div><div class="official-sig-line">تصدیق کنندہ</div></div><div><div class="official-sig-line">مجاز دستخط</div></div>`
-        : `<div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div>`;
+      const sigs = isUr ? `<div><div class="official-sig-line">تیار کنندہ</div></div><div><div class="official-sig-line">تصدیق کنندہ</div></div><div><div class="official-sig-line">مجاز دستخط</div></div>` : `<div><div class="official-sig-line">Prepared By</div></div><div><div class="official-sig-line">Verified By</div></div><div><div class="official-sig-line">Authorized Signature</div></div>`;
       document.getElementById('officialReportPreviewArea').innerHTML=`<div class="${cls}">${buildOfficialHeader(titleTag,vf||null)}<table class="official-table"><thead>${thRow}</thead><tbody>${bodyHtml||'<tr><td colspan="7" style="text-align:center;color:#64748b;">کوئی ریکارڈ نہیں ملا</td></tr>'}<tr class="total-row"><td colspan="4">${totLabel}</td><td class="num">${toEnDigits(fmt(tDr))}</td><td class="num">${toEnDigits(fmt(tCr))}</td><td class="num">${toEnDigits(fmt(Math.abs(net)))} ${balSide}</td></tr></tbody></table><div class="official-sigs">${sigs}</div></div>`;
     }
     function renderVouchersLog(){
@@ -1790,45 +1683,38 @@
       document.getElementById('loansBody').innerHTML=(html||'<tr><td colspan="9" style="text-align:center;color:#64748b;">کوئی لون ریکارڈ نہیں</td></tr>')+`<tr class="grand-total"><td colspan="5">TOTAL (${rows.length}) • Net: ${fmt(tIn-tOut)}</td><td class="num">${fmt(tIn)}</td><td class="num">${fmt(tOut)}</td><td colspan="2"></td></tr>`;
     }
     function renderCOA(){ const q=(document.getElementById('coaSearch')?.value||'').trim().toLowerCase(); document.getElementById('coaBody').innerHTML=(state.coa||[]).map((a,i)=>({a,i})).filter(({a})=>!q||`${a.code} ${a.name} ${a.category}`.toLowerCase().includes(q)).map(({a,i})=>`<tr><td><b>${esc(a.code)}</b></td><td>${esc(a.name)}</td><td>${esc(a.category||'')}</td><td>${esc(a.normalSide||'')}</td><td class="no-print"><button class="act-btn act-edit" onclick="editCOA(${i})">Edit</button><button class="act-btn act-del" onclick="deleteCOA(${i})">Delete</button></td></tr>`).join(''); }
-    function mergeSelectedCOA(){ const src=document.getElementById('mergeSourceCode').value,dst=document.getElementById('mergeTargetCode').value;if(!src||!dst||src===dst)return toast('دو مختلف کوڈز چنیں');if(!confirm(`Merge ${src} → ${dst}?`))return;['vouchers','neudra','loans'].forEach(k=>{state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v);});state.coa=(state.coa||[]).filter(a=>a.code!==src);saveState(0);renderAllViews();toast('Merge مکمل'); }
+    function mergeSelectedCOA(){
+      const src=document.getElementById('mergeSourceCode').value,dst=document.getElementById('mergeTargetCode').value;
+      if(!src||!dst||src===dst)return toast('دو مختلف کوڈز چنیں');
+      if(!confirm(`Merge ${src} → ${dst}?`))return;
+      ['vouchers','neudra','loans'].forEach(k=>{state[k]=(state[k]||[]).map(v=>(v.coaCode===src||v.accountCode===src)?{...v,coaCode:dst,accountCode:dst}:v);});
+      (state.installments||[]).forEach(p=>{if(p.coaCode===src)p.coaCode=dst;});
+      state.coa=(state.coa||[]).filter(a=>a.code!==src);
+      saveState(0);renderAllViews();toast('Merge مکمل');
+    }
     function editCOA(i){ const a=state.coa[i],n=prompt('Account Name:',a.name);if(n!==null){a.name=n.trim()||a.name;saveState(0);renderAllViews();} }
     function deleteCOA(i){ if(confirm(`Delete ${state.coa[i].code}?`)){state.coa.splice(i,1);saveState(0);renderAllViews();} }
     function nextEventVendorCode(){
-      const nums = (state.parties||[]).map(p=>{
-        const m = String(p.partyId||'').match(/08-02-01-(\d+)/);
-        return m ? parseInt(m[1],10) : 0;
-      });
+      const nums = (state.parties||[]).map(p=>{ const m = String(p.partyId||'').match(/08-02-01-(\d+)/); return m ? parseInt(m[1],10) : 0; });
       return '08-02-01-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3,'0');
     }
     function quickAddParty(targetId){
-      const name=prompt('Party / Vendor Name:');
-      if(!name||!name.trim()) return;
+      const name=prompt('Party / Vendor Name:'); if(!name||!name.trim()) return;
       const isEventMode = (document.getElementById('vType')?.value === 'neudra') || (targetId && targetId.startsWith('vn'));
       const autoCode = isEventMode ? nextEventVendorCode() : ('P-'+String((state.parties?.length||0)+1).padStart(3,'0'));
       const code = isEventMode ? autoCode : (prompt('Vendor Code (آٹو کوڈ تیار ہے، بدل بھی سکتے ہیں):', autoCode) || autoCode);
-      const parentage = prompt('Parentage / ولدیت (optional):','')||'';
-      const phone = prompt('Phone (optional):','')||'';
-      const address = prompt('Address (optional):','')||'';
+      const parentage = prompt('Parentage / ولدیت (optional):','')||'', phone = prompt('Phone (optional):','')||'', address = prompt('Address (optional):','')||'';
       const entry = {partyId:String(code).trim(), name:name.trim(), parentage:parentage.trim(), phone:phone.trim(), address:address.trim()};
-      state.parties.push(entry);
-      saveState(0); renderAllViews();
+      state.parties.push(entry); saveState(0); renderAllViews();
       const displayVal = isEventMode ? `${entry.partyId} — ${entry.name}` : entry.name;
       if(targetId){ const el=document.getElementById(targetId); if(el) el.value=displayVal; }
       if(isEventMode) syncVendorFromNeudraHeader(displayVal);
       toast(`نیا وینڈر کوڈ ${entry.partyId} کے ساتھ محفوظ ہو گیا`);
     }
-    const NEUDRA_ITEM_MODES = {
-      Salami:'amount', Neudra:'amount', Mala:'amount', Gana:'amount', Sehra:'amount', Mehndi:'amount',
-      Cheene:'qty_uom', Dresses:'qty_uom', Gift:'gift', Other:'other'
-    };
-    function getNeudraItemMode(itemName){
-      if(NEUDRA_ITEM_MODES[itemName]) return NEUDRA_ITEM_MODES[itemName];
-      const custom = (state.neudraCustomItems||{})[itemName];
-      return custom || 'amount';
-    }
+    const NEUDRA_ITEM_MODES = { Salami:'amount', Neudra:'amount', Mala:'amount', Gana:'amount', Sehra:'amount', Mehndi:'amount', Cheene:'qty_uom', Dresses:'qty_uom', Gift:'gift', Other:'other' };
+    function getNeudraItemMode(itemName){ return NEUDRA_ITEM_MODES[itemName] || (state.neudraCustomItems||{})[itemName] || 'amount'; }
     function onNeudraItemChange(){
-      const item = document.getElementById('vnItem')?.value || 'Salami';
-      const mode = getNeudraItemMode(item);
+      const mode = getNeudraItemMode(document.getElementById('vnItem')?.value || 'Salami');
       document.getElementById('vnAmountFld')?.classList.toggle('hidden-fld', mode !== 'amount');
       document.getElementById('vnQtyFld')?.classList.toggle('hidden-fld', mode !== 'qty_uom');
       document.getElementById('vnUomFld')?.classList.toggle('hidden-fld', mode !== 'qty_uom');
@@ -1837,62 +1723,36 @@
     }
     function quickAddNeudraEvent(){
       const prefix = '50-02-';
-      const existing = (state.coa||[])
-        .filter(a => String(a.code||'').startsWith(prefix))
-        .map(a => parseInt(String(a.code).slice(prefix.length), 10) || 0);
-      const nextNum = (existing.length ? Math.max(...existing) : 0) + 1;
-      const code = prefix + String(nextNum).padStart(3, '0');
-      const name = prompt(`نیا نیوندرا / ایونٹ کوڈ (Auto): ${code}\nصرف ایونٹ کا نام لکھیں (مثلاً: شادی علی عباس):`);
-      if(!name || !name.trim()) return;
+      const existing = (state.coa||[]).filter(a => String(a.code||'').startsWith(prefix)).map(a => parseInt(String(a.code).slice(prefix.length), 10) || 0);
+      const code = prefix + String((existing.length ? Math.max(...existing) : 0) + 1).padStart(3, '0');
+      const name = prompt(`نیا نیوندرا / ایونٹ کوڈ (Auto): ${code}\nصرف ایونٹ کا نام لکھیں:`); if(!name || !name.trim()) return;
       const cleanName = name.trim();
       state.coa.push({ code, name: cleanName, category: 'Neudrajaat Event', normalSide: 'Debit' });
-      saveState(1);
-      renderAllViews();
+      saveState(1); renderAllViews();
       const val = `${code} — ${cleanName}`;
-      const el = document.getElementById('vnEvent');
-      if(el) el.value = val;
-      saveCarrySnapshot();
-      toast(`نیا ایونٹ ${val} شامل ہو گیا`);
+      const el = document.getElementById('vnEvent'); if(el) el.value = val;
+      saveCarrySnapshot(); toast(`نیا ایونٹ ${val} شامل ہو گیا`);
     }
     function quickAddNeudraItem(){
-      const name = prompt('نئی آئٹم / شے کا نام لکھیں:');
-      if(!name || !name.trim()) return;
+      const name = prompt('نئی آئٹم / شے کا نام لکھیں:'); if(!name || !name.trim()) return;
       const clean = name.trim();
-      const kind = prompt('فیلڈ کی قسم چنیں:\n1 = Amount (صرف رقم)\n2 = Qty + UOM + Remarks\n3 = Gift Detail + Remarks\n4 = Other Detail + Remarks', '1') || '1';
+      const kind = prompt('فیلڈ کی قسم:\n1 = Amount\n2 = Qty + UOM\n3 = Gift Detail\n4 = Other Detail', '1') || '1';
       const modeMap = {'1':'amount','2':'qty_uom','3':'gift','4':'other'};
-      state.neudraCustomItems = state.neudraCustomItems || {};
-      state.neudraCustomItems[clean] = modeMap[kind] || 'amount';
-      saveState(0);
-      syncNeudraDropdowns(clean);
-      onNeudraItemChange();
-      toast(`نئی آئٹم "${clean}" شامل ہو گئی`);
+      state.neudraCustomItems = state.neudraCustomItems || {}; state.neudraCustomItems[clean] = modeMap[kind] || 'amount';
+      saveState(0); syncNeudraDropdowns(clean); onNeudraItemChange(); toast(`نئی آئٹم "${clean}" شامل ہو گئی`);
     }
     function quickAddNeudraUom(){
-      const uom = prompt('نئی UOM / اکائی لکھیں (مثلاً: Pack, Dozen, Meter):');
-      if(!uom || !uom.trim()) return;
+      const uom = prompt('نئی UOM / اکائی لکھیں:'); if(!uom || !uom.trim()) return;
       const clean = uom.trim();
       state.neudraCustomUoms = state.neudraCustomUoms || [];
       if(!state.neudraCustomUoms.includes(clean)) state.neudraCustomUoms.push(clean);
-      saveState(0);
-      syncNeudraDropdowns(null, clean);
-      toast(`نئی UOM "${clean}" شامل ہو گئی`);
+      saveState(0); syncNeudraDropdowns(null, clean); toast(`نئی UOM "${clean}" شامل ہو گئی`);
     }
     function syncNeudraDropdowns(selectItem=null, selectUom=null){
       const sel = document.getElementById('vnItem');
       if(sel){
         const cur = selectItem || sel.value;
-        const base = [
-          ['Salami','1- Salami (سلامی)'],
-          ['Neudra','2- Neudra (نیوندرا)'],
-          ['Mala','3- Mala (مالا)'],
-          ['Gana','4- Gana (گنہ)'],
-          ['Sehra','5- Sehra (سہرہ)'],
-          ['Mehndi','6- Mehndi (مہندی)'],
-          ['Cheene','7- Cheene (چینی)'],
-          ['Dresses','8- Dresses (کپڑے / سوٹ)'],
-          ['Gift','9- Gift (گفٹ)'],
-          ['Other','10- Other (دیگر اشیا)']
-        ];
+        const base = [['Salami','1- Salami (سلامی)'],['Neudra','2- Neudra (نیوندرا)'],['Mala','3- Mala (مالا)'],['Gana','4- Gana (گنہ)'],['Sehra','5- Sehra (سہرہ)'],['Mehndi','6- Mehndi (مہندی)'],['Cheene','7- Cheene (چینی)'],['Dresses','8- Dresses (کپڑے / سوٹ)'],['Gift','9- Gift (گفٹ)'],['Other','10- Other (دیگر اشیا)']];
         const extras = Object.keys(state.neudraCustomItems||{}).filter(k=>!base.some(b=>b[0]===k)).map(k=>[k,k]);
         sel.innerHTML = base.concat(extras).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
         if(cur) sel.value = cur;
@@ -1941,66 +1801,13 @@
       attachSearchableSelect(document.getElementById('vnHeaderVendor'),getPartyCoaItems,(ch)=>syncVendorFromNeudraHeader(ch.value));
     }
 
-
-    let reportLang = localStorage.getItem('khata_book_v27_lang') || 'ur';
     const NEUDRA_I18N = {
-      ur: {
-        brand: 'محمد عباس طالب کھاتہ',
-        title: 'نیوندرا رپورٹ — تمام تقریبات',
-        summaryCols: ['نمبر','نام / ولدیت','پتہ','کل لیا','کل دیا','بیلنس'],
-        parentageLbl: 'ولدیت',
-        addressLbl: 'پتہ',
-        phoneLbl: 'فون',
-        detailCols: ['تاریخ','تقریب','لیا','دیا','ریمارکس'],
-        total: 'میزان',
-        balance: 'بیلنس',
-        empty: 'کوئی نیوندرا ریکارڈ موجود نہیں۔',
-        unknownParty: 'نامعلوم پارٹی',
-        cash: 'نقد',
-        salami: 'سلامی',
-        neudra: 'نیوندرا',
-        mala: 'مالا',
-        gift: 'گفٹ',
-        kapra: 'کپڑا',
-        suit: 'سوٹ',
-        mithai: 'مٹھائی'
-      },
-      en: {
-        brand: 'Muhammad Abbas Talib Khata',
-        title: 'Neudrajaat Report — All Events',
-        summaryCols: ['#','Name / Parentage','Address','Total Received','Total Given','Balance'],
-        parentageLbl: 'Parentage',
-        addressLbl: 'Address',
-        phoneLbl: 'Phone',
-        detailCols: ['Date','Event','Received','Given','Remarks'],
-        total: 'Total',
-        balance: 'Balance',
-        empty: 'No Neudrajaat records found.',
-        unknownParty: 'Unknown Party',
-        cash: 'Cash',
-        salami: 'Salami',
-        neudra: 'Neudra',
-        mala: 'Mala',
-        gift: 'Gift',
-        kapra: 'Kapra',
-        suit: 'Suit',
-        mithai: 'Mithai'
-      }
+      ur: { brand:'محمد عباس طالب کھاتہ', title:'نیوندرا رپورٹ — تمام تقریبات', summaryCols:['نمبر','نام / ولدیت','پتہ','کل لیا','کل دیا','بیلنس'], parentageLbl:'ولدیت', addressLbl:'پتہ', phoneLbl:'فون', detailCols:['تاریخ','تقریب','لیا','دیا','ریمارکس'], total:'میزان', balance:'بیلنس', empty:'کوئی نیوندرا ریکارڈ موجود نہیں۔', unknownParty:'نامعلوم پارٹی' },
+      en: { brand:'Muhammad Abbas Talib Khata', title:'Neudrajaat Report — All Events', summaryCols:['#','Name / Parentage','Address','Total Received','Total Given','Balance'], parentageLbl:'Parentage', addressLbl:'Address', phoneLbl:'Phone', detailCols:['Date','Event','Received','Given','Remarks'], total:'Total', balance:'Balance', empty:'No Neudrajaat records found.', unknownParty:'Unknown Party' }
     };
     function localizeNeudraText(txt, lang){
-      if(!txt) return '';
-      if(lang === 'en') return String(txt);
-      return String(txt)
-        .replace(/Wedding/gi, 'شادی')
-        .replace(/Neudrajaat/gi, 'نیوندرا جات')
-        .replace(/Neudra/gi, 'نیوندرا')
-        .replace(/Salami/gi, 'سلامی')
-        .replace(/Mala/gi, 'مالا')
-        .replace(/Cash/gi, 'نقد')
-        .replace(/Gift/gi, 'گفٹ')
-        .replace(/For /gi, 'برائے ')
-        .replace(/S\/O/gi, 'ولد')
-        .replace(/Son of/gi, 'ولد');
+      if(!txt || lang === 'en') return String(txt||'');
+      return String(txt).replace(/Wedding/gi,'شادی').replace(/Neudrajaat/gi,'نیوندرا جات').replace(/Neudra/gi,'نیوندرا').replace(/Salami/gi,'سلامی').replace(/Mala/gi,'مالا').replace(/Cash/gi,'نقد').replace(/Gift/gi,'گفٹ').replace(/For /gi,'برائے ').replace(/S\/O/gi,'ولد').replace(/Son of/gi,'ولد');
     }
     function applyBodyLangMode(){
       document.body.classList.toggle('urdu-mode', reportLang === 'ur');
@@ -2010,120 +1817,54 @@
     function toggleReportLang(){
       reportLang = (reportLang === 'ur') ? 'en' : 'ur';
       localStorage.setItem('khata_book_v27_lang', reportLang);
-      applyBodyLangMode();
-      syncConstProjectDropdowns(); renderNeudraSpecimen();
-      renderReports();
+      applyBodyLangMode(); syncConstProjectDropdowns(); renderNeudraSpecimen(); renderReports();
       toast(reportLang === 'ur' ? 'رپورٹ زبان: مکمل اردو (نستعلیق)' : 'Report Language: English');
     }
     function printNeudraSpecimenOfficial(){
-      const area = document.getElementById('neudraSpecimenArea');
-      if(!area) return;
+      const area = document.getElementById('neudraSpecimenArea'); if(!area) return;
       const hdr = reportLang === 'ur' ? 'نیوندرا رپورٹ — تمام تقریبات' : 'NEUDRAJAAT REPORT — ALL EVENTS';
       document.getElementById('printModalBody').innerHTML = `<div class="official-sheet">${buildOfficialHeader(hdr)}${area.innerHTML}</div>`;
       document.getElementById('printModal').classList.add('show');
     }
     function renderNeudraSpecimen(){
       applyBodyLangMode();
-      const area = document.getElementById('neudraSpecimenArea');
-      if(!area) return;
+      const area = document.getElementById('neudraSpecimenArea'); if(!area) return;
       const t = NEUDRA_I18N[reportLang] || NEUDRA_I18N.ur;
       area.className = 'neudra-specimen ' + (reportLang === 'en' ? 'en' : '');
       const list = state.neudra || [];
       if(!list.length){ area.innerHTML = `<p style="color:#64748b;margin:0;">${esc(t.empty)}</p>`; return; }
-
-      const partyMap = new Map();
-      (state.parties||[]).forEach(p=>partyMap.set(p.name, p));
+      const partyMap = new Map(); (state.parties||[]).forEach(p=>partyMap.set(p.name, p));
       const groups = new Map();
-      list.forEach(v=>{
-        const key = v.partyName || t.unknownParty;
-        if(!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(v);
-      });
-
+      list.forEach(v=>{ const key = v.partyName || t.unknownParty; if(!groups.has(key)) groups.set(key, []); groups.get(key).push(v); });
       let gIn=0, gOut=0, idx=0;
       const sumRows = [...groups.entries()].map(([name, rows])=>{
-        idx++;
-        const p = partyMap.get(name) || {};
-        const pIn = rows.reduce((s,r)=>s+Number(r.inflow||0),0);
-        const pOut = rows.reduce((s,r)=>s+Number(r.outflow||0),0);
-        const bal = pIn - pOut;
+        idx++; const p = partyMap.get(name) || {};
+        const pIn = rows.reduce((s,r)=>s+Number(r.inflow||0),0), pOut = rows.reduce((s,r)=>s+Number(r.outflow||0),0), bal = pIn - pOut;
         gIn += pIn; gOut += pOut;
-        const dispName = localizeNeudraText(name, reportLang);
-        const parentage = localizeNeudraText(p.parentage || '', reportLang);
-        const addr = localizeNeudraText(p.address || '—', reportLang);
+        const dispName = localizeNeudraText(name, reportLang), parentage = localizeNeudraText(p.parentage || '', reportLang), addr = localizeNeudraText(p.address || '—', reportLang);
         const nameCol = `<b>${p.partyId?esc(p.partyId)+' ':''}${esc(dispName)}</b>${parentage?`<div style="font-size:11.5px;color:#475569;">${esc(t.parentageLbl)}: ${esc(parentage)}</div>`:''}`;
         return `<tr><td>${toEnDigits(idx)}</td><td>${nameCol}</td><td>${esc(addr)}</td><td class="num">${toEnDigits(fmt(pIn))}</td><td class="num">${toEnDigits(fmt(pOut))}</td><td class="num"><b>${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</b></td></tr>`;
       }).join('');
-
       const detailCards = [...groups.entries()].map(([name, rows])=>{
-        const p = partyMap.get(name) || {};
-        const dispName = localizeNeudraText(name, reportLang);
-        const parentage = localizeNeudraText(p.parentage || '—', reportLang);
-        const addr = localizeNeudraText(p.address || '—', reportLang);
+        const p = partyMap.get(name) || {}, dispName = localizeNeudraText(name, reportLang), parentage = localizeNeudraText(p.parentage || '—', reportLang), addr = localizeNeudraText(p.address || '—', reportLang);
         let pIn=0, pOut=0;
         const rHtml = rows.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(r=>{
-          const cr=Number(r.inflow||0), dr=Number(r.outflow||0);
-          pIn+=cr; pOut+=dr;
-          const ev = localizeNeudraText(r.eventName || r.coaCode || '—', reportLang);
-          const modeTxt = localizeNeudraText(r.mode || '', reportLang);
-          const noteTxt = localizeNeudraText(r.narration || '', reportLang);
-          return `<tr>
-            <td>${fmtDMY(r.date)}</td>
-            <td>${esc(ev)}</td>
-            <td>${cr?`<div>${esc(modeTxt)} <b>${toEnDigits(fmt(cr))}</b></div>`:'—'}</td>
-            <td>${dr?`<div>${esc(modeTxt)} <b>${toEnDigits(fmt(dr))}</b></div>`:'—'}</td>
-            <td>${esc(noteTxt)}${r.voucherNo?` <span style="color:#64748b;font-size:11px;">(${esc(r.voucherNo)})</span>`:''}</td>
-          </tr>`;
+          const cr=Number(r.inflow||0), dr=Number(r.outflow||0); pIn+=cr; pOut+=dr;
+          return `<tr><td>${fmtDMY(r.date)}</td><td>${esc(localizeNeudraText(r.eventName || r.coaCode || '—', reportLang))}</td><td>${cr?`<div>${esc(localizeNeudraText(r.mode || '', reportLang))} <b>${toEnDigits(fmt(cr))}</b></div>`:'—'}</td><td>${dr?`<div>${esc(localizeNeudraText(r.mode || '', reportLang))} <b>${toEnDigits(fmt(dr))}</b></div>`:'—'}</td><td>${esc(localizeNeudraText(r.narration || '', reportLang))}${r.voucherNo?` <span style="color:#64748b;font-size:11px;">(${esc(r.voucherNo)})</span>`:''}</td></tr>`;
         }).join('');
         const bal = pIn - pOut;
-        return `<div class="neudra-party-card">
-          <div class="neudra-party-head">
-            <div><strong>${p.partyId?esc(p.partyId)+' — ':''}${esc(dispName)}</strong></div>
-            <div style="font-size:12.5px;font-weight:800;color:#881337;">${t.balance}: ${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</div>
-          </div>
-          <div class="neudra-party-meta">${t.parentageLbl}: ${esc(parentage)} — ${t.addressLbl}: ${esc(addr)} — ${t.phoneLbl}: ${esc(p.phone||'—')}</div>
-          <table class="neudra-detail-table">
-            <thead><tr>${t.detailCols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
-            <tbody>${rHtml}
-              <tr class="neudra-total-row">
-                <td colspan="2">${t.total}</td>
-                <td>${toEnDigits(fmt(pIn))}</td>
-                <td>${toEnDigits(fmt(pOut))}</td>
-                <td>${t.balance}: ${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>`;
+        return `<div class="neudra-party-card"><div class="neudra-party-head"><div><strong>${p.partyId?esc(p.partyId)+' — ':''}${esc(dispName)}</strong></div><div style="font-size:12.5px;font-weight:800;color:#881337;">${t.balance}: ${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</div></div><div class="neudra-party-meta">${t.parentageLbl}: ${esc(parentage)} — ${t.addressLbl}: ${esc(addr)} — ${t.phoneLbl}: ${esc(p.phone||'—')}</div><table class="neudra-detail-table"><thead><tr>${t.detailCols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rHtml}<tr class="neudra-total-row"><td colspan="2">${t.total}</td><td>${toEnDigits(fmt(pIn))}</td><td>${toEnDigits(fmt(pOut))}</td><td>${t.balance}: ${bal<0?'-':''}${toEnDigits(fmt(Math.abs(bal)))}</td></tr></tbody></table></div>`;
       }).join('');
-
-      const gBal = gIn - gOut;
-      const todayStr = toEnDigits(fmtDMY(new Date().toISOString().slice(0,10)));
-      area.innerHTML = `
-        <div class="neudra-banner-hdr">
-          <h3>${esc(t.brand)}</h3>
-          <p><strong>${esc(t.title)}</strong> • ${todayStr}</p>
-        </div>
-        <table class="neudra-summary-table">
-          <thead><tr>${t.summaryCols.map((c,i)=>`<th class="${i>=3?'num':''}">${c}</th>`).join('')}</tr></thead>
-          <tbody>
-            ${sumRows}
-            <tr class="neudra-total-row">
-              <td colspan="3">${t.total}</td>
-              <td class="num">${toEnDigits(fmt(gIn))}</td>
-              <td class="num">${toEnDigits(fmt(gOut))}</td>
-              <td class="num">${gBal<0?'-':''}${toEnDigits(fmt(Math.abs(gBal)))}</td>
-            </tr>
-          </tbody>
-        </table>
-        ${detailCards}
-      `;
+      const gBal = gIn - gOut, todayStr = toEnDigits(fmtDMY(new Date().toISOString().slice(0,10)));
+      area.innerHTML = `<div class="neudra-banner-hdr"><h3>${esc(t.brand)}</h3><p><strong>${esc(t.title)}</strong> • ${todayStr}</p></div><table class="neudra-summary-table"><thead><tr>${t.summaryCols.map((c,i)=>`<th class="${i>=3?'num':''}">${c}</th>`).join('')}</tr></thead><tbody>${sumRows}<tr class="neudra-total-row"><td colspan="3">${t.total}</td><td class="num">${toEnDigits(fmt(gIn))}</td><td class="num">${toEnDigits(fmt(gOut))}</td><td class="num">${gBal<0?'-':''}${toEnDigits(fmt(Math.abs(gBal)))}</td></tr></tbody></table>${detailCards}`;
     }
 
     function renderAllViews(){
       const vList=state.vouchers||[],lList=state.loans||[],inc=vList.reduce((s,v)=>s+Number(v.inflow||0),0),out=vList.reduce((s,v)=>s+Number(v.outflow||0),0),lIn=lList.reduce((s,v)=>s+Number(v.inflow||0),0),lOut=lList.reduce((s,v)=>s+Number(v.outflow||0),0),apTotal=Object.values(state.constBills||{}).reduce((s,b)=>s+Math.max(0,Number(b.total||0)-Number(b.paid||0)),0);
-      document.getElementById('kpiIncome').textContent=fmt(inc); document.getElementById('kpiExpense').textContent=fmt(out); document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`; document.getElementById('kpiAP').textContent=fmt(apTotal); const uniqueVoucherNos = new Set(vList.map(v=>v.voucherNo).filter(Boolean));
-      const voucherCount = uniqueVoucherNos.size || vList.length;
-      document.getElementById('kpiCount').textContent=toEnDigits(voucherCount); document.getElementById('voucherNoLabel').textContent=nextVoucherNo();
+      document.getElementById('kpiIncome').textContent=fmt(inc); document.getElementById('kpiExpense').textContent=fmt(out); document.getElementById('kpiNet').textContent=fmt(inc-out); document.getElementById('kpiLoan').textContent=`L ${fmt(lIn)} / D ${fmt(lOut)}`; document.getElementById('kpiAP').textContent=fmt(apTotal);
+      const uniqueVoucherNos = new Set(vList.map(v=>v.voucherNo).filter(Boolean));
+      document.getElementById('kpiCount').textContent=toEnDigits(uniqueVoucherNos.size || vList.length);
+      document.getElementById('voucherNoLabel').textContent = editingVoucherNo ? (editingVoucherNo + ' (Editing)') : nextVoucherNo();
       ['dashboard','reports','voucher','vouchers'].forEach(k=>document.getElementById('cnt-'+k).textContent=String(vList.length));
       document.getElementById('cnt-neudra').textContent=String((state.neudra||[]).length); document.getElementById('cnt-loans').textContent=String(lList.length); document.getElementById('cnt-installments').textContent=String((state.installments||[]).length); document.getElementById('cnt-construction').textContent=String(Object.keys(state.constBills||{}).length);
       document.getElementById('cnt-projects').textContent=String((state.constProjects||DEFAULT_CONST_PROJECTS).length); document.getElementById('cnt-parties').textContent=String((state.parties||[]).length); document.getElementById('cnt-coa').textContent=String((state.coa||[]).length);
@@ -2143,11 +1884,11 @@
       syncConstProjectDropdowns(); renderNeudraSpecimen(); renderTrialBalance(); renderCOA(); renderParties(); renderInstallments(); renderConstruction(); renderVouchersLog(); renderLoans(); renderReports(); syncNeudraDropdowns(); onNeudraItemChange(); updateDateHints(); renderBackupReminder();
     }
 
-    function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=`abbas-talib-v27-0-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
-    function importJSON(e){ const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p);normalizeInstallments();saveState(0);renderAllViews();toast('JSON لوڈ ہو گیا');}catch(err){toast(err.message);}};r.readAsText(f); }
+    function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=`abbas-talib-v27-2-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); localStorage.setItem(BACKUP_META_KEY,JSON.stringify({lastBackupAt:new Date().toISOString(),sinceBackup:0})); renderBackupReminder(); }
+    function importJSON(e){ const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);state=Object.assign(structuredClone(DEFAULT_STATE),p.data||p);(state.vouchers||[]).forEach(ensureVoucherUid);normalizeInstallments();saveState(0);renderAllViews();toast('JSON لوڈ ہو گیا');}catch(err){toast(err.message);}finally{e.target.value='';}};r.readAsText(f); }
     function resetDemoData(){ if(confirm('Reset to Default COA?')){state=structuredClone(DEFAULT_STATE);saveState(0);renderAllViews();} }
     async function pushToFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ');try{const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updatedAt:new Date().toISOString(),data:state})});if(!r.ok)throw new Error(r.status);toast('کلاؤڈ پر محفوظ ہو گیا');}catch(e){toast(e.message);} }
-    async function pullFromFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ');try{const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`);if(!r.ok)throw new Error(r.status);const j=await r.json();if(j?.data){state=Object.assign(structuredClone(DEFAULT_STATE),j.data);saveState(0);renderAllViews();toast('ڈیٹا لوڈ ہو گیا');}}catch(e){toast(e.message);} }
+    async function pullFromFirebase(){ if(!navigator.onLine)return toast('آف لائن موڈ');try{const r=await fetch(`${FIREBASE_DB_URL}/${FIREBASE_NODE}`);if(!r.ok)throw new Error(r.status);const j=await r.json();if(j?.data){state=Object.assign(structuredClone(DEFAULT_STATE),j.data);(state.vouchers||[]).forEach(ensureVoucherUid);saveState(0);renderAllViews();toast('ڈیٹا لوڈ ہو گیا');}}catch(e){toast(e.message);} }
 
     document.addEventListener('keydown',(e)=>{
       if(e.key!=='Enter')return;const target=e.target;if(!target||!['INPUT','SELECT'].includes(target.tagName))return;
