@@ -639,6 +639,7 @@
         <div class="card-head no-print">
           <strong>Construction Projects Management (پراجیکٹس کی فہرست و تفصیل)</strong>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn warn" onclick="syncVouchersToConstBills()">Sync Vouchers to Bills</button>
             <button class="btn primary" onclick="openAddProjectModal()">+ Add New Project</button>
             <button class="btn" onclick="printSimpleSectionOfficial('CONSTRUCTION PROJECTS SUMMARY', 'projectsTable')">Official Print / PDF</button>
           </div>
@@ -1406,7 +1407,7 @@
       if(curVal && [...sel.options].some(o=>o.value===curVal)) sel.value = curVal;
       onSelectPendingBill();
     }
-    function onSelectPendingBill(){ const bNo=document.getElementById('cPendingBillSelect')?.value, info=document.getElementById('cPayBillInfo'); if(!info) return; const b=state.constBills[bNo]; if(!b){ info.textContent='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔'; return; } const bal=b.total-b.paid; info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`; document.getElementById('cPayAmt').value=bal.toFixed(2); }
+    function onSelectPendingBill(){ const bNo=document.getElementById('cPendingBillSelect')?.value, info=document.getElementById('cPayBillInfo'); if(!info) return; const b=state.constBills[bNo]; if(!b){ info.innerHTML='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔ اگر پرانا واؤچر بلز میں نہیں ہے تو اوپر <b>Sync Vouchers to Bills</b> دبائیں۔'; return; } const bal=b.total-b.paid; info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`; document.getElementById('cPayAmt').value=bal.toFixed(2); }
 
     function calcWeddingTotal(fromDirectTotal=false){
       const qEl = document.getElementById('wQty');
@@ -1501,6 +1502,41 @@
       const cSel = document.getElementById('cProject');
       if(cSel){ cSel.value = projectName; saveCarrySnapshot(); }
     }
+
+    function syncVouchersToConstBills(){
+      state.constBills = state.constBills || {};
+      const existingRefs = new Set(Object.values(state.constBills).map(b=>b?.sourceVoucherNo).filter(Boolean));
+      const list = (state.constProjects && state.constProjects.length) ? state.constProjects : DEFAULT_CONST_PROJECTS;
+      let added = 0;
+      (state.vouchers||[]).forEach(v=>{
+        const f = String(v.folder||v.type||'').toLowerCase();
+        const isConst = f==='construction' || String(v.coaCode||'').startsWith('40-');
+        if(!isConst) return;
+        if(v.voucherNo && existingRefs.has(v.voucherNo)) return;
+        const amt = Number(v.outflow||v.amount||0);
+        if(amt <= 0) return;
+        const ev = String(v.eventName||'').toLowerCase();
+        const matchedPrj = list.find(p => {
+          const pk = (p.name||'').toLowerCase().replace(/^no\s*\d+\s*/i,'').trim();
+          return ev === (p.name||'').toLowerCase() || (pk && ev.includes(pk));
+        });
+        const billNo = 'CB-' + String(Object.keys(state.constBills).length + 1).padStart(3,'0');
+        state.constBills[billNo] = {
+          billNo,
+          sourceVoucherNo: v.voucherNo || '',
+          date: v.date || new Date().toISOString().slice(0,10),
+          projectName: matchedPrj ? matchedPrj.name : (v.eventName || 'Sanwal House Habibabad'),
+          vendor: v.partyName || 'Vendor',
+          desc: v.mode || v.narration || 'Construction Voucher',
+          uom: 'Job', qty: 1, rate: amt, total: amt, paid: amt
+        };
+        added++;
+      });
+      saveState(0);
+      renderAllViews();
+      toast(added ? `${added} کنسٹرکشن واؤچرز بلز میں سنک ہو گئے` : 'تمام واؤچرز پہلے سے سنک ہیں');
+    }
+
     function renderProjectsTab(){
       const body = document.getElementById('projectsBody');
       if(!body) return;
@@ -1509,13 +1545,22 @@
       const vouchers = state.vouchers || [];
       let gTot=0, gPaid=0, gBal=0, gExp=0;
       const rows = list.map((p, idx)=>{
-        const pBills = bills.filter(b => (b?.projectName || 'No 1 Bait-ul-Musa (Pull Dhool)') === p.name);
+        const pKey = (p.name||'').toLowerCase().replace(/^no\s*\d+\s*/i,'').trim();
+        const pBills = bills.filter(b => {
+          const bn = String(b?.projectName||'').toLowerCase();
+          return bn === String(p.name||'').toLowerCase() || (pKey && bn.includes(pKey));
+        });
         const tot = pBills.reduce((s,b)=>s+Number(b?.total||0),0);
         const paid = pBills.reduce((s,b)=>s+Number(b?.paid||0),0);
         const bal = Math.max(0, tot - paid);
-        const exp = vouchers
-          .filter(v => String(v.folder||v.type||'')==='construction' && (v.eventName||'')===p.name)
-          .reduce((s,v)=>s+Number(v.outflow||0),0);
+        const matchedVouchers = vouchers.filter(v => {
+          const f = String(v.folder||v.type||'').toLowerCase();
+          const ev = String(v.eventName||'').toLowerCase();
+          const nar = String(v.narration||'').toLowerCase();
+          const isMatch = ev === String(p.name||'').toLowerCase() || (pKey && (ev.includes(pKey) || nar.includes(pKey)));
+          return isMatch && (f === 'construction' || f === 'expense' || f === 'voucher' || !f || String(v.coaCode||'').startsWith('40-'));
+        });
+        const exp = matchedVouchers.reduce((s,v)=>s+Number(v.outflow||0),0);
         gTot+=tot; gPaid+=paid; gBal+=bal; gExp+=exp;
         const safeName = esc(p.name).replace(/'/g,"\\'");
         return `<tr>
