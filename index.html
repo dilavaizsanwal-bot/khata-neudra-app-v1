@@ -1372,7 +1372,40 @@
 
     function setConstSubMode(m){ document.getElementById('constPurchaseArea').style.display=m==='purchase'?'block':'none'; document.getElementById('constPayArea').style.display=m==='pay'?'block':'none'; if(m==='pay') onConstVendorChange(); }
     function calcConstTotal(){ const q=Number(document.getElementById('cQty').value||0), r=Number(document.getElementById('cRate').value||0), tot=q*r, paid=Number(document.getElementById('cPaidNow').value||0); document.getElementById('cTotal').value=tot.toFixed(2); document.getElementById('cBalance').value=Math.max(0,tot-paid).toFixed(2); }
-    function onConstVendorChange(){ const sel=document.getElementById('cPendingBillSelect'); if(!sel) return; const vendor=document.getElementById('vParty').value.trim(); const bills=Object.values(state.constBills||{}).filter(b=>(!vendor||b.vendor===vendor)&&Number(b.total-b.paid)>0.01); sel.innerHTML='<option value="">-- Payable بل منتخب کریں --</option>'+bills.map(b=>`<option value="${esc(b.billNo)}">${esc(b.billNo)} | ${esc(b.vendor)} | ${esc(b.desc)} | Balance: ${fmt(b.total-b.paid)}</option>`).join(''); onSelectPendingBill(); }
+    function normalizeVendorKey(s){
+      return String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+    }
+    function vendorMatches(billVendor, selectedVendor){
+      const a = normalizeVendorKey(billVendor);
+      const b = normalizeVendorKey(selectedVendor);
+      if(!b) return true;
+      if(!a) return false;
+      if(a === b) return true;
+      const codeA = (a.match(/^([0-9]+(?:-[0-9]+)+)/)||[])[1];
+      const codeB = (b.match(/^([0-9]+(?:-[0-9]+)+)/)||[])[1];
+      if(codeA && codeB && codeA === codeB) return true;
+      const nameA = a.replace(/^[0-9]+(?:-[0-9]+)+\s*[—-]\s*/, '').trim();
+      const nameB = b.replace(/^[0-9]+(?:-[0-9]+)+\s*[—-]\s*/, '').trim();
+      if(nameA && nameB && (nameA.includes(nameB) || nameB.includes(nameA))) return true;
+      return a.includes(b) || b.includes(a);
+    }
+    function onConstVendorChange(){
+      const sel=document.getElementById('cPendingBillSelect');
+      if(!sel) return;
+      const vendor=document.getElementById('vParty').value.trim();
+      const allBills=Object.values(state.constBills||{}).filter(b=>b && Number(b.total||0)-Number(b.paid||0)>0.01);
+      let bills=allBills.filter(b=>vendorMatches(b.vendor, vendor));
+      const curVal = sel.value;
+      const headerOpts = bills.length
+        ? '<option value="">-- Payable بل منتخب کریں ('+bills.length+') --</option>'
+        : (allBills.length
+            ? '<option value="">-- اس وینڈر کا بل نہیں ملا (تمام Payable بلز ذیل میں ہیں) --</option>'
+            : '<option value="">-- کوئی Payable بل موجود نہیں --</option>');
+      const listToShow = bills.length ? bills : allBills;
+      sel.innerHTML = headerOpts + listToShow.map(b=>`<option value="${esc(b.billNo)}">${esc(b.billNo)} | ${esc(b.vendor||'')} | ${esc(b.desc||'')} | Balance: ${fmt(Number(b.total||0)-Number(b.paid||0))}</option>`).join('');
+      if(curVal && [...sel.options].some(o=>o.value===curVal)) sel.value = curVal;
+      onSelectPendingBill();
+    }
     function onSelectPendingBill(){ const bNo=document.getElementById('cPendingBillSelect')?.value, info=document.getElementById('cPayBillInfo'); if(!info) return; const b=state.constBills[bNo]; if(!b){ info.textContent='وینڈر منتخب کریں تاکہ اس کے تمام Payable بلز یہاں ڈراپ ڈاؤن میں نظر آئیں۔'; return; } const bal=b.total-b.paid; info.innerHTML=`Selected Bill: <b>${esc(b.billNo)}</b> | ${esc(b.desc)} | Total: <b>${fmt(b.total)}</b> | Paid: <b>${fmt(b.paid)}</b> | Remaining Payable: <b>${fmt(bal)} PKR</b>`; document.getElementById('cPayAmt').value=bal.toFixed(2); }
 
     function calcWeddingTotal(fromDirectTotal=false){
